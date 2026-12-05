@@ -2,10 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import {
   BookOpen,
-  CheckCircle2,
   FileQuestion,
-  GraduationCap,
-  Clock,
   ArrowRight,
   PenTool,
 } from "lucide-react";
@@ -47,26 +44,12 @@ export default async function GuruView({ namaGuru }: { namaGuru: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-8 text-white shadow-lg">
-        <div className="relative z-10 md:w-2/3">
-          <h1 className="mb-2 text-3xl font-bold">
-            Halo, Bapak/Ibu {namaGuru}!
-          </h1>
-          <p className="mb-6 text-blue-100 text-sm leading-relaxed">
-            Selamat datang di Ruang Guru. Kelola soal Anda dan pantau hasil
-            ujian siswa dengan mudah dari sini.
-          </p>
-        </div>
-        <div className="absolute -right-10 -top-20 opacity-20 hidden md:block">
-          <GraduationCap size={280} strokeWidth={1} />
-        </div>
-      </div>
+      <h1 className="text-2xl font-semibold text-gray-900">
+        Halo, {namaGuru}
+      </h1>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-        <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-teal-100 text-teal-600">
-            <BookOpen size={24} />
-          </div>
+        <div className="rounded-xl border border-gray-200 bg-white p-4">
           <div>
             <p className="text-xs font-semibold text-gray-500 line-clamp-1">
               Mapel Diampu
@@ -74,10 +57,7 @@ export default async function GuruView({ namaGuru }: { namaGuru: string }) {
             <h3 className="text-2xl font-bold text-gray-900">{subjectCount}</h3>
           </div>
         </div>
-        <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-orange-600">
-            <Clock size={24} />
-          </div>
+        <div className="rounded-xl border border-gray-200 bg-white p-4">
           <div>
             <p className="text-xs font-semibold text-gray-500 line-clamp-1">
               Ujian Aktif
@@ -87,10 +67,7 @@ export default async function GuruView({ namaGuru }: { namaGuru: string }) {
             </h3>
           </div>
         </div>
-        <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-teal-100 text-teal-600">
-            <CheckCircle2 size={24} />
-          </div>
+        <div className="rounded-xl border border-gray-200 bg-white p-4">
           <div>
             <p className="text-xs font-semibold text-gray-500 line-clamp-1">
               Ujian Selesai

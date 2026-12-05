@@ -67,12 +67,9 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
       {exams.map((exam) => (
         <div
           key={exam.id}
-          className="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 shadow-sm hover:shadow-md transition-all"
+          className="bg-white border border-gray-200 rounded-xl p-5 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6"
         >
           <div className="flex items-start gap-4 w-full xl:w-auto">
-            <div className="p-4 bg-emerald-50 text-emerald-600 rounded-2xl shrink-0">
-              <Monitor size={32} />
-            </div>
             <div className="space-y-2 w-full">
               <div>
                 <span className="px-2 py-0.5 bg-gray-100 text-gray-500 rounded text-xs font-bold">
