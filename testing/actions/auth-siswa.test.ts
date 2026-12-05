@@ -62,6 +62,7 @@ describe("Pengujian Server Action - Autentikasi Siswa", () => {
     id: "std-123",
     nisn: "0012345678",
     name: "Budi Santoso",
+    cardPrintedAt: null,
     password: sandiUji("hash"),
     classId: "class-rpl",
     religionId: null,

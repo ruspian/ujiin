@@ -19,12 +19,13 @@ export default function CetakKartuModal({
   setIsModalCetakOpen,
 }: CetakKartuModalProps) {
   const [selectedClassId, setSelectedClassId] = useState("");
+  const [resetAll, setResetAll] = useState(false);
   const router = useRouter();
 
   const handlePreviewCetak = () => {
     if (!selectedClassId) return;
 
-    router.push(`/cetak/${selectedClassId}`);
+    router.push(`/cetak/${selectedClassId}${resetAll ? "?semua=1" : ""}`);
     setIsModalCetakOpen(false);
   };
 
@@ -51,9 +52,9 @@ export default function CetakKartuModal({
         <div className="space-y-4">
           <div className="rounded-xl border border-teal-100 bg-teal-50 p-4 mb-2">
             <p className="text-xs text-teal-800 leading-relaxed">
-              Sistem akan otomatis membuatkan password bagi siswa yang belum
-              memilikinya. Hasil dapat langsung dicetak atau disimpan sebagai
-              PDF.
+              Hanya siswa yang belum pernah dicetak kartunya yang mendapat
+              password baru. Kartu yang sudah dibagikan tetap berlaku. Untuk satu
+              siswa saja, pakai ikon printer di Data Siswa.
             </p>
           </div>
 
@@ -74,6 +75,19 @@ export default function CetakKartuModal({
               ))}
             </select>
           </div>
+
+          <label className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-xs text-red-800">
+            <input
+              type="checkbox"
+              checked={resetAll}
+              onChange={(e) => setResetAll(e.target.checked)}
+              className="mt-0.5"
+            />
+            <span>
+              Ganti password <b>semua</b> siswa di kelas ini. Kartu yang sudah
+              dibagikan tidak berlaku lagi. Biasanya tidak perlu dicentang.
+            </span>
+          </label>
 
           <div className="pt-4">
             <button

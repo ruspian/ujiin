@@ -238,6 +238,19 @@ export default function Siswa({
                         </button>
 
                         <button
+                          onClick={() =>
+                            window.open(
+                              `/cetak/siswa/${student.id}`,
+                              "_blank",
+                            )
+                          }
+                          title="Cetak kartu siswa ini (password diganti baru)"
+                          className="p-2 text-gray-400 hover:text-orange-500 transition-colors"
+                        >
+                          <Printer size={16} />
+                        </button>
+
+                        <button
                           onClick={() => {
                             setSelectedStudent(student);
                             setIsModalEditOpen(true);
