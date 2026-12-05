@@ -76,6 +76,7 @@ describe("Pengujian Server Action - Manajemen Data Siswa & Sesi", () => {
       id: "std-123",
       nisn: "0012345678",
       name: "Budi Santoso",
+      cardPrintedAt: null,
       password: null,
       classId: "class-rpl1",
       religionId: "rel-1",
@@ -247,7 +248,10 @@ describe("Pengujian Server Action - Manajemen Data Siswa & Sesi", () => {
 
       expect(prisma.student.update).toHaveBeenCalledWith({
         where: { id: "std-pian" },
-        data: { password: "$2a$10$hashedpinbaruwow" },
+        data: {
+          password: "$2a$10$hashedpinbaruwow",
+          cardPrintedAt: expect.any(Date),
+        },
       });
 
       expect(hasil.data?.[0]).toEqual(

@@ -114,6 +114,9 @@ model Student {
   name      String
 
   password  String?
+  // Terisi saat kartu ujian dicetak / password direset. Cetak kartu satu kelas
+  // hanya membuat password baru untuk siswa yang masih kosong di sini.
+  cardPrintedAt DateTime?
   
   session   String? 
   room      String?

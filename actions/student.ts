@@ -319,60 +319,122 @@ export async function resetSessions(formData: FormData) {
   }
 }
 
-export async function prepareExamCards(classId: string) {
+type CardRow = {
+  name: string;
+  nisn: string;
+  className: string;
+  password: string;
+  session: string;
+  room: string;
+};
+
+type CardStudent = {
+  id: string;
+  name: string;
+  nisn: string;
+  session: string | null;
+  room: string | null;
+  class: { name: string };
+};
+
+async function issueCard(student: CardStudent): Promise<CardRow> {
+  const rawPassword = generateRandomPassword(6);
+  const hashedPassword = await bcryptjs.hash(rawPassword, 10);
+
+  await prisma.student.update({
+    where: { id: student.id },
+    data: { password: hashedPassword, cardPrintedAt: new Date() },
+  });
+
+  return {
+    name: student.name,
+    nisn: student.nisn,
+    className: student.class.name,
+    password: rawPassword,
+    session: student.session || "-",
+    room: student.room || "-",
+  };
+}
+
+async function activeAcademicYear(): Promise<string> {
+  try {
+    const aktif = await prisma.academicYear.findFirst({
+      where: { active: true },
+    });
+    return aktif?.year ?? "";
+  } catch {
+    // kartu tetap bisa dicetak tanpa tahun
+    return "";
+  }
+}
+
+/**
+ * Siapkan kartu ujian satu kelas. Default: hanya siswa yang belum pernah
+ * dicetak kartunya yang mendapat password baru, kartu lama tetap berlaku.
+ * `resetAll` mengganti password semua siswa kelas itu.
+ */
+export async function prepareExamCards(classId: string, resetAll = false) {
   if (!(await requireRole("ADMIN"))) {
     return { success: false, message: ACCESS_DENIED };
   }
   try {
     const students = await prisma.student.findMany({
-      where: { classId, status: "ACTIVE" },
+      where: {
+        classId,
+        status: "ACTIVE",
+        ...(resetAll ? {} : { cardPrintedAt: null }),
+      },
       include: { class: true },
       orderBy: { name: "asc" },
     });
 
-    if (students.length === 0)
-      return { success: false, message: "Tidak ada siswa!" };
-
-    const studentsWithRawPassword = [];
-
-    for (const student of students) {
-      const rawPassword = generateRandomPassword(6);
-      const hashedPassword = await bcryptjs.hash(rawPassword, 10);
-
-      await prisma.student.update({
-        where: { id: student.id },
-        data: { password: hashedPassword },
+    if (students.length === 0) {
+      const adaSiswa = await prisma.student.count({
+        where: { classId, status: "ACTIVE" },
       });
-
-      studentsWithRawPassword.push({
-        name: student.name,
-        nisn: student.nisn,
-        className: student.class.name,
-        password: rawPassword,
-        session: student.session || "-",
-        room: student.room || "-",
-      });
+      return {
+        success: false,
+        message: adaSiswa
+          ? "Semua siswa kelas ini sudah punya kartu. Cetak per siswa dari Data Siswa, atau pilih ganti password semua."
+          : "Tidak ada siswa!",
+      };
     }
 
-    // Tahun pelajaran di kartu mengikuti tahun ajaran yang aktif
-    let tahunPelajaran = "";
-    try {
-      const aktif = await prisma.academicYear.findFirst({
-        where: { active: true },
-      });
-      if (aktif) tahunPelajaran = aktif.year;
-    } catch {
-      // kartu tetap bisa dicetak tanpa tahun
-    }
+    const cards: CardRow[] = [];
+    for (const student of students) cards.push(await issueCard(student));
 
     return {
       success: true,
-      data: studentsWithRawPassword,
-      tahunPelajaran,
+      data: cards,
+      tahunPelajaran: await activeAcademicYear(),
       message: "Kartu ujian berhasil disiapkan dengan PIN baru!",
     };
   } catch (error) {
     console.error("PREPARE_EXAM_CARDS_ERROR:", error);
+    return { success: false, message: "Kesalahan pada server!" };
+  }
+}
+
+/** Kartu satu siswa. Password siswa itu diganti baru (kartu lamanya tidak berlaku). */
+export async function prepareStudentCard(studentId: string) {
+  if (!(await requireRole("ADMIN"))) {
+    return { success: false, message: ACCESS_DENIED };
+  }
+  try {
+    const student = await prisma.student.findUnique({
+      where: { id: studentId },
+      include: { class: true },
+    });
+    if (!student) return { success: false, message: "Siswa tidak ditemukan!" };
+
+    return {
+      success: true,
+      data: [await issueCard(student)],
+      tahunPelajaran: await activeAcademicYear(),
+      message: "Kartu ujian berhasil disiapkan dengan PIN baru!",
+    };
+  } catch (error) {
+    console.error("PREPARE_STUDENT_CARD_ERROR:", error);
     return { success: false, message: "Kesalahan pada server!" };
   }
 }
@@ -391,7 +453,7 @@ export async function resetStudentPassword(formData: FormData) {
 
     await prisma.student.update({
       where: { id },
-      data: { password: hashedPassword },
+      data: { password: hashedPassword, cardPrintedAt: new Date() },
     });
 
     revalidatePath("/admin/master/siswa");
