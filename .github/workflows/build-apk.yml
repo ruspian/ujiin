@@ -61,6 +61,14 @@ jobs:
             echo "KEYSTORE_FILE=$RUNNER_TEMP/ujiin.jks" >> "$GITHUB_ENV"
           fi
 
+      - name: Peringatan tanda tangan
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Secret KEYSTORE_BASE64 belum diisi. APK memakai kunci acak tiap build, sehingga tidak bisa menimpa APK build sebelumnya dan lebih sering ditolak pemindai HP. Lihat docs/PANDUAN-UJIAN-HP.md bagian 'Tanda tangan tetap'."
+          fi
+
       - name: Build APK release
         working-directory: android
         env:
@@ -70,8 +78,14 @@ jobs:
           APP_URL: ${{ inputs.app_url }}
           APP_NAME: ${{ inputs.app_name }}
           STRICT: ${{ inputs.strict_device_check }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
+          VERSION_NAME="${RELEASE_TAG#v}"
+          [ -z "$VERSION_NAME" ] && VERSION_NAME="1.0.$RUN_NUMBER"
           gradle assembleRelease \
+            -PujiinVersionCode="$RUN_NUMBER" \
+            -PujiinVersionName="$VERSION_NAME" \
             -PujiinUrl="$APP_URL" \
             -PujiinAppName="$APP_NAME" \
             -PujiinStrictDeviceCheck="$STRICT"

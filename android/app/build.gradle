@@ -18,8 +18,9 @@ android {
         applicationId 'com.ujiin.exam'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0.0'
+        // Diisi workflow agar tiap build punya versionCode lebih besar (syarat update APK)
+        versionCode (project.findProperty('ujiinVersionCode') ?: '1').toString().toInteger()
+        versionName (project.findProperty('ujiinVersionName') ?: '1.0.0').toString()
 
         buildConfigField 'String', 'BASE_URL', "\"${appUrl.replaceAll('/+$', '')}\""
         buildConfigField 'boolean', 'STRICT_DEVICE_CHECK', "${strict}"
