@@ -1,8 +1,8 @@
 //! Tema tampilan: terang, bersih, aksen teal (selaras dengan versi web).
 use eframe::egui::{self, Color32, CornerRadius, FontFamily, FontId, RichText, Stroke, TextStyle};
 
-pub const TEAL: Color32 = Color32::from_rgb(13, 148, 136);
-pub const TEAL_DARK: Color32 = Color32::from_rgb(15, 118, 110);
+pub const TEAL: Color32 = Color32::from_rgb(15, 118, 110);
+pub const TEAL_DARK: Color32 = Color32::from_rgb(17, 94, 89);
 pub const TEAL_SOFT: Color32 = Color32::from_rgb(204, 251, 241);
 pub const RED: Color32 = Color32::from_rgb(220, 38, 38);
 pub const AMBER: Color32 = Color32::from_rgb(217, 119, 6);
@@ -26,7 +26,7 @@ pub fn apply(ctx: &egui::Context) {
     v.faint_bg_color = Color32::from_rgb(248, 250, 252); // garis selang-seling tabel
     v.override_text_color = Some(INK);
     v.window_stroke = Stroke::new(1.0, BORDER);
-    v.window_corner_radius = CornerRadius::same(12);
+    v.window_corner_radius = CornerRadius::same(10);
     v.menu_corner_radius = CornerRadius::same(8);
     v.selection.bg_fill = TEAL_SOFT;
     v.selection.stroke = Stroke::new(1.0, TEAL_DARK);
@@ -88,7 +88,7 @@ pub fn card<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     egui::Frame::new()
         .fill(CARD)
         .stroke(Stroke::new(1.0, BORDER))
-        .corner_radius(CornerRadius::same(12))
+        .corner_radius(CornerRadius::same(8))
         .inner_margin(egui::Margin::same(16))
         .show(ui, add)
         .inner
@@ -97,7 +97,7 @@ pub fn card<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
 /// Judul halaman + keterangan singkat.
 pub fn page_header(ui: &mut egui::Ui, title: &str, subtitle: &str) {
     ui.add_space(2.0);
-    ui.label(RichText::new(title).size(26.0).strong().color(INK));
+    ui.label(RichText::new(title).size(24.0).strong().color(INK));
     if !subtitle.is_empty() {
         ui.label(RichText::new(subtitle).color(GRAY));
     }
@@ -107,8 +107,8 @@ pub fn page_header(ui: &mut egui::Ui, title: &str, subtitle: &str) {
 /// Sel judul kolom tabel.
 pub fn th(ui: &mut egui::Ui, text: &str) {
     ui.label(
-        RichText::new(text.to_uppercase())
-            .size(11.5)
+        RichText::new(text)
+            .size(12.5)
             .strong()
             .color(GRAY),
     );
@@ -129,7 +129,7 @@ pub fn pill(ui: &mut egui::Ui, label: &str, color: Color32) {
     let fill = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 28);
     egui::Frame::new()
         .fill(fill)
-        .corner_radius(CornerRadius::same(10))
+        .corner_radius(CornerRadius::same(6))
         .inner_margin(egui::Margin::symmetric(9, 2))
         .show(ui, |ui| {
             ui.label(RichText::new(label).size(12.5).strong().color(color));
@@ -141,7 +141,7 @@ pub fn card_scroll(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
     egui::Frame::new()
         .fill(CARD)
         .stroke(Stroke::new(1.0, BORDER))
-        .corner_radius(CornerRadius::same(12))
+        .corner_radius(CornerRadius::same(8))
         .inner_margin(egui::Margin::symmetric(16, 10))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -187,7 +187,7 @@ pub fn toolbar<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R 
     egui::Frame::new()
         .fill(CARD)
         .stroke(Stroke::new(1.0, BORDER))
-        .corner_radius(CornerRadius::same(12))
+        .corner_radius(CornerRadius::same(8))
         .inner_margin(egui::Margin::symmetric(12, 8))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

@@ -72,7 +72,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         .frame(
             egui::Frame::window(&ctx.global_style())
                 .inner_margin(egui::Margin::same(20))
-                .corner_radius(egui::CornerRadius::same(14)),
+                .corner_radius(egui::CornerRadius::same(8)),
         )
         .collapsible(false)
         .resizable(false)
