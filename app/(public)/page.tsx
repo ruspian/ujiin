@@ -28,7 +28,7 @@ export default async function LandingPage() {
           Platform ujian berbasis komputer untuk sekolah dan madrasah.
         </h1>
         <p className="mt-5 max-w-xl text-lg leading-8 text-gray-600">
-          Penyusunan soal, penjadwalan, pengawasan, dan penilaian dalam satu sistem. Peserta mengerjakan melalui perangkat komputer maupun ponsel.
+          Guru menyusun soal dan jadwal, pengawas memantau langsung, siswa mengerjakan dari komputer atau HP.
         </p>
 
         {!session?.user && (
