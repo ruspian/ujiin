@@ -11,6 +11,7 @@ export default async function DaftarMonitoringPage() {
     where: {
       supervisorId: session.user.id,
       status: { not: "COMPLETED" },
+      academicYear: { active: true },
     },
     include: {
       subject: true,

@@ -96,6 +96,7 @@ export async function beranda(user: StaffUser) {
       prisma.exam.findMany({
         where: {
           status: { not: "COMPLETED" },
+          academicYear: { active: true },
           endTime: { gte: new Date(nowMs - 2 * 3600_000) },
           ...(isAdmin ? {} : { supervisorId: user.id }),
         },
