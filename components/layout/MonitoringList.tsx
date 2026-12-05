@@ -105,7 +105,7 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
                   {exam.classes.map((c) => c.name).join(", ")}
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Users size={14} className="text-purple-500" />
+                  <Users size={14} className="text-teal-500" />
                   {exam._count.attempts} Siswa Aktif
                 </div>
               </div>

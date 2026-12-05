@@ -138,7 +138,7 @@ export default function MataPelajaran({
                   >
                     <td className="px-6 py-4 font-medium text-gray-900">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
                           <BookOpen size={16} />
                         </div>
                         {subject.name}

@@ -80,7 +80,7 @@ export default function PanduanSiswaPage() {
             const colorMap = {
               teal: "bg-teal-100 text-teal-600 border-teal-200",
               blue: "bg-blue-100 text-blue-600 border-blue-200",
-              purple: "bg-purple-100 text-purple-600 border-purple-200",
+              purple: "bg-teal-100 text-teal-600 border-teal-200",
               red: "bg-red-100 text-red-600 border-red-200",
               emerald: "bg-emerald-100 text-emerald-600 border-emerald-200",
             };
@@ -88,7 +88,7 @@ export default function PanduanSiswaPage() {
             const tipColorMap = {
               teal: "bg-teal-50 text-teal-800",
               blue: "bg-blue-50 text-blue-800",
-              purple: "bg-purple-50 text-purple-800",
+              purple: "bg-teal-50 text-teal-800",
               red: "bg-red-50 text-red-800 font-bold",
               emerald: "bg-emerald-50 text-emerald-800",
             };

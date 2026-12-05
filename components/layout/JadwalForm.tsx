@@ -278,7 +278,7 @@ export default function JadwalForm({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-bold text-purple-800 bg-purple-50 px-3 py-1.5 rounded-lg inline-block border border-purple-100">
+                <label className="text-sm font-bold text-teal-800 bg-teal-50 px-3 py-1.5 rounded-lg inline-block border border-teal-100">
                   Kategori Ujian <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -286,7 +286,7 @@ export default function JadwalForm({
                   onChange={(e) =>
                     setFormData({ ...formData, examTypeId: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:bg-white focus:ring-purple-500 focus:border-purple-500 transition-colors appearance-none"
+                  className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:bg-white focus:ring-teal-500 focus:border-teal-500 transition-colors appearance-none"
                 >
                   <option value="">Pilih Kategori</option>
                   {examTypes.map((t) => (

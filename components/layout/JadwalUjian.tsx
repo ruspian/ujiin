@@ -179,8 +179,8 @@ export default function JadwalUjian({
 
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs text-gray-500">
+          <table className="block w-full text-left text-sm md:table md:min-w-[760px]">
+            <thead className="hidden bg-gray-50 text-xs text-gray-500 md:table-header-group">
               <tr>
                 <th className="px-6 py-4 font-semibold w-[35%]">
                   Informasi Ujian
@@ -190,19 +190,19 @@ export default function JadwalUjian({
                 <th className="px-6 py-4 font-semibold text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="block divide-y divide-gray-200 md:table-row-group md:divide-gray-100">
               {exams.length > 0 ? (
                 exams.map((item) => (
                   <tr
                     key={item.id}
-                    className="hover:bg-gray-50/50 transition-colors"
+                    className="block hover:bg-gray-50/50 md:table-row"
                   >
-                    <td className="px-6 py-4">
+                    <td className="block px-4 py-3 md:table-cell md:px-6 md:py-4">
                       <div className="font-bold text-gray-900 mb-1 text-base">
                         {item.title}
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                        <span className="inline-flex items-center rounded bg-indigo-50 px-1.5 py-0.5 font-medium text-indigo-700">
+                        <span className="inline-flex items-center rounded bg-teal-50 px-1.5 py-0.5 font-medium text-teal-700">
                           {item.examType.code}
                         </span>
                         <span>•</span>
@@ -269,7 +269,7 @@ export default function JadwalUjian({
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 text-gray-600 align-top">
+                    <td className="block px-4 py-3 md:table-cell md:px-6 md:py-4 text-gray-600 align-top">
                       <div className="flex flex-col gap-2 mt-1">
                         <div className="flex items-center gap-1.5 text-xs font-medium">
                           <CalendarClock
@@ -305,7 +305,7 @@ export default function JadwalUjian({
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 align-top">
+                    <td className="block px-4 py-3 md:table-cell md:px-6 md:py-4 align-top">
                       <div className="flex flex-col gap-3 mt-1">
                         <div className="flex items-start gap-1.5 text-xs text-gray-600">
                           <Users
@@ -343,7 +343,7 @@ export default function JadwalUjian({
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 text-right align-top">
+                    <td className="block px-4 py-3 md:table-cell md:px-6 md:py-4 text-left align-top md:text-right">
                       <div className="flex justify-end gap-2 mt-1">
                         <button
                           title="Input Soal"
@@ -376,7 +376,7 @@ export default function JadwalUjian({
                 ))
               ) : (
                 <tr>
-                  <td colSpan={4} className="p-16 text-center">
+                  <td colSpan={4} className="block p-8 text-center md:table-cell md:p-16">
                     <div className="flex flex-col items-center justify-center">
                       <CalendarClock size={40} className="text-gray-300 mb-3" />
                       <p className="text-gray-500 font-medium">

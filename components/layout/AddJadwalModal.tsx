@@ -283,9 +283,9 @@ export default function AddJadwalModal({
             </div>
 
             <div className="space-y-6">
-              <div className="flex h-full flex-col rounded-xl border border-indigo-100 bg-indigo-50/30 p-4">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-gray-800 border-b border-indigo-100 pb-2 mb-3">
-                  <Users size={16} className="text-indigo-500" /> Peserta Ujian
+              <div className="flex h-full flex-col rounded-xl border border-teal-100 bg-teal-50/30 p-4">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-gray-800 border-b border-teal-100 pb-2 mb-3">
+                  <Users size={16} className="text-teal-500" /> Peserta Ujian
                 </h3>
                 <p className="text-xs text-gray-500 mb-3">
                   Pilih kelas yang berhak mengikuti ujian ini.
@@ -296,13 +296,13 @@ export default function AddJadwalModal({
                     {classes.map((c) => (
                       <label
                         key={c.id}
-                        className="flex items-center gap-2 text-sm cursor-pointer hover:bg-white p-2 rounded-md transition-colors border border-transparent hover:border-indigo-100"
+                        className="flex items-center gap-2 text-sm cursor-pointer hover:bg-white p-2 rounded-md transition-colors border border-transparent hover:border-teal-100"
                       >
                         <input
                           type="checkbox"
                           checked={selectedClasses.includes(c.id)}
                           onChange={() => handleToggleClass(c.id)}
-                          className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                          className="rounded border-gray-300 text-teal-600 focus:ring-teal-600"
                         />
                         <span className="font-medium text-gray-700">
                           {c.name}
@@ -312,14 +312,14 @@ export default function AddJadwalModal({
                   </div>
                 </div>
 
-                <div className="mt-4 space-y-3 border-t border-indigo-100 pt-4">
+                <div className="mt-4 space-y-3 border-t border-teal-100 pt-4">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-medium text-gray-700">
                       Acak Urutan Soal?
                     </label>
                     <select
                       name="randomizeQuestions"
-                      className="rounded-lg border-gray-300 text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-indigo-500 focus:ring-indigo-500"
+                      className="rounded-lg border-gray-300 text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-teal-500 focus:ring-teal-500"
                     >
                       <option value="true">Ya</option>
                       <option value="false">Tidak</option>
@@ -332,7 +332,7 @@ export default function AddJadwalModal({
                     <select
                       name="shuffleOptions"
                       defaultValue="false"
-                      className="rounded-lg border-gray-300 text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-indigo-500 focus:ring-indigo-500"
+                      className="rounded-lg border-gray-300 text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-teal-500 focus:ring-teal-500"
                     >
                       <option value="false">Tidak</option>
                       <option value="true">Ya</option>
@@ -348,7 +348,7 @@ export default function AddJadwalModal({
                     </label>
                     <select
                       name="showResult"
-                      className="rounded-lg border-gray-300 text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-indigo-500 focus:ring-indigo-500"
+                      className="rounded-lg border-gray-300 text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-teal-500 focus:ring-teal-500"
                     >
                       <option value="true">Ya</option>
                       <option value="false">Tidak</option>
@@ -360,7 +360,7 @@ export default function AddJadwalModal({
                     </label>
                     <select
                       name="status"
-                      className="rounded-lg border-gray-300 font-semibold text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-indigo-500 focus:ring-indigo-500"
+                      className="rounded-lg border-gray-300 font-semibold text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-teal-500 focus:ring-teal-500"
                     >
                       <option value="DRAFT">DRAFT</option>
                       <option value="PUBLISHED">PUBLISHED</option>

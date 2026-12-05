@@ -202,7 +202,7 @@ export default function DataPenggunaPage({
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div
-                          className={`flex h-10 w-10 items-center justify-center rounded-full text-white shadow-sm ${user.role === "ADMIN" ? "bg-indigo-500" : "bg-amber-500"}`}
+                          className={`flex h-10 w-10 items-center justify-center rounded-full text-white shadow-sm ${user.role === "ADMIN" ? "bg-teal-500" : "bg-amber-500"}`}
                         >
                           {user.role === "ADMIN" ? (
                             <ShieldCheck size={20} />
@@ -220,7 +220,7 @@ export default function DataPenggunaPage({
                     </td>
                     <td className="px-6 py-4">
                       <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${user.role === "ADMIN" ? "bg-indigo-50 text-indigo-700" : "bg-amber-50 text-amber-700"}`}
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${user.role === "ADMIN" ? "bg-teal-50 text-teal-700" : "bg-amber-50 text-amber-700"}`}
                       >
                         {user.role}
                       </span>

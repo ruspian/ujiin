@@ -67,16 +67,16 @@ export default async function AdminView() {
       value: totalGuru.toString(),
       trend: "Akun pengajar",
       icon: GraduationCap,
-      color: "text-indigo-600",
-      bg: "bg-indigo-100",
+      color: "text-teal-600",
+      bg: "bg-teal-100",
     },
     {
       title: "Mata Pelajaran",
       value: totalMapel.toString(),
       trend: "Tersimpan di sistem",
       icon: BookOpen,
-      color: "text-purple-600",
-      bg: "bg-purple-100",
+      color: "text-teal-600",
+      bg: "bg-teal-100",
     },
     {
       title: "Ujian Aktif",
@@ -116,24 +116,20 @@ export default async function AdminView() {
   return (
     <div className="space-y-6">
       {/* Banner Admin */}
-      <div className="relative overflow-hidden rounded-2xl bg-teal-600 p-8 text-white shadow-lg">
+      <div className="relative overflow-hidden rounded-xl bg-teal-700 p-6 text-white sm:p-8">
         <div className="relative z-10 md:w-2/3">
-          <h1 className="mb-2 text-3xl font-bold">Selamat Datang, Admin! 👋</h1>
-          <p className="mb-6 text-teal-100 text-sm leading-relaxed">
-            Ini adalah pusat kendali sistem ujian. Pantau aktivitas siswa,
-            kelola jadwal ujian, dan pastikan pelaksanaan ujian di sekolah
-            berjalan lancar tanpa hambatan.
-          </p>
-          <div className="flex gap-3">
+          <h1 className="mb-1 text-2xl font-semibold sm:text-3xl">Selamat datang, Admin</h1>
+          <p className="mb-5 text-sm text-teal-100">Pantau ujian yang sedang berjalan dan kelola jadwal.</p>
+          <div className="flex flex-wrap gap-3">
             <Link
               href="/admin/monitoring"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-teal-700 shadow-sm hover:bg-gray-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-teal-800 hover:bg-gray-50 transition-colors"
             >
               <MonitorPlay size={18} /> Pantau Ujian
             </Link>
             <Link
               href="/admin/jadwal"
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-800/40 border border-teal-500/30 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-800/60 transition-colors backdrop-blur-sm"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800/60 transition-colors"
             >
               <CalendarClock size={18} /> Buat Jadwal Baru
             </Link>
@@ -145,16 +141,16 @@ export default async function AdminView() {
       </div>
 
       {/* Grid Stats Admin */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           return (
             <div
               key={index}
-              className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all hover:shadow-md"
+              className="flex flex-col items-start gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5"
             >
               <div
-                className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${stat.bg} ${stat.color}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${stat.bg} ${stat.color}`}
               >
                 <Icon size={24} />
               </div>
@@ -261,14 +257,14 @@ export default async function AdminView() {
 
           <div>
             <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-4">
-              <FileText size={20} className="text-indigo-500" /> Jalan Pintas
+              <FileText size={20} className="text-teal-500" /> Jalan Pintas
             </h2>
             <div className="grid grid-cols-2 gap-3">
               <Link
                 href="/admin/master/siswa"
-                className="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-indigo-200 transition-all group"
+                className="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-teal-200 transition-all group"
               >
-                <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg mb-2 group-hover:scale-110 transition-transform">
+                <div className="bg-teal-50 text-teal-600 p-2 rounded-lg mb-2 group-hover:scale-110 transition-transform">
                   <Users size={20} />
                 </div>
                 <span className="text-xs font-semibold text-gray-700">
@@ -277,9 +273,9 @@ export default async function AdminView() {
               </Link>
               <Link
                 href="/admin/pengguna"
-                className="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-indigo-200 transition-all group"
+                className="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-teal-200 transition-all group"
               >
-                <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg mb-2 group-hover:scale-110 transition-transform">
+                <div className="bg-teal-50 text-teal-600 p-2 rounded-lg mb-2 group-hover:scale-110 transition-transform">
                   <GraduationCap size={20} />
                 </div>
                 <span className="text-xs font-semibold text-gray-700">

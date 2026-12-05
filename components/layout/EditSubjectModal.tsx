@@ -218,7 +218,7 @@ export default function EditSubjectModal({
                 >
                   <div className="relative flex-1">
                     <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5">
-                      <School size={14} className="text-indigo-500" />
+                      <School size={14} className="text-teal-500" />
                     </div>
                     <select
                       required
@@ -230,7 +230,7 @@ export default function EditSubjectModal({
                           e.target.value,
                         )
                       }
-                      className="block w-full appearance-none rounded-lg border-gray-200 bg-gray-50 py-2 pl-8 pr-8 text-xs text-gray-700 transition-colors focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500"
+                      className="block w-full appearance-none rounded-lg border-gray-200 bg-gray-50 py-2 pl-8 pr-8 text-xs text-gray-700 transition-colors focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500"
                     >
                       <option value="" disabled>
                         Pilih Kelas...
