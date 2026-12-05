@@ -25,10 +25,10 @@ export default async function LandingPage() {
     <div className="py-20 sm:py-28">
       <div className="mx-auto max-w-5xl px-6 lg:px-8">
         <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
-          Ujian sekolah berbasis komputer, tanpa ribet.
+          Platform ujian berbasis komputer untuk sekolah dan madrasah.
         </h1>
         <p className="mt-5 max-w-xl text-lg leading-8 text-gray-600">
-          Guru menyusun soal dan jadwal. Siswa mengerjakan dari laptop atau HP.
+          Penyusunan soal, penjadwalan, pengawasan, dan penilaian dalam satu sistem. Peserta mengerjakan melalui perangkat komputer maupun ponsel.
         </p>
 
         {!session?.user && (
