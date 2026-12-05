@@ -31,6 +31,9 @@ export default function JadwalUjian({
   totalCount,
   totalPages,
   currentPage,
+  classes,
+  academicYears,
+  filters,
 }: JadwalUjianClientProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch] = useDebounce(searchTerm, 500);
@@ -59,6 +62,17 @@ export default function JadwalUjian({
       router.push(`${pathname}?${params.toString()}`);
     }
   }, [debouncedSearch, pathname, router, searchParams]);
+
+  const setFilter = (key: "tahun" | "kelas" | "status", value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value) params.set(key, value);
+    else params.delete(key);
+    params.delete("page");
+    router.push(`${pathname}?${params.toString()}`);
+  };
+
+  const selectClass =
+    "rounded-xl border-gray-200 bg-white py-2.5 pl-3 pr-8 text-sm text-gray-700 shadow-sm focus:border-teal-500 focus:ring-teal-500";
 
   const handleGenerateToken = async (examId: string) => {
     setLoadingTokenId(examId);
@@ -106,6 +120,46 @@ export default function JadwalUjian({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Filter tahun ajaran"
+            value={filters?.tahun ?? ""}
+            onChange={(e) => setFilter("tahun", e.target.value)}
+            className={selectClass}
+          >
+            <option value="semua">Semua tahun ajaran</option>
+            {academicYears.map((y) => (
+              <option key={y.id} value={y.id}>
+                {y.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter kelas"
+            value={filters?.kelas ?? ""}
+            onChange={(e) => setFilter("kelas", e.target.value)}
+            className={selectClass}
+          >
+            <option value="">Semua kelas</option>
+            {classes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter status"
+            value={filters?.status ?? ""}
+            onChange={(e) => setFilter("status", e.target.value)}
+            className={selectClass}
+          >
+            <option value="">Semua status</option>
+            <option value="DRAFT">Draf</option>
+            <option value="PUBLISHED">Terbit</option>
+            <option value="COMPLETED">Selesai</option>
+          </select>
         </div>
 
         <button

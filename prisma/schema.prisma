@@ -134,6 +134,8 @@ model Student {
 model Subject {
   id        String     @id @default(cuid())
   name      String     
+  // Singkatan untuk judul jadwal otomatis, mis. PPKn. Kosong = pakai nama lengkap
+  shortName String?
   
   questions Question[] 
   exams     Exam[]    

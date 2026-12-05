@@ -48,6 +48,7 @@ vi.mock("@/actions/exam-type", () => ({
   createExamType: vi.fn(),
   deleteExamType: vi.fn(),
   updateExamType: vi.fn(),
+  setExamTypeActive: vi.fn(),
 }));
 vi.mock("@/actions/kenaikan-kelas", () => ({
   prosesKenaikanKelas: vi.fn(),

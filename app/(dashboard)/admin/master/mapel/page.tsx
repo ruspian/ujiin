@@ -64,6 +64,7 @@ export default async function DataMapelPage({
     return {
       id: sub.id,
       name: sub.name,
+      shortName: sub.shortName,
       religion: sub.religion,
       teachers: uniqueTeachers,
       classes: uniqueClasses,

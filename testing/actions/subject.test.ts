@@ -59,11 +59,16 @@ describe("Pengujian Server Action - Manajemen Mata Pelajaran (Subject)", () => {
   >;
 
   // Helper mandiri untuk menyuplai FormData mapel agar kode tes scannable
-  const createMockFormData = (overrides?: { name?: string; id?: string }) => {
+  const createMockFormData = (overrides?: {
+    name?: string;
+    id?: string;
+    shortName?: string;
+  }) => {
     const formData = new FormData();
     if (overrides?.id) formData.append("id", overrides.id);
     formData.append("name", overrides?.name ?? "Pemrograman Web Next.js");
     formData.append("religionId", "rel-umum");
+    if (overrides?.shortName) formData.append("shortName", overrides.shortName);
     formData.append(
       "assignments",
       JSON.stringify([
@@ -138,6 +143,23 @@ describe("Pengujian Server Action - Manajemen Mata Pelajaran (Subject)", () => {
       );
     });
 
+    test("Singkatan mapel disimpan dan dipotong spasinya", async () => {
+      vi.mocked(prisma.subject.findFirst).mockResolvedValue(null);
+      tx.subject.create.mockResolvedValue({ id: "sub-baru" });
+
+      await createSubject(
+        createMockFormData({ name: "Pendidikan Pancasila", shortName: " PPKn " }),
+      );
+
+      expect(tx.subject.create).toHaveBeenCalledWith({
+        data: {
+          name: "Pendidikan Pancasila",
+          shortName: "PPKn",
+          religionId: "rel-umum",
+        },
+      });
+    });
+
     test("Harus sukses membuat mapel baru beserta plot guru per kelas", async () => {
       vi.mocked(prisma.subject.findFirst).mockResolvedValue(null);
       tx.subject.create.mockResolvedValue({ id: "sub-baru" });
@@ -151,7 +173,11 @@ describe("Pengujian Server Action - Manajemen Mata Pelajaran (Subject)", () => {
         message: "Mata pelajaran & jadwal berhasil disimpan!",
       });
       expect(tx.subject.create).toHaveBeenCalledWith({
-        data: { name: "Dasar Desain Grafis", religionId: "rel-umum" },
+        data: {
+          name: "Dasar Desain Grafis",
+          shortName: null,
+          religionId: "rel-umum",
+        },
       });
       expect(tx.subjectAssignment.upsert).toHaveBeenCalledWith({
         where: {
@@ -210,6 +236,7 @@ describe("Pengujian Server Action - Manajemen Mata Pelajaran (Subject)", () => {
         where: { id: "sub-123" },
         data: {
           name: "Pemrograman Berorientasi Objek",
+          shortName: null,
           religionId: "rel-umum",
         },
       });

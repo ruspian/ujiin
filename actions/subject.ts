@@ -19,6 +19,7 @@ export async function createSubject(formData: FormData) {
 
   const name = formData.get("name") as string;
   const religionId = (formData.get("religionId") as string) || null;
+  const shortName = ((formData.get("shortName") as string) || "").trim().slice(0, 20) || null;
   const assignmentsRaw = formData.get("assignments") as string;
 
   if (!name || !assignmentsRaw) {
@@ -43,6 +44,7 @@ export async function createSubject(formData: FormData) {
         const newSubject = await tx.subject.create({
           data: {
             name: name.trim(),
+            shortName,
             religionId: religionId,
           },
         });
@@ -93,6 +95,7 @@ export async function updateSubject(formData: FormData) {
   const id = formData.get("id") as string;
   const name = formData.get("name") as string;
   const religionId = (formData.get("religionId") as string) || null;
+  const shortName = ((formData.get("shortName") as string) || "").trim().slice(0, 20) || null;
   const assignmentsRaw = formData.get("assignments") as string;
 
   if (!id || !name || !assignmentsRaw) {
@@ -115,6 +118,7 @@ export async function updateSubject(formData: FormData) {
         where: { id },
         data: {
           name: name.trim(),
+          shortName,
           religionId,
         },
       });
