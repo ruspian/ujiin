@@ -6,7 +6,7 @@ import {
   Activity,
   CalendarClock,
   ChevronRight,
-  MonitorPlay,
+  
   FileText,
 } from "lucide-react";
 import Link from "next/link";
@@ -117,12 +117,6 @@ export default async function AdminView() {
       <div>
         <h1 className="text-2xl font-semibold text-gray-900">Dashboard</h1>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link
-            href="/admin/monitoring"
-            className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
-          >
-            <MonitorPlay size={18} /> Pantau ujian
-          </Link>
           <Link
             href="/admin/jadwal"
             className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"

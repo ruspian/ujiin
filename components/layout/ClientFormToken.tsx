@@ -49,7 +49,7 @@ export default function ClientFormToken({
   };
 
   return (
-    <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl ring-1 ring-gray-100">
+    <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl ring-1 ring-gray-100">
       <div className="mb-8 text-center">
         <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-teal-50 text-teal-700 border border-teal-100">
           {examTypeName}

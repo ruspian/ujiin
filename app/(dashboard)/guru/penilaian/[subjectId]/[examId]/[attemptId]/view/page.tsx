@@ -129,7 +129,7 @@ export default async function ViewJawabanSiswaPage({
 
   return (
     <div className="space-y-6 pb-10">
-      <div className="bg-white rounded-3xl border border-gray-200 p-6 md:p-8 shadow-sm">
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 shadow-sm">
         <Link
           href={`/guru/penilaian/${subjectId}/${examId}`}
           className="inline-flex items-center gap-1 text-sm font-bold text-gray-500 hover:text-blue-600 transition-colors mb-6"
@@ -195,7 +195,7 @@ export default async function ViewJawabanSiswaPage({
           return (
             <div
               key={q.id}
-              className="bg-white rounded-3xl border border-gray-200 overflow-hidden shadow-sm"
+              className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm"
             >
               <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                 <div className="flex items-center gap-3">

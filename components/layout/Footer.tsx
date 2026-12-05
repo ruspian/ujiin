@@ -22,7 +22,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-sm leading-6 text-gray-500">
-              Sistem ujian sekolah mandiri yang ringan, cepat, dan anti-nyontek.
+              Sistem ujian sekolah mandiri yang ringan dan terpantau.
               Membantu guru dan siswa dalam kegiatan evaluasi belajar digital.
             </p>
           </div>

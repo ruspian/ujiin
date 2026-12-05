@@ -52,7 +52,7 @@ export default async function StudentPortal({
   if (!activeExam) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4">
-        <div className="flex flex-col items-center text-center p-8 bg-white rounded-3xl shadow-xl ring-1 ring-gray-100 max-w-md">
+        <div className="flex flex-col items-center text-center p-8 bg-white rounded-2xl shadow-xl ring-1 ring-gray-100 max-w-md">
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-gray-400 ring-8 ring-gray-50">
             <CalendarX size={28} />
           </div>
@@ -83,7 +83,7 @@ export default async function StudentPortal({
   if (attempt?.status === AttemptStatus.SUBMITTED) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4">
-        <div className="flex flex-col items-center text-center p-8 bg-white rounded-3xl shadow-xl ring-1 ring-gray-100 max-w-md">
+        <div className="flex flex-col items-center text-center p-8 bg-white rounded-2xl shadow-xl ring-1 ring-gray-100 max-w-md">
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/50">
             <BookOpen size={28} />
           </div>

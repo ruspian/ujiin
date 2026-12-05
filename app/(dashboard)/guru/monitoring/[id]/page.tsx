@@ -5,12 +5,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
   ChevronLeft,
-  RefreshCcw,
-  AlertCircle,
-  CheckCircle2,
   ShieldAlert,
   Clock,
-  UserX,
   WifiOff,
 } from "lucide-react";
 import AutoRefresh from "@/components/layout/AutoRefresh";
@@ -54,7 +50,7 @@ export default async function DetailMonitoringPage({
 
   if (!exam) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center p-10 text-center bg-white rounded-3xl border border-gray-200">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center p-10 text-center bg-white rounded-2xl border border-gray-200">
         <ShieldAlert size={64} className="text-red-500 mb-6" />
         <h2 className="text-2xl font-bold text-gray-900">Akses Ditolak</h2>
         <Link href="/guru/monitoring" className="mt-6 text-blue-600 font-bold">
@@ -151,23 +147,17 @@ export default async function DetailMonitoringPage({
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 flex items-center gap-3 sm:gap-4 shadow-sm min-w-0">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-100 text-gray-500 rounded-xl flex items-center justify-center shrink-0">
-            <UserX size={24} />
-          </div>
+        <div className="bg-white p-4 rounded-xl border border-gray-200 min-w-0">
           <div className="min-w-0">
-            <p className="text-[9px] sm:text-xs font-bold text-gray-400 sm:tracking-widest truncate">
+            <p className="text-xs font-bold text-gray-400 truncate">
               Belum Mulai
             </p>
             <p className="text-2xl font-bold text-gray-800">{belumMulai}</p>
           </div>
         </div>
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 flex items-center gap-3 sm:gap-4 shadow-sm min-w-0">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-orange-50 text-orange-600 rounded-xl flex items-center justify-center shrink-0">
-            <RefreshCcw size={24} className="animate-spin-slow" />
-          </div>
+        <div className="bg-white p-4 rounded-xl border border-gray-200 min-w-0">
           <div className="min-w-0">
-            <p className="text-[9px] sm:text-xs font-bold text-gray-400 sm:tracking-widest truncate">
+            <p className="text-xs font-bold text-gray-400 truncate">
               Mengerjakan
             </p>
             <p className="text-2xl font-bold text-gray-800">
@@ -175,36 +165,27 @@ export default async function DetailMonitoringPage({
             </p>
           </div>
         </div>
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 flex items-center gap-3 sm:gap-4 shadow-sm min-w-0">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shrink-0">
-            <CheckCircle2 size={24} />
-          </div>
+        <div className="bg-white p-4 rounded-xl border border-gray-200 min-w-0">
           <div className="min-w-0">
-            <p className="text-[9px] sm:text-xs font-bold text-gray-400 sm:tracking-widest truncate">
+            <p className="text-xs font-bold text-gray-400 truncate">
               Selesai
             </p>
             <p className="text-2xl font-bold text-gray-800">{sudahSubmit}</p>
           </div>
         </div>
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 flex items-center gap-3 sm:gap-4 shadow-sm min-w-0">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-red-50 text-red-600 rounded-xl flex items-center justify-center shrink-0">
-            <AlertCircle size={24} />
-          </div>
+        <div className="bg-white p-4 rounded-xl border border-gray-200 min-w-0">
           <div className="min-w-0">
-            <p className="text-[9px] sm:text-xs font-bold text-gray-400 sm:tracking-widest truncate">
+            <p className="text-xs font-bold text-gray-400 truncate">
               Pelanggaran
             </p>
             <p className="text-2xl font-bold text-gray-800">{bermasalah}</p>
           </div>
         </div>
         <div
-          className={`p-3.5 sm:p-5 rounded-2xl border flex items-center gap-3 sm:gap-4 shadow-sm min-w-0 ${terputus > 0 ? "bg-amber-50 border-amber-300" : "bg-white border-gray-200"}`}
+          className={`p-3.5 sm:p-5 rounded-2xl border min-w-0 ${terputus > 0 ? "bg-amber-50 border-amber-300" : "bg-white border-gray-200"}`}
         >
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center shrink-0">
-            <WifiOff size={24} />
-          </div>
           <div className="min-w-0">
-            <p className="text-[9px] sm:text-xs font-bold text-gray-400 sm:tracking-widest truncate">
+            <p className="text-xs font-bold text-gray-400 truncate">
               Terputus
             </p>
             <p className="text-2xl font-bold text-gray-800">{terputus}</p>

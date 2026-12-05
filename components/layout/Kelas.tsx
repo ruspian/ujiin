@@ -167,7 +167,7 @@ export default function Kelas({
                 <tr>
                   <td colSpan={4} className="p-10 text-center">
                     <div className="flex flex-col items-center justify-center space-y-4">
-                      <div className="flex h-20 w-20 items-center justify-center rounded-[2rem] bg-gray-50 text-gray-400">
+                      <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gray-50 text-gray-400">
                         <School size={32} />
                       </div>
                       <div className="space-y-1">

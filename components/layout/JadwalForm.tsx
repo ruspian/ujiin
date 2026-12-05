@@ -230,7 +230,7 @@ export default function JadwalForm({
         {step === 1 && (
           <div className="space-y-6 animate-in fade-in zoom-in-95 duration-200">
             <div className="space-y-1.5">
-              <label className="text-sm font-bold text-teal-800 bg-teal-50 px-3 py-1.5 rounded-lg inline-block border border-teal-100">
+              <label className="text-sm font-semibold text-gray-800">
                 Judul Ujian <span className="text-red-500">*</span>
               </label>
               <input
@@ -258,7 +258,7 @@ export default function JadwalForm({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="space-y-1.5">
-                <label className="text-sm font-bold text-blue-800 bg-blue-50 px-3 py-1.5 rounded-lg inline-block border border-blue-100">
+                <label className="text-sm font-semibold text-gray-800 inline-block">
                   Mata Pelajaran <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -278,7 +278,7 @@ export default function JadwalForm({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-bold text-teal-800 bg-teal-50 px-3 py-1.5 rounded-lg inline-block border border-teal-100">
+                <label className="text-sm font-semibold text-gray-800">
                   Kategori Ujian <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -298,7 +298,7 @@ export default function JadwalForm({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-bold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 border border-emerald-100">
+                <label className="text-sm font-semibold text-gray-800 inline-flex items-center gap-1.5">
                   <UserCheck size={14} /> Guru Pengawas (Opsional)
                 </label>
                 <select

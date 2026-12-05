@@ -690,7 +690,7 @@ export default function RuangUjian({
                         >) || {};
 
                       return (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 bg-gray-50 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-gray-200">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 bg-gray-50 p-4 sm:p-6 rounded-2xl sm:rounded-2xl border border-gray-200">
                           <div className="space-y-2 sm:space-y-3">
                             <p className="text-xs font-bold text-gray-400 sm:mb-2">
                               1. Pilih Kiri
@@ -796,7 +796,7 @@ export default function RuangUjian({
 
                   {currentQuestion.type === "ESSAY" && (
                     <textarea
-                      className="w-full p-4 sm:p-6 bg-gray-50 border-2 border-gray-100 rounded-2xl sm:rounded-3xl text-sm focus:bg-white focus:border-blue-500 transition-all outline-none min-h-37.5 sm:min-h-50"
+                      className="w-full p-4 sm:p-6 bg-gray-50 border-2 border-gray-100 rounded-2xl sm:rounded-2xl text-sm focus:bg-white focus:border-blue-500 transition-all outline-none min-h-37.5 sm:min-h-50"
                       placeholder="Ketik jawaban Anda..."
                       onPaste={(e) => e.preventDefault()}
                       onDrop={(e) => e.preventDefault()}
@@ -963,7 +963,7 @@ export default function RuangUjian({
 
         {isSubmitting && (
           <div className="fixed inset-0 z-150 flex items-center justify-center bg-white/90 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-sm rounded-3xl bg-white p-8 text-center shadow-2xl border border-gray-100">
+            <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-2xl border border-gray-100">
               <Loader2
                 size={40}
                 className="mx-auto mb-4 animate-spin text-blue-600"
@@ -982,7 +982,7 @@ export default function RuangUjian({
 
         {showConfirmModal && (
           <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-md animate-in fade-in zoom-in-95 rounded-3xl bg-white p-6 shadow-2xl text-center">
+            <div className="w-full max-w-md animate-in fade-in zoom-in-95 rounded-2xl bg-white p-6 shadow-2xl text-center">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-600 mb-4">
                 <HelpCircle size={32} />
               </div>
@@ -1013,7 +1013,7 @@ export default function RuangUjian({
 
         {violationData && (
           <div className="fixed inset-0 z-200 flex items-center justify-center bg-red-950/80 p-4 backdrop-blur-md">
-            <div className="w-full max-w-md animate-in zoom-in rounded-3xl bg-white p-8 shadow-2xl text-center border-4 border-red-500">
+            <div className="w-full max-w-md animate-in zoom-in rounded-2xl bg-white p-8 shadow-2xl text-center border-4 border-red-500">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-red-100 text-red-600 mb-4 ring-8 ring-red-50">
                 <AlertTriangle size={40} />
               </div>

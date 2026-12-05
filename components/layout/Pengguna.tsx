@@ -264,7 +264,7 @@ export default function DataPenggunaPage({
                 <tr>
                   <td colSpan={4} className="p-10 text-center">
                     <div className="flex flex-col items-center justify-center space-y-4">
-                      <div className="w-20 h-20 bg-gray-50 rounded-[2rem] flex items-center justify-center text-gray-400">
+                      <div className="w-20 h-20 bg-gray-50 rounded-2xl flex items-center justify-center text-gray-400">
                         <Search size={32} />
                       </div>
                       <div className="space-y-1">

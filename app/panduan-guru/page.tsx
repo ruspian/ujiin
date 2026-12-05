@@ -16,7 +16,7 @@ const panduanSteps = [
     isi: "Saat ujian berlangsung, Anda dapat memantau aktivitas siswa secara real-time melalui dashboard.",
     catatan: [
       "Perhatikan indikator warna pada status siswa (Sedang Mengerjakan / Selesai).",
-      "Sistem Anti-Nyontek akan otomatis mencatat jika ada siswa yang mencoba keluar dari tab browser atau membuka aplikasi lain.",
+      "Sistem akan otomatis mencatat jika ada siswa yang mencoba keluar dari tab browser atau membuka aplikasi lain.",
       "Anda berhak mereset sesi siswa jika terjadi kendala teknis darurat.",
     ],
   },

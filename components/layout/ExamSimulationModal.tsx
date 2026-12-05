@@ -164,7 +164,7 @@ export default function ExamSimulationModal({
               className={`flex flex-col bg-white transition-all duration-500 overflow-hidden shadow-2xl relative
                 ${
                   isMobileView
-                    ? "w-full max-w-93.75 h-full max-h-203 md:rounded-[2.5rem] md:border-[6px] border-gray-800"
+                    ? "w-full max-w-93.75 h-full max-h-203 md:rounded-2xl md:border-[6px] border-gray-800"
                     : "w-full h-full"
                 }
               `}
@@ -278,7 +278,7 @@ export default function ExamSimulationModal({
 
                         return (
                           <div
-                            className={`grid gap-4 sm:gap-6 bg-gray-50 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-gray-200 ${isMobileView ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"}`}
+                            className={`grid gap-4 sm:gap-6 bg-gray-50 p-4 sm:p-6 rounded-2xl sm:rounded-2xl border border-gray-200 ${isMobileView ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"}`}
                           >
                             <div className="space-y-2 sm:space-y-3">
                               <p className="text-xs font-bold text-gray-400 sm:mb-2">
@@ -386,7 +386,7 @@ export default function ExamSimulationModal({
 
                     {currentQuestion.type === "ESSAY" && (
                       <textarea
-                        className="w-full p-4 sm:p-6 bg-gray-50 border-2 border-gray-100 rounded-2xl sm:rounded-3xl text-sm focus:bg-white focus:border-blue-500 transition-all outline-none min-h-37.5 sm:min-h-50"
+                        className="w-full p-4 sm:p-6 bg-gray-50 border-2 border-gray-100 rounded-2xl sm:rounded-2xl text-sm focus:bg-white focus:border-blue-500 transition-all outline-none min-h-37.5 sm:min-h-50"
                         placeholder="Ketik jawaban Anda..."
                         onChange={(e) =>
                           handleSelectAnswer(currentQuestion.id, e.target.value)

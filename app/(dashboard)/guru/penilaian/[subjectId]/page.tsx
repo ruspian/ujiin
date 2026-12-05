@@ -165,7 +165,7 @@ export default async function PilihUjianMapelPage({
         ))}
 
         {subject.exams.length === 0 && (
-          <div className="col-span-full py-16 flex flex-col items-center justify-center bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
+          <div className="col-span-full py-16 flex flex-col items-center justify-center bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
             <ClipboardCheck size={48} className="text-gray-300 mb-4" />
             <p className="text-gray-500 font-medium text-sm">
               Belum ada ujian yang dijadwalkan untuk mata pelajaran ini di Tahun

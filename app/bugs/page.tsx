@@ -78,7 +78,7 @@ export default function LaporkanBugPage() {
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-gray-100 space-y-6"
+            className="bg-white rounded-2xl p-6 sm:p-10 shadow-sm border border-gray-100 space-y-6"
           >
             <div className="space-y-2">
               <label className="text-sm font-bold text-gray-700">

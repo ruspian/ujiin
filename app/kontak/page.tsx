@@ -53,7 +53,7 @@ export default function KontakPengembangPage() {
 
       <div className="mx-auto max-w-4xl px-6 lg:px-8 mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-1 space-y-4">
-          <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm text-center md:text-left space-y-4">
+          <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm text-center md:text-left space-y-4">
             <div className="w-20 h-20 bg-teal-100 text-teal-600 rounded-2xl flex items-center justify-center mx-auto md:mx-0">
               <User size={40} strokeWidth={1.5} />
             </div>
@@ -82,7 +82,7 @@ export default function KontakPengembangPage() {
 
         <div className="md:col-span-2">
           {isSubmitted ? (
-            <div className="bg-white rounded-3xl p-8 border border-emerald-100 shadow-xl text-center space-y-6 animate-pop-in">
+            <div className="bg-white rounded-2xl p-8 border border-emerald-100 shadow-xl text-center space-y-6 animate-pop-in">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                 <CheckCircle size={36} />
               </div>
@@ -113,7 +113,7 @@ export default function KontakPengembangPage() {
           ) : (
             <form
               onSubmit={handleSubmit}
-              className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100 space-y-5"
+              className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100 space-y-5"
             >
               <div className="space-y-2">
                 <label className="text-sm font-bold text-gray-700">

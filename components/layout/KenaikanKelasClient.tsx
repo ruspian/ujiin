@@ -358,7 +358,7 @@ export default function KenaikanKelasClient({
 
       {isConfirmModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md animate-in zoom-in-95 duration-200 rounded-3xl bg-white p-6 shadow-2xl ring-1 ring-gray-200">
+          <div className="w-full max-w-md animate-in zoom-in-95 duration-200 rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-gray-200">
             <div className="mb-4 flex items-start justify-between">
               <div
                 className={`flex h-14 w-14 items-center justify-center rounded-full ${

@@ -50,7 +50,7 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
 
   if (exams.length === 0) {
     return (
-      <div className="py-20 text-center bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
+      <div className="py-20 text-center bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
         <Monitor size={48} className="mx-auto text-gray-300 mb-4" />
         <p className="text-gray-500 font-bold text-lg">
           Anda tidak memiliki tugas pengawasan.
