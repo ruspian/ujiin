@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Send, ArrowLeft, AlertTriangle, CheckCircle } from "lucide-react";
+import { Send, ArrowLeft, AlertTriangle } from "lucide-react";
 
 export default function LaporkanBugPage() {
   const [form, setForm] = useState({
@@ -39,28 +39,25 @@ export default function LaporkanBugPage() {
       <div className="bg-white border-b border-gray-200 pt-16 pb-12 px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
           <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl mb-4">
-            Laporkan <span className="text-red-500">Bug</span>
+            Laporkan bug
           </h1>
           <p className="text-lg leading-8 text-gray-600 max-w-2xl mx-auto font-medium">
-            Nemu keanehan, error merah, atau sistem yang macet pas nyoba Ujiin?
-            Kasih tau gue biar langsung kita eksekusi!
+            Ada error atau fitur yang tidak berjalan semestinya? Jelaskan
+            masalahnya agar bisa segera diperiksa.
           </p>
         </div>
       </div>
 
       <div className="mx-auto max-w-2xl px-6 lg:px-8 mt-12">
         {isSubmitted ? (
-          <div className="bg-white rounded-3xl p-8 border border-emerald-100 shadow-xl text-center space-y-6 animate-pop-in">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-              <CheckCircle size={36} />
-            </div>
+          <div className="bg-white rounded-xl p-8 border border-gray-200 text-center space-y-6">
+            
             <div className="space-y-2">
               <h2 className="text-2xl font-bold text-gray-900">
-                Laporan Berhasil Dikirim!
+                Laporan terkirim
               </h2>
               <p className="text-gray-500 font-medium max-w-sm mx-auto text-sm sm:text-base">
-                Matur nuwun coy! Laporan bug kamu udah masuk ke radar
-                pengembang. Bakal langsung dicek secepatnya.
+                Terima kasih. Laporan Anda akan segera diperiksa pengembang.
               </p>
             </div>
             <div className="pt-4 flex gap-4">

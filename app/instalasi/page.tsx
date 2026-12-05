@@ -15,7 +15,7 @@ export default function InstalasiPage() {
       id: 1,
       name: "Clone Repository",
       description:
-        "Unduh *source code* Ujiin dari GitHub ke komputer lokal atau *server* Anda.",
+        "Unduh source code Ujiin dari GitHub ke komputer lokal atau server Anda.",
       icon: GitBranch,
       command:
         "git clone https://github.com/ruspian/ujiin.git\ncd ujiin\nnpm install",
@@ -56,9 +56,7 @@ export default function InstalasiPage() {
               Cara Instalasi Ujiin
             </h1>
             <p className="mt-4 text-lg leading-8 text-gray-600 max-w-2xl mx-auto font-medium">
-              Panduan teknis langkah demi langkah untuk melakukan *deploy*
-              sistem ujian Ujiin ke *server* sekolah atau platform *cloud*
-              seperti Vercel.
+              Langkah memasang Ujiin di server sekolah atau di platform cloud seperti Vercel.
             </p>
           </div>
         </div>

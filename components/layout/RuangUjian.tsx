@@ -14,6 +14,7 @@ import {
   HelpCircle,
   Wifi,
   WifiOff,
+  Megaphone,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -479,7 +480,7 @@ export default function RuangUjian({
             role="alert"
             className="shrink-0 z-20 flex items-start gap-3 bg-amber-500 px-4 py-3 text-white shadow-md"
           >
-            <span className="mt-0.5 text-lg leading-none">📢</span>
+            <Megaphone size={18} className="mt-0.5 shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold opacity-90">
                 Pengumuman Pengawas

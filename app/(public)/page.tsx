@@ -23,11 +23,11 @@ export default async function LandingPage() {
 
   return (
     <div className="py-20 sm:py-28">
-      <div className="mx-auto max-w-5xl px-6 lg:px-8">
-        <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+      <div className="mx-auto max-w-5xl px-6 text-center lg:px-8">
+        <h1 className="mx-auto max-w-2xl text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
           Platform ujian berbasis komputer untuk sekolah dan madrasah.
         </h1>
-        <p className="mt-5 max-w-xl text-lg leading-8 text-gray-600">
+        <p className="mx-auto mt-5 max-w-xl text-lg leading-8 text-gray-600">
           Guru menyusun soal dan jadwal, pengawas memantau langsung, siswa mengerjakan dari komputer atau HP.
         </p>
 
@@ -42,7 +42,7 @@ export default async function LandingPage() {
           </div>
         )}
 
-        <dl className="mt-20 grid gap-x-10 gap-y-8 border-t border-gray-200 pt-10 sm:grid-cols-3">
+        <dl className="mt-20 grid gap-x-10 text-center gap-y-8 border-t border-gray-200 pt-10 sm:grid-cols-3">
           {keunggulan.map((k) => (
             <div key={k.judul}>
               <dt className="font-semibold text-gray-900">{k.judul}</dt>

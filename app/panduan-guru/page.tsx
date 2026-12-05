@@ -54,12 +54,10 @@ export default function PanduanGuruPage() {
       <div className="bg-white border-b border-gray-200 pt-16 pb-12 px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
           <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl mb-4">
-            Buku Panduan Guru
+            Panduan guru
           </h1>
           <p className="text-lg leading-8 text-gray-600 max-w-2xl mx-auto font-medium">
-            Selamat datang di Ujiin! Ikuti panduan 3 langkah mudah ini untuk
-            mulai mengelola ujian digital di sekolah Anda dengan cepat dan
-            praktis.
+            Tiga langkah menyelenggarakan ujian: buat soal, jadwalkan, lalu pantau.
           </p>
         </div>
       </div>
@@ -91,7 +89,7 @@ export default function PanduanGuruPage() {
                 <div className="bg-teal-50/50 rounded-2xl p-5 border border-teal-100">
                   <h3 className="text-sm font-bold text-teal-900 mb-3 flex items-center gap-2">
                     <CheckCircle2 size={16} className="text-teal-600" />
-                    Pro Tips
+                    Catatan
                   </h3>
                   <ul className="space-y-2">
                     {step.tips.map((tip, idx) => (

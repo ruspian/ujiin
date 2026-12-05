@@ -40,7 +40,7 @@ const panduanSiswaSteps = [
   },
   {
     id: 4,
-    title: "Sistem Keamanan Ujian (PENTING!)",
+    title: "Aturan selama ujian",
     description:
       "Ujiin dilengkapi sistem Anti-Kecurangan. Jangan pernah mencoba keluar dari mode layar penuh (fullscreen), membuka tab baru, atau membuka aplikasi lain selama ujian berlangsung.",
     icon: AlertOctagon,
@@ -68,8 +68,7 @@ export default function PanduanSiswaPage() {
             Panduan Siswa
           </h1>
           <p className="text-lg leading-8 text-gray-600 max-w-2xl mx-auto font-medium">
-            Langkah-langkah mengikuti ujian digital di Ujiin. Pahami alurnya
-            agar kamu bisa mengerjakan ujian dengan lancar dan tenang.
+            Alur mengikuti ujian di Ujiin, dari login sampai mengumpulkan jawaban.
           </p>
         </div>
       </div>
@@ -79,18 +78,18 @@ export default function PanduanSiswaPage() {
           {panduanSiswaSteps.map((step) => {
             const colorMap = {
               teal: "bg-teal-100 text-teal-600 border-teal-200",
-              blue: "bg-blue-100 text-blue-600 border-blue-200",
+              blue: "bg-teal-100 text-teal-600 border-teal-200",
               purple: "bg-teal-100 text-teal-600 border-teal-200",
               red: "bg-red-100 text-red-600 border-red-200",
-              emerald: "bg-emerald-100 text-emerald-600 border-emerald-200",
+              emerald: "bg-teal-100 text-teal-600 border-teal-200",
             };
 
             const tipColorMap = {
               teal: "bg-teal-50 text-teal-800",
-              blue: "bg-blue-50 text-blue-800",
+              blue: "bg-teal-50 text-teal-800",
               purple: "bg-teal-50 text-teal-800",
               red: "bg-red-50 text-red-800 font-bold",
-              emerald: "bg-emerald-50 text-emerald-800",
+              emerald: "bg-teal-50 text-teal-800",
             };
 
             const selectedColor = colorMap[step.color as keyof typeof colorMap];

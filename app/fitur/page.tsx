@@ -37,7 +37,7 @@ export default function FiturUtamaPage() {
   return (
     <div className="min-h-screen bg-white pb-24">
       <div className="mx-auto max-w-5xl px-6 pt-16 lg:px-8">
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl">
+        <h1 className="text-center text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl">
           Fitur
         </h1>
 
