@@ -143,7 +143,7 @@ export default async function ViewJawabanSiswaPage({
               <FileText size={28} />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-gray-900 leading-tight">
+              <h1 className="text-2xl font-bold text-gray-900 leading-tight">
                 {attempt.student.name}
               </h1>
               <p className="text-sm font-bold text-gray-500 mt-1">
@@ -175,10 +175,10 @@ export default async function ViewJawabanSiswaPage({
             fileName={`Hasil_${attempt.student.name}_${attempt.exam.title}`}
           />
           <div className="bg-blue-50 border border-blue-100 p-4 rounded-2xl text-center min-w-35">
-            <p className="text-xs font-bold text-blue-500 uppercase tracking-wider mb-1 flex items-center justify-center gap-1">
+            <p className="text-xs font-bold text-blue-500 mb-1 flex items-center justify-center gap-1">
               <Award size={14} /> Total Skor
             </p>
-            <p className="text-3xl font-black text-blue-700">
+            <p className="text-3xl font-bold text-blue-700">
               {attempt.score !== null ? Math.round(attempt.score) : "-"}
             </p>
           </div>
@@ -199,10 +199,10 @@ export default async function ViewJawabanSiswaPage({
             >
               <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                 <div className="flex items-center gap-3">
-                  <span className="bg-gray-900 text-white w-8 h-8 flex items-center justify-center rounded-xl font-black text-sm">
+                  <span className="bg-gray-900 text-white w-8 h-8 flex items-center justify-center rounded-xl font-bold text-sm">
                     {index + 1}
                   </span>
-                  <span className="text-xs font-bold bg-blue-100 text-blue-700 px-3 py-1 rounded-lg uppercase">
+                  <span className="text-xs font-bold bg-blue-100 text-blue-700 px-3 py-1 rounded-lg">
                     {q.type === "MULTIPLE_CHOICE" && "PILIHAN GANDA"}
                     {q.type === "MULTIPLE_CHOICE_COMPLEX" &&
                       "PILIHAN GANDA KOMPLEKS"}
@@ -242,14 +242,14 @@ export default async function ViewJawabanSiswaPage({
                           borderClass =
                             "border-emerald-500 bg-emerald-50 ring-1 ring-emerald-500";
                           badge = (
-                            <span className="text-[10px] font-bold bg-emerald-500 text-white px-2 py-0.5 rounded-full shrink-0">
+                            <span className="text-xs font-bold bg-emerald-500 text-white px-2 py-0.5 rounded-full shrink-0">
                               Pilihan Siswa (Benar)
                             </span>
                           );
                         } else if (isStudentChoice && !isCorrectKey) {
                           borderClass = "border-red-400 bg-red-50";
                           badge = (
-                            <span className="text-[10px] font-bold bg-red-500 text-white px-2 py-0.5 rounded-full shrink-0">
+                            <span className="text-xs font-bold bg-red-500 text-white px-2 py-0.5 rounded-full shrink-0">
                               Pilihan Siswa (Salah)
                             </span>
                           );
@@ -257,7 +257,7 @@ export default async function ViewJawabanSiswaPage({
                           borderClass =
                             "border-blue-400 bg-blue-50/50 ring-1 ring-blue-400 border-dashed";
                           badge = (
-                            <span className="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full shrink-0">
+                            <span className="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full shrink-0">
                               Kunci Jawaban
                             </span>
                           );
@@ -307,12 +307,12 @@ export default async function ViewJawabanSiswaPage({
                           >
                             <span>{opt}</span>
                             {isStudentChoice && (
-                              <span className="text-[10px] font-black uppercase bg-gray-900 text-white px-2 py-0.5 rounded-md mt-1">
+                              <span className="text-xs font-bold bg-gray-900 text-white px-2 py-0.5 rounded-md mt-1">
                                 Siswa
                               </span>
                             )}
                             {isCorrectKey && !isStudentChoice && (
-                              <span className="text-[10px] font-black uppercase bg-blue-200 text-blue-800 px-2 py-0.5 rounded-md mt-1">
+                              <span className="text-xs font-bold bg-blue-200 text-blue-800 px-2 py-0.5 rounded-md mt-1">
                                 Kunci
                               </span>
                             )}
@@ -337,7 +337,7 @@ export default async function ViewJawabanSiswaPage({
 
                       return (
                         <div className="space-y-4">
-                          <h4 className="text-xs font-bold text-gray-500 uppercase tracking-widest">
+                          <h4 className="text-xs font-bold text-gray-500">
                             Detail Pasangan Menjodohkan:
                           </h4>
                           {correctPairs.map((pair, i) => {
@@ -352,7 +352,7 @@ export default async function ViewJawabanSiswaPage({
                                 className="flex flex-col gap-2 p-4 bg-white border border-gray-200 rounded-2xl"
                               >
                                 <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
-                                  <span className="text-[10px] font-bold text-gray-400 block mb-1">
+                                  <span className="text-xs font-bold text-gray-400 block mb-1">
                                     SOAL SISI KIRI
                                   </span>
                                   <RichTextReadOnly content={pair.left} />
@@ -360,7 +360,7 @@ export default async function ViewJawabanSiswaPage({
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
                                   <div className="p-3 bg-blue-50/50 border border-blue-100 border-dashed rounded-xl relative">
-                                    <span className="text-[10px] font-bold text-blue-500 block mb-1">
+                                    <span className="text-xs font-bold text-blue-500 block mb-1">
                                       KUNCI JAWABAN BENAR
                                     </span>
                                     <RichTextReadOnly content={pair.right} />
@@ -377,7 +377,7 @@ export default async function ViewJawabanSiswaPage({
                                   >
                                     <div className="flex justify-between items-center mb-1">
                                       <span
-                                        className={`text-[10px] font-bold ${!isAttempted ? "text-gray-400" : isCorrect ? "text-emerald-600" : "text-red-600"}`}
+                                        className={`text-xs font-bold ${!isAttempted ? "text-gray-400" : isCorrect ? "text-emerald-600" : "text-red-600"}`}
                                       >
                                         JAWABAN SISWA
                                       </span>
@@ -415,7 +415,7 @@ export default async function ViewJawabanSiswaPage({
                   {q.type === "ESSAY" && (
                     <div className="space-y-4">
                       <div>
-                        <h4 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 flex items-center gap-2">
+                        <h4 className="text-xs font-bold text-gray-500 mb-2 flex items-center gap-2">
                           Jawaban Siswa{" "}
                           {isAnswered ? (
                             <CheckCircle2
@@ -438,7 +438,7 @@ export default async function ViewJawabanSiswaPage({
                       </div>
 
                       <div>
-                        <h4 className="text-xs font-bold text-blue-500 uppercase tracking-widest mb-2">
+                        <h4 className="text-xs font-bold text-blue-500 mb-2">
                           Kunci Jawaban / Rubrik Penilaian
                         </h4>
                         <div className="w-full p-4 bg-blue-50/50 border border-blue-200 border-dashed rounded-2xl text-sm">

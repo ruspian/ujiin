@@ -25,10 +25,6 @@ export default async function BuatJadwalAdminPage() {
         <h1 className="text-2xl font-bold text-gray-900">
           Buat Jadwal Ujian Baru
         </h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Atur jadwal ujian, tentukan peserta kelas, dan pilih paket soal yang
-          akan diujikan.
-        </p>
       </div>
 
       <JadwalForm

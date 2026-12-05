@@ -38,7 +38,7 @@ export default function LaporkanBugPage() {
     <div className="bg-gray-50 min-h-screen pb-24">
       <div className="bg-white border-b border-gray-200 pt-16 pb-12 px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-4xl font-black tracking-tight text-gray-900 sm:text-5xl mb-4">
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl mb-4">
             Laporkan <span className="text-red-500">Bug</span>
           </h1>
           <p className="text-lg leading-8 text-gray-600 max-w-2xl mx-auto font-medium">
@@ -50,7 +50,7 @@ export default function LaporkanBugPage() {
 
       <div className="mx-auto max-w-2xl px-6 lg:px-8 mt-12">
         {isSubmitted ? (
-          <div className="bg-white rounded-3xl p-8 border border-emerald-100 shadow-xl shadow-emerald-500/5 text-center space-y-6 animate-pop-in">
+          <div className="bg-white rounded-3xl p-8 border border-emerald-100 shadow-xl text-center space-y-6 animate-pop-in">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
               <CheckCircle size={36} />
             </div>
@@ -72,7 +72,7 @@ export default function LaporkanBugPage() {
               </button>
               <Link
                 href="/"
-                className="flex-1 px-5 py-3 bg-linear-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-bold rounded-xl text-sm text-center transition-colors shadow-lg shadow-teal-600/20"
+                className="flex-1 px-5 py-3 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-sm text-center transition-colors"
               >
                 Kembali ke Beranda
               </Link>
@@ -188,7 +188,7 @@ export default function LaporkanBugPage() {
               </Link>
               <button
                 type="submit"
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-linear-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-extrabold rounded-xl text-sm transition-all shadow-xl shadow-teal-600/10"
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-sm transition-all"
               >
                 <Send size={16} /> Kirim Laporan Bug
               </button>

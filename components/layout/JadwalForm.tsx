@@ -325,7 +325,7 @@ export default function JadwalForm({
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="md:col-span-2 space-y-1.5">
-                  <label className="text-xs font-bold text-gray-600 uppercase tracking-wide">
+                  <label className="text-xs font-bold text-gray-600">
                     Tanggal Pelaksanaan <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -339,7 +339,7 @@ export default function JadwalForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-600 uppercase tracking-wide">
+                  <label className="text-xs font-bold text-gray-600">
                     Jam Mulai <span className="text-red-500">*</span>
                   </label>
                   <div className="flex items-center gap-1.5">
@@ -386,7 +386,7 @@ export default function JadwalForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-600 uppercase tracking-wide">
+                  <label className="text-xs font-bold text-gray-600">
                     Jam Selesai <span className="text-red-500">*</span>
                   </label>
                   <div className="flex items-center gap-1.5">
@@ -435,10 +435,10 @@ export default function JadwalForm({
 
               <div className="mt-4 pt-4 border-t border-gray-200">
                 <div className="w-1/3 min-w-37.5 space-y-1.5">
-                  <label className="text-xs font-bold text-gray-600 uppercase tracking-wide flex items-center gap-1.5">
+                  <label className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
                     Durasi Pengerjaan
                     {formData.startTime && formData.endTime && (
-                      <span className="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-bold">
+                      <span className="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-bold">
                         Auto
                       </span>
                     )}

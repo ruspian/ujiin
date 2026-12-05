@@ -61,7 +61,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
           </div>
           <Link
             href="/"
-            className="text-xl font-black tracking-tighter text-gray-900"
+            className="text-xl font-bold tracking-tighter text-gray-900"
           >
             Uji<span className="text-teal-600">in</span>
           </Link>
@@ -259,7 +259,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
             {/* MOBILE MENU ADMIN */}
             {currentRole === "ADMIN" && (
               <div className="flex flex-col space-y-4">
-                <p className="text-xs font-black text-teal-600 uppercase tracking-widest">
+                <p className="text-xs font-bold text-teal-600">
                   Admin Panel
                 </p>
                 <Link
@@ -286,7 +286,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
             {/* MOBILE MENU GURU */}
             {currentRole === "GURU" && (
               <div className="flex flex-col space-y-4">
-                <p className="text-xs font-black text-teal-600 uppercase tracking-widest">
+                <p className="text-xs font-bold text-teal-600">
                   Guru Panel
                 </p>
                 <Link
@@ -319,7 +319,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
             <hr className="border-gray-100" />
             <button
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 py-3 text-sm font-black text-red-600"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 py-3 text-sm font-bold text-red-600"
             >
               <LogOut size={18} /> Keluar
             </button>

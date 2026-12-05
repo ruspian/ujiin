@@ -106,14 +106,14 @@ export default async function DaftarPesertaKoreksiPage({
             >
               <ChevronLeft size={16} /> Kembali ke Daftar Ujian
             </Link>
-            <h1 className="text-2xl font-black text-gray-900 leading-tight">
+            <h1 className="text-2xl font-bold text-gray-900 leading-tight">
               {exam.title}
             </h1>
             <div className="flex flex-wrap gap-2 mt-2">
               <span className="px-3 py-1 bg-blue-50 text-blue-700 rounded-lg text-xs font-bold border border-blue-100">
                 {exam.subject.name}
               </span>
-              <span className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold border border-emerald-100 uppercase">
+              <span className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold border border-emerald-100">
                 {exam.examType.name}
               </span>
             </div>
@@ -145,7 +145,7 @@ export default async function DaftarPesertaKoreksiPage({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left border-collapse">
                 <thead>
-                  <tr className="bg-white border-b border-gray-100 text-xs uppercase tracking-wider text-gray-500 font-bold">
+                  <tr className="bg-white border-b border-gray-100 text-xs text-gray-500 font-bold">
                     <th className="px-6 py-4">No</th>
                     <th className="px-6 py-4">Nama Siswa</th>
                     <th className="px-6 py-4">NISN</th>
@@ -159,26 +159,26 @@ export default async function DaftarPesertaKoreksiPage({
                     const attempt = student.attempts[0];
 
                     let statusBadge = (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-[10px] font-bold tracking-wider border border-gray-200">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-bold border border-gray-200">
                         <XCircle size={12} /> BELUM MULAI
                       </span>
                     );
 
                     if (attempt?.status === "ONGOING") {
                       statusBadge = (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-50 text-yellow-700 text-[10px] font-bold tracking-wider border border-yellow-200 animate-pulse">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-50 text-yellow-700 text-xs font-bold border border-yellow-200 animate-pulse">
                           <Clock size={12} /> MENGERJAKAN
                         </span>
                       );
                     } else if (attempt?.status === "CHEATED") {
                       statusBadge = (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-600 text-[10px] font-bold tracking-wider border border-red-200">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold border border-red-200">
                           <AlertTriangle size={12} /> DISKUALIFIKASI
                         </span>
                       );
                     } else if (attempt?.status === "SUBMITTED") {
                       statusBadge = (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold tracking-wider border border-emerald-200">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
                           <CheckCircle2 size={12} /> SELESAI
                         </span>
                       );
@@ -203,7 +203,7 @@ export default async function DaftarPesertaKoreksiPage({
                         <td className="px-6 py-4 text-center">{statusBadge}</td>
                         <td className="px-6 py-4 text-center">
                           <span
-                            className={`text-sm font-black ${attempt?.score !== null && attempt?.score !== undefined ? "text-blue-600" : "text-gray-400"}`}
+                            className={`text-sm font-bold ${attempt?.score !== null && attempt?.score !== undefined ? "text-blue-600" : "text-gray-400"}`}
                           >
                             {attempt?.score !== null &&
                             attempt?.score !== undefined

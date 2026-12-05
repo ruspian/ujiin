@@ -116,7 +116,7 @@ export default async function AdminView() {
   return (
     <div className="space-y-6">
       {/* Banner Admin */}
-      <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-teal-600 to-indigo-700 p-8 text-white shadow-lg">
+      <div className="relative overflow-hidden rounded-2xl bg-teal-600 p-8 text-white shadow-lg">
         <div className="relative z-10 md:w-2/3">
           <h1 className="mb-2 text-3xl font-bold">Selamat Datang, Admin! 👋</h1>
           <p className="mb-6 text-teal-100 text-sm leading-relaxed">
@@ -159,7 +159,7 @@ export default async function AdminView() {
                 <Icon size={24} />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <p className="text-xs font-semibold text-gray-500">
                   {stat.title}
                 </p>
                 <div className="flex items-baseline gap-2">

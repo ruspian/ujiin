@@ -334,7 +334,7 @@ export default function EditJadwalModal({
                       <option value="true">Ya</option>
                     </select>
                   </div>
-                  <p className="text-[10px] text-gray-400 -mt-1">
+                  <p className="text-xs text-gray-400 -mt-1">
                     Jangan diaktifkan bila ada soal berbunyi &quot;pilihan A dan B
                     benar&quot; atau opsi &quot;semua jawaban benar&quot;.
                   </p>

@@ -64,8 +64,8 @@ export default function PanduanSiswaPage() {
       {/* Header Section */}
       <div className="bg-white border-b border-gray-200 pt-16 pb-12 px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-4xl font-black tracking-tight text-gray-900 sm:text-5xl mb-4">
-            Panduan <span className="text-blue-600">Siswa</span>
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl mb-4">
+            Panduan Siswa
           </h1>
           <p className="text-lg leading-8 text-gray-600 max-w-2xl mx-auto font-medium">
             Langkah-langkah mengikuti ujian digital di Ujiin. Pahami alurnya
@@ -112,7 +112,7 @@ export default function PanduanSiswaPage() {
                   >
                     <step.icon size={28} strokeWidth={2} />
                   </div>
-                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider text-center w-full">
+                  <span className="text-xs font-bold text-gray-400 text-center w-full">
                     Step {step.id}
                   </span>
                 </div>
@@ -137,7 +137,7 @@ export default function PanduanSiswaPage() {
           })}
         </div>
 
-        <div className="mt-12 flex flex-col sm:flex-row items-center justify-between bg-blue-600 rounded-[2rem] p-8 shadow-xl shadow-blue-600/20">
+        <div className="mt-12 flex flex-col sm:flex-row items-center justify-between bg-blue-600 rounded-[2rem] p-8 shadow-xl">
           <div className="text-center sm:text-left mb-6 sm:mb-0">
             <h3 className="text-xl font-bold text-white mb-2">
               Siap untuk Ujian?

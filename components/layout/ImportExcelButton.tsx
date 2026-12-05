@@ -227,7 +227,7 @@ export default function ImportExcelButton({
 
               <div className="relative flex items-center py-2">
                 <div className="grow border-t border-gray-200"></div>
-                <span className="shrink-0 mx-4 text-xs font-medium text-gray-400 uppercase">
+                <span className="shrink-0 mx-4 text-xs font-medium text-gray-400">
                   Sudah Punya File?
                 </span>
                 <div className="grow border-t border-gray-200"></div>

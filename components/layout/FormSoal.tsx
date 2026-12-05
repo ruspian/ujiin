@@ -361,7 +361,7 @@ export default function FormSoal({
                         <button
                           type="button"
                           onClick={() => setCorrectSingle(opt)}
-                          className={`flex h-10 w-10 items-center justify-center rounded-xl font-black text-lg transition-all shadow-sm ${
+                          className={`flex h-10 w-10 items-center justify-center rounded-xl font-bold text-lg transition-all shadow-sm ${
                             isChecked
                               ? "bg-green-500 text-white scale-105"
                               : "bg-gray-50 border border-gray-300 text-gray-500 hover:border-green-500 hover:text-green-600 hover:bg-white"
@@ -372,7 +372,7 @@ export default function FormSoal({
                         </button>
                       ) : (
                         <label
-                          className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl font-black text-lg transition-all shadow-sm ${
+                          className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl font-bold text-lg transition-all shadow-sm ${
                             isChecked
                               ? "bg-green-500 text-white scale-105"
                               : "bg-gray-50 border border-gray-300 text-gray-500 hover:border-green-500 hover:text-green-600 hover:bg-white"
@@ -388,7 +388,7 @@ export default function FormSoal({
                         </label>
                       )}
                       {isChecked && (
-                        <span className="text-[10px] font-bold text-green-600 mt-1 uppercase text-center">
+                        <span className="text-xs font-bold text-green-600 mt-1 text-center">
                           Kunci
                         </span>
                       )}
@@ -497,7 +497,7 @@ export default function FormSoal({
                   className="p-4 bg-gray-50 border border-gray-200 rounded-2xl space-y-4 relative shadow-sm"
                 >
                   <div className="flex justify-between items-center border-b border-gray-200 pb-2">
-                    <span className="text-xs font-black text-blue-700 bg-blue-100 px-2.5 py-1 rounded-lg">
+                    <span className="text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-1 rounded-lg">
                       Pasangan #{index + 1}
                     </span>
                     <div className="flex items-center gap-4">

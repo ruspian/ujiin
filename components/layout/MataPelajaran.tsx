@@ -119,7 +119,7 @@ export default function MataPelajaran({
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="bg-gray-50 text-xs text-gray-500">
               <tr>
                 <th className="px-6 py-4 font-semibold">Mata Pelajaran</th>
                 <th className="px-6 py-4 font-semibold">Guru Pengampu</th>
@@ -212,7 +212,7 @@ export default function MataPelajaran({
                         <BookOpen size={32} />
                       </div>
                       <div className="space-y-1">
-                        <p className="text-xl font-black text-gray-900">
+                        <p className="text-xl font-bold text-gray-900">
                           Mata Pelajaran tidak ditemukan
                         </p>
                         <p className="text-sm font-medium text-gray-500">

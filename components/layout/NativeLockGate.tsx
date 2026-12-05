@@ -62,7 +62,7 @@ export default function NativeLockGate({ children }: NativeLockGateProps) {
             <div className="w-20 h-20 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-6">
               {needDnd ? <BellOff size={40} /> : <Lock size={40} />}
             </div>
-            <h2 className="text-2xl font-black text-gray-900 mb-2">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">
               {needDnd ? "Izinkan Blokir Notifikasi" : "Aktifkan Kunci Layar"}
             </h2>
             <p className="text-gray-500 mb-6 font-medium text-sm px-2">
@@ -89,7 +89,7 @@ export default function NativeLockGate({ children }: NativeLockGateProps) {
                   ? window.UjiinNative?.openDndSettings?.()
                   : window.UjiinNative?.requestPin?.()
               }
-              className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-black transition-all active:scale-95 text-white shadow-lg bg-teal-600 hover:bg-teal-700 shadow-teal-600/30"
+              className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold transition-all active:scale-95 text-white shadow-lg bg-teal-600 hover:bg-teal-700"
             >
               <ShieldCheck size={20} />
               {needDnd ? "Buka Pengaturan Jangan Ganggu" : "Aktifkan Kunci Layar"}

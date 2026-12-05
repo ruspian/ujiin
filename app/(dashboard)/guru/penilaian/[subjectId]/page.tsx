@@ -79,7 +79,7 @@ export default async function PilihUjianMapelPage({
             <BookOpen size={24} />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-gray-900 leading-tight">
+            <h1 className="text-2xl font-bold text-gray-900 leading-tight">
               {subject.name}
             </h1>
             <p className="text-gray-500 text-sm mt-1">
@@ -100,7 +100,7 @@ export default async function PilihUjianMapelPage({
               <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl group-hover:bg-emerald-600 group-hover:text-white transition-colors">
                 <ClipboardCheck size={24} />
               </div>
-              <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg text-[8px] font-bold uppercase tracking-wider">
+              <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg text-[8px] font-bold">
                 {`${exam.examType.name} - ${exam.academicYear.semester} ${exam.academicYear.year} `}
               </span>
             </div>
@@ -113,7 +113,7 @@ export default async function PilihUjianMapelPage({
             </h3>
 
             <div className="mb-4 flex gap-2">
-              <p className="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider text-center">
+              <p className="text-xs font-bold text-gray-500 mb-2 text-center">
                 Kelas Peserta:
               </p>
               <div className="flex flex-wrap gap-1.5">

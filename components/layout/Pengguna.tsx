@@ -184,7 +184,7 @@ export default function DataPenggunaPage({
       <div className="overflow-hidden rounded-sm border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="bg-gray-50 text-xs text-gray-500">
               <tr>
                 <th className="px-6 py-4 font-semibold">Pengguna</th>
                 <th className="px-6 py-4 font-semibold">Username</th>
@@ -268,7 +268,7 @@ export default function DataPenggunaPage({
                         <Search size={32} />
                       </div>
                       <div className="space-y-1">
-                        <p className="text-xl font-black text-gray-900">
+                        <p className="text-xl font-bold text-gray-900">
                           Pengguna tidak ditemukan
                         </p>
                         <p className="text-sm text-gray-500 font-medium">

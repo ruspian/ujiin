@@ -40,8 +40,8 @@ export default function SyaratKetentuanPage() {
     <div className="bg-gray-50 min-h-screen pb-24">
       <div className="bg-white border-b border-gray-200 pt-16 pb-12 px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-4xl font-black tracking-tight text-gray-900 sm:text-5xl mb-4">
-            Syarat & <span className="text-teal-600">Ketentuan</span>
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl mb-4">
+            Syarat & Ketentuan
           </h1>
           <p className="text-lg leading-8 text-gray-600 max-w-2xl mx-auto font-medium">
             Aturan main dan kesepakatan hukum mengenai penggunaan platform ujian
@@ -94,7 +94,7 @@ export default function SyaratKetentuanPage() {
           ))}
         </div>
 
-        <div className="mt-16 flex flex-col sm:flex-row items-center justify-between bg-teal-900 rounded-[2rem] p-8 shadow-xl shadow-teal-900/10">
+        <div className="mt-16 flex flex-col sm:flex-row items-center justify-between bg-teal-900 rounded-[2rem] p-8 shadow-xl">
           <div className="text-center sm:text-left mb-6 sm:mb-0 flex gap-4 items-center flex-col sm:flex-row">
             <div className="p-3 bg-teal-800 rounded-2xl text-teal-300 border border-teal-700 shrink-0 hidden sm:block">
               <CheckCircle2 size={24} />

@@ -180,7 +180,7 @@ export default function JadwalUjian({
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="bg-gray-50 text-xs text-gray-500">
               <tr>
                 <th className="px-6 py-4 font-semibold w-[35%]">
                   Informasi Ujian
@@ -212,12 +212,12 @@ export default function JadwalUjian({
                       </div>
 
                       <div className="mt-3 flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                        <span className="text-xs font-bold text-gray-400">
                           Token:
                         </span>
                         {item.token ? (
                           <div className="flex items-center gap-1.5">
-                            <code className="bg-teal-50 text-teal-700 font-black tracking-[0.15em] px-2 py-0.5 rounded text-xs border border-teal-100">
+                            <code className="bg-teal-50 text-teal-700 font-bold tracking-[0.15em] px-2 py-0.5 rounded text-xs border border-teal-100">
                               {item.token}
                             </code>
                             <button
@@ -256,7 +256,7 @@ export default function JadwalUjian({
                           <button
                             onClick={() => handleGenerateToken(item.id)}
                             disabled={loadingTokenId === item.id}
-                            className="flex items-center gap-1 text-[10px] bg-gray-100 hover:bg-gray-200 text-gray-600 px-2 py-0.5 rounded font-bold transition-colors disabled:opacity-50"
+                            className="flex items-center gap-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-2 py-0.5 rounded font-bold transition-colors disabled:opacity-50"
                           >
                             {loadingTokenId === item.id ? (
                               <Loader2 size={12} className="animate-spin" />
@@ -316,7 +316,7 @@ export default function JadwalUjian({
                             {item.classes.map((c) => (
                               <span
                                 key={c.id}
-                                className="bg-gray-100 px-1.5 py-0.5 rounded text-[10px] font-bold text-gray-600 border border-gray-200"
+                                className="bg-gray-100 px-1.5 py-0.5 rounded text-xs font-bold text-gray-600 border border-gray-200"
                               >
                                 {c.name}
                               </span>

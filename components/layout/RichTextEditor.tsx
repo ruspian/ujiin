@@ -228,7 +228,7 @@ export default function RichTextEditor({
             title="Format Arab (RTL)"
           >
             <AlignRight size={16} />
-            <span className="text-[10px] font-bold">AR</span>
+            <span className="text-xs font-bold">AR</span>
           </button>
 
           <div className="w-px h-4 bg-gray-300 mx-1"></div>

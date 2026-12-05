@@ -53,8 +53,8 @@ export default function PanduanGuruPage() {
     <div className="bg-gray-50 min-h-screen pb-24">
       <div className="bg-white border-b border-gray-200 pt-16 pb-12 px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-4xl font-black tracking-tight text-gray-900 sm:text-5xl mb-4">
-            Buku Panduan <span className="text-teal-600">Guru</span>
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl mb-4">
+            Buku Panduan Guru
           </h1>
           <p className="text-lg leading-8 text-gray-600 max-w-2xl mx-auto font-medium">
             Selamat datang di Ujiin! Ikuti panduan 3 langkah mudah ini untuk
@@ -75,7 +75,7 @@ export default function PanduanGuruPage() {
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-100 text-teal-600 mb-4">
                   <step.icon size={32} strokeWidth={1.5} />
                 </div>
-                <span className="text-sm font-bold text-gray-400 uppercase tracking-wider">
+                <span className="text-sm font-bold text-gray-400">
                   Langkah {step.id}
                 </span>
               </div>
@@ -89,7 +89,7 @@ export default function PanduanGuruPage() {
                 </p>
 
                 <div className="bg-teal-50/50 rounded-2xl p-5 border border-teal-100">
-                  <h3 className="text-sm font-bold text-teal-900 mb-3 uppercase tracking-wide flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-teal-900 mb-3 flex items-center gap-2">
                     <CheckCircle2 size={16} className="text-teal-600" />
                     Pro Tips
                   </h3>
@@ -110,7 +110,7 @@ export default function PanduanGuruPage() {
           ))}
         </div>
 
-        <div className="mt-16 flex flex-col sm:flex-row items-center justify-between bg-teal-900 rounded-[2rem] p-8 shadow-xl shadow-teal-900/10">
+        <div className="mt-16 flex flex-col sm:flex-row items-center justify-between bg-teal-900 rounded-[2rem] p-8 shadow-xl">
           <div className="text-center sm:text-left mb-6 sm:mb-0">
             <h3 className="text-xl font-bold text-white mb-2">
               Sudah Paham Alurnya?

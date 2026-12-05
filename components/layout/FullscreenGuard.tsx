@@ -162,7 +162,7 @@ export default function FullscreenGuard({
                 <div className="w-20 h-20 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-6">
                   <Maximize size={40} />
                 </div>
-                <h2 className="text-2xl font-black text-gray-900 mb-2">
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">
                   Siap Ujian?
                 </h2>
                 <p className="text-gray-500 mb-8 font-medium text-sm px-4">
@@ -179,10 +179,10 @@ export default function FullscreenGuard({
                 <div className="w-20 h-20 bg-red-50 text-red-600 rounded-full flex items-center justify-center mb-6 animate-bounce">
                   <AlertTriangle size={40} />
                 </div>
-                <h2 className="text-2xl font-black text-gray-900 mb-2">
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">
                   Peringatan!
                 </h2>
-                <p className="text-red-500 font-black mb-2 uppercase tracking-widest text-xs">
+                <p className="text-red-500 font-bold mb-2 text-xs">
                   Anda Keluar Dari Layar Penuh
                 </p>
                 <p className="text-gray-500 mb-8 font-medium text-sm px-4">
@@ -208,10 +208,10 @@ export default function FullscreenGuard({
             <button
               onClick={enterFullscreen}
               disabled={isLoading}
-              className={`w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-black transition-all active:scale-95 text-white shadow-lg disabled:opacity-60 ${
+              className={`w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold transition-all active:scale-95 text-white shadow-lg disabled:opacity-60 ${
                 !hasStarted
-                  ? "bg-teal-600 hover:bg-teal-700 shadow-teal-600/30"
-                  : "bg-red-600 hover:bg-red-700 shadow-red-600/30"
+                  ? "bg-teal-600 hover:bg-teal-700"
+                  : "bg-red-600 hover:bg-red-700"
               }`}
             >
               <Maximize size={20} />

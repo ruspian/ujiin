@@ -161,12 +161,9 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
-        <h1 className="text-2xl font-black text-gray-900 tracking-tight">
+        <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
           Rekapitulasi Nilai
         </h1>
-        <p className="text-gray-500 text-sm font-medium">
-          Matriks nilai siswa berdasarkan filter aktif.
-        </p>
       </div>
 
       <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
@@ -180,7 +177,7 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
         isGuruPengampu ? (
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div className="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-              <h2 className="text-sm font-black text-gray-700 uppercase tracking-widest flex items-center gap-2">
+              <h2 className="text-sm font-bold text-gray-700 flex items-center gap-2">
                 <FileSpreadsheet size={18} className="text-emerald-600" /> Tabel
                 Nilai
               </h2>
@@ -221,10 +218,10 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
                 <table className="w-full text-left border-collapse whitespace-nowrap">
                   <thead>
                     <tr className="bg-gray-50 border-b border-gray-200">
-                      <th className="px-4 py-4 text-xs font-black text-gray-500 uppercase tracking-widest sticky left-0 bg-gray-50 z-10 border-r w-12 text-center shadow-[1px_0_0_0_#e5e7eb]">
+                      <th className="px-4 py-4 text-xs font-bold text-gray-500 sticky left-0 bg-gray-50 z-10 border-r w-12 text-center shadow-[1px_0_0_0_#e5e7eb]">
                         No
                       </th>
-                      <th className="px-4 py-4 text-xs font-black text-gray-500 uppercase tracking-widest sticky left-12 bg-gray-50 z-10 border-r min-w-50 shadow-[1px_0_0_0_#e5e7eb]">
+                      <th className="px-4 py-4 text-xs font-bold text-gray-500 sticky left-12 bg-gray-50 z-10 border-r min-w-50 shadow-[1px_0_0_0_#e5e7eb]">
                         Nama Siswa
                       </th>
                       {exams.map((exam) => (
@@ -233,7 +230,7 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
                           className="px-4 py-3 text-xs font-bold text-center border-r min-w-32 bg-white"
                         >
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-[9px] font-black uppercase text-blue-600 tracking-wider">
+                            <span className="text-[9px] font-bold text-blue-600">
                               {exam.examType.name}
                             </span>
                             <span className="truncate text-gray-700">
@@ -242,7 +239,7 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
                           </div>
                         </th>
                       ))}
-                      <th className="px-4 py-4 text-xs font-black text-emerald-700 uppercase tracking-widest text-center bg-emerald-50 border-l border-emerald-100">
+                      <th className="px-4 py-4 text-xs font-bold text-emerald-700 text-center bg-emerald-50 border-l border-emerald-100">
                         Rata-Rata
                       </th>
                     </tr>
@@ -263,7 +260,7 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
                             <p className="font-bold text-sm text-gray-900">
                               {student.name}
                             </p>
-                            <p className="text-[10px] font-medium text-gray-400">
+                            <p className="text-xs font-medium text-gray-400">
                               NISN: {student.nisn}
                             </p>
                           </td>
@@ -277,7 +274,7 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
                             return (
                               <td
                                 key={exam.id}
-                                className={`px-4 py-3 text-sm font-black text-center border-r ${score != null && score < 75 ? "text-red-500 bg-red-50/30" : "text-gray-700"}`}
+                                className={`px-4 py-3 text-sm font-bold text-center border-r ${score != null && score < 75 ? "text-red-500 bg-red-50/30" : "text-gray-700"}`}
                               >
                                 {score ?? (
                                   <span className="text-gray-300">-</span>
@@ -285,7 +282,7 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
                               </td>
                             );
                           })}
-                          <td className="px-4 py-3 text-sm font-black text-center bg-emerald-50/30 group-hover:bg-emerald-100/50 text-emerald-700 border-l border-emerald-100 transition-colors">
+                          <td className="px-4 py-3 text-sm font-bold text-center bg-emerald-50/30 group-hover:bg-emerald-100/50 text-emerald-700 border-l border-emerald-100 transition-colors">
                             {count > 0 ? Math.round(total / count) : "-"}
                           </td>
                         </tr>
@@ -302,7 +299,7 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
               size={48}
               className="text-red-600 mb-4 animate-bounce"
             />
-            <h3 className="font-black text-red-900 text-lg">
+            <h3 className="font-bold text-red-900 text-lg">
               Akses Ditolak / Dibatasi!
             </h3>
             <p className="text-sm font-medium text-red-700 mt-1 max-w-md">
@@ -315,7 +312,7 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
       ) : (
         <div className="p-16 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 flex flex-col items-center text-center">
           <Filter size={48} className="text-gray-300 mb-4" />
-          <h3 className="font-black text-gray-700 text-lg">
+          <h3 className="font-bold text-gray-700 text-lg">
             Filter Belum Lengkap
           </h3>
           <p className="text-sm font-medium text-gray-500 mt-1 max-w-sm">

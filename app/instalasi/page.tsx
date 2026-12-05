@@ -52,8 +52,8 @@ export default function InstalasiPage() {
       <div className="relative isolate px-6 pt-14 lg:px-8 bg-gray-50 border-b border-gray-100">
         <div className="mx-auto max-w-4xl py-16 sm:py-24">
           <div className="text-center">
-            <h1 className="text-4xl font-black tracking-tight text-gray-900 sm:text-5xl mb-6">
-              Cara Instalasi <span className="text-teal-600">Ujiin</span>
+            <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl mb-6">
+              Cara Instalasi Ujiin
             </h1>
             <p className="mt-4 text-lg leading-8 text-gray-600 max-w-2xl mx-auto font-medium">
               Panduan teknis langkah demi langkah untuk melakukan *deploy*
@@ -90,7 +90,7 @@ export default function InstalasiPage() {
               )}
 
               <div className="flex flex-col sm:flex-row gap-6 sm:gap-8">
-                <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal-600 shadow-md shadow-teal-600/30 text-white">
+                <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal-600 shadow-md text-white">
                   <step.icon size={24} />
                 </div>
 
@@ -105,7 +105,7 @@ export default function InstalasiPage() {
                   <div className="rounded-xl bg-gray-900 overflow-hidden shadow-lg border border-gray-800">
                     <div className="flex items-center px-4 py-3 border-b border-gray-700 bg-gray-800/50">
                       <Terminal size={16} className="text-gray-400 mr-2" />
-                      <span className="text-xs font-mono text-gray-400 uppercase tracking-wider">
+                      <span className="text-xs font-mono text-gray-400">
                         Terminal
                       </span>
                     </div>

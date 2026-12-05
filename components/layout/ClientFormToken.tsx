@@ -51,10 +51,10 @@ export default function ClientFormToken({
   return (
     <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl ring-1 ring-gray-100">
       <div className="mb-8 text-center">
-        <span className="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-widest bg-teal-50 text-teal-700 border border-teal-100">
+        <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-teal-50 text-teal-700 border border-teal-100">
           {examTypeName}
         </span>
-        <h2 className="text-2xl font-black text-gray-900 mt-2">
+        <h2 className="text-2xl font-bold text-gray-900 mt-2">
           {subjectName}
         </h2>
         <p className="text-sm text-gray-500 mt-2">
@@ -85,7 +85,7 @@ export default function ClientFormToken({
         <button
           type="submit"
           disabled={loading}
-          className="mt-6 flex w-full justify-center rounded-xl bg-teal-600 px-4 py-4 text-base font-bold text-white shadow-lg shadow-teal-600/30 hover:bg-teal-700 hover:shadow-teal-600/40 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:opacity-50 transition-all active:scale-[0.98]"
+          className="mt-6 flex w-full justify-center rounded-xl bg-teal-600 px-4 py-4 text-base font-bold text-white shadow-lg hover:bg-teal-700 hover:shadow-teal-600/40 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:opacity-50 transition-all active:scale-[0.98]"
         >
           {loading
             ? resume

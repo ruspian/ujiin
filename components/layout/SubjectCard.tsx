@@ -93,7 +93,7 @@ export default function SubjectCard({
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm transition-opacity">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-center p-5 border-b border-gray-100 bg-linear-to-r from-blue-50 to-white">
+            <div className="flex justify-between items-center p-5 border-b border-gray-100 bg-blue-50">
               <h3 className="font-bold text-gray-900 flex items-center gap-2">
                 {step === "CLASS" ? (
                   <>

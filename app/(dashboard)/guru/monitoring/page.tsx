@@ -28,11 +28,7 @@ export default async function DaftarMonitoringPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-gray-900">Jadwal Pengawasan</h1>
-        <p className="text-gray-500 text-sm">
-          Daftar kelas yang harus Anda awasi. Generate token dan mulai
-          monitoring saat Anda masuk kelas.
-        </p>
+        <h1 className="text-2xl font-bold text-gray-900">Jadwal Pengawasan</h1>
       </div>
 
       <MonitoringList exams={supervisedExams} />

@@ -40,8 +40,8 @@ export default function KebijakanPrivasiPage() {
     <div className="bg-gray-50 min-h-screen pb-24">
       <div className="bg-white border-b border-gray-200 pt-16 pb-12 px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-4xl font-black tracking-tight text-gray-900 sm:text-5xl mb-4">
-            Kebijakan <span className="text-teal-600">Privasi</span>
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl mb-4">
+            Kebijakan Privasi
           </h1>
           <p className="text-lg leading-8 text-gray-600 max-w-2xl mx-auto font-medium">
             Komitmen Ujiin dalam menjaga keamanan, kerahasiaan, dan integritas
@@ -95,7 +95,7 @@ export default function KebijakanPrivasiPage() {
           ))}
         </div>
 
-        <div className="bg-teal-900 rounded-[2rem] p-8 text-white shadow-xl shadow-teal-900/10 flex flex-col sm:flex-row items-center justify-between">
+        <div className="bg-teal-900 rounded-[2rem] p-8 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between">
           <div className="text-center sm:text-left mb-6 sm:mb-0 flex gap-4 items-center flex-col sm:flex-row">
             <div className="p-3 bg-teal-800 rounded-2xl text-teal-300 border border-teal-700 shrink-0 hidden sm:block">
               <FileText size={24} />

@@ -108,7 +108,7 @@ export default async function StudentPortal({
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-md">
           <BookOpen size={24} />
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
           Uji<span className="text-teal-600">in</span>
         </h1>
       </div>

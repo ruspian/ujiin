@@ -62,7 +62,7 @@ export default function AddJenisUjianModal({
               required
               maxLength={10}
               placeholder="Contoh: PTS, PAS, UH"
-              className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm uppercase focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500"
+              className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500"
             />
             <p className="mt-1 text-xs text-gray-500">
               Maksimal 10 karakter (otomatis kapital).

@@ -47,7 +47,7 @@ export default async function GuruView({ namaGuru }: { namaGuru: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-blue-600 to-indigo-600 p-8 text-white shadow-lg">
+      <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-8 text-white shadow-lg">
         <div className="relative z-10 md:w-2/3">
           <h1 className="mb-2 text-3xl font-bold">
             Halo, Bapak/Ibu {namaGuru}!
@@ -68,7 +68,7 @@ export default async function GuruView({ namaGuru }: { namaGuru: string }) {
             <BookOpen size={24} />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase text-gray-500 line-clamp-1">
+            <p className="text-xs font-semibold text-gray-500 line-clamp-1">
               Mapel Diampu
             </p>
             <h3 className="text-2xl font-bold text-gray-900">{subjectCount}</h3>
@@ -79,7 +79,7 @@ export default async function GuruView({ namaGuru }: { namaGuru: string }) {
             <Clock size={24} />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase text-gray-500 line-clamp-1">
+            <p className="text-xs font-semibold text-gray-500 line-clamp-1">
               Ujian Aktif
             </p>
             <h3 className="text-2xl font-bold text-gray-900">
@@ -92,7 +92,7 @@ export default async function GuruView({ namaGuru }: { namaGuru: string }) {
             <CheckCircle2 size={24} />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase text-gray-500 line-clamp-1">
+            <p className="text-xs font-semibold text-gray-500 line-clamp-1">
               Ujian Selesai
             </p>
             <h3 className="text-2xl font-bold text-gray-900">
@@ -140,7 +140,7 @@ export default async function GuruView({ namaGuru }: { namaGuru: string }) {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                         exam.status === "PUBLISHED"
                           ? "bg-emerald-100 text-emerald-700"
                           : exam.status === "COMPLETED"
@@ -150,7 +150,7 @@ export default async function GuruView({ namaGuru }: { namaGuru: string }) {
                     >
                       {exam.status}
                     </span>
-                    <span className="text-xs font-semibold text-gray-500 uppercase">
+                    <span className="text-xs font-semibold text-gray-500">
                       {exam.examType.name}
                     </span>
                   </div>

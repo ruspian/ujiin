@@ -125,7 +125,7 @@ export default function ExamSimulationModal({
                 <h2 className="text-xs md:text-sm font-bold text-gray-900 leading-none line-clamp-1">
                   {subjectName}
                 </h2>
-                <p className="text-[10px] text-gray-500 mt-1 uppercase font-bold tracking-wider">
+                <p className="text-xs text-gray-500 mt-1 font-bold">
                   {examName}
                 </p>
               </div>
@@ -175,10 +175,10 @@ export default function ExamSimulationModal({
                 >
                   <div className="flex justify-between items-center mb-6 md:mb-8">
                     <div className="flex flex-wrap items-center gap-2">
-                      <div className="px-3 py-1 bg-gray-900 text-white rounded-lg text-xs font-bold uppercase tracking-widest">
+                      <div className="px-3 py-1 bg-gray-900 text-white rounded-lg text-xs font-bold">
                         No. {currentIndex + 1}
                       </div>
-                      <div className="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-[10px] font-bold uppercase">
+                      <div className="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-xs font-bold">
                         {currentQuestion.type === "MULTIPLE_CHOICE" &&
                           "Pilihan Ganda"}
                         {currentQuestion.type === "MULTIPLE_CHOICE_COMPLEX" &&
@@ -281,7 +281,7 @@ export default function ExamSimulationModal({
                             className={`grid gap-4 sm:gap-6 bg-gray-50 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-gray-200 ${isMobileView ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"}`}
                           >
                             <div className="space-y-2 sm:space-y-3">
-                              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest sm:mb-2">
+                              <p className="text-xs font-bold text-gray-400 sm:mb-2">
                                 1. Pilih Kiri
                               </p>
                               {matchOpts.left.map((l, i) => {
@@ -316,7 +316,7 @@ export default function ExamSimulationModal({
 
                                     {isAnswered && (
                                       <div className="pt-2 border-t border-emerald-200/50 flex flex-col gap-1.5">
-                                        <div className="flex items-start gap-2 text-emerald-700 font-bold bg-emerald-100/50 p-2 rounded text-[10px] sm:text-xs">
+                                        <div className="flex items-start gap-2 text-emerald-700 font-bold bg-emerald-100/50 p-2 rounded text-xs sm:text-xs">
                                           <span className="shrink-0 mt-0.5">
                                             ➔
                                           </span>
@@ -344,7 +344,7 @@ export default function ExamSimulationModal({
                             </div>
 
                             <div className="space-y-2 sm:space-y-3 mt-4 sm:mt-0">
-                              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest sm:mb-2">
+                              <p className="text-xs font-bold text-gray-400 sm:mb-2">
                                 2. Pasangkan Kanan
                               </p>
                               {matchOpts.right.map((r, i) => {
@@ -492,7 +492,7 @@ export default function ExamSimulationModal({
                             handleNavigate(i);
                             setShowMobileNav(false);
                           }}
-                          className={`aspect-square rounded-lg text-xs font-black flex items-center justify-center border-2 ${
+                          className={`aspect-square rounded-lg text-xs font-bold flex items-center justify-center border-2 ${
                             currentIndex === i
                               ? "border-blue-600 bg-blue-600 text-white"
                               : isAnswered
@@ -512,7 +512,7 @@ export default function ExamSimulationModal({
             {/* SIDEBAR DESKTOP  */}
             {!isMobileView && (
               <div className="w-80 bg-white border-l border-gray-200 p-6 hidden lg:flex flex-col h-full shrink-0 shadow-lg z-10">
-                <h3 className="text-sm font-black text-gray-900 uppercase tracking-tighter mb-6 flex items-center gap-2">
+                <h3 className="text-sm font-bold text-gray-900 tracking-tighter mb-6 flex items-center gap-2">
                   <LayoutGrid size={18} className="text-blue-600" /> Navigasi
                   Soal
                 </h3>
@@ -533,7 +533,7 @@ export default function ExamSimulationModal({
                       <button
                         key={q.id}
                         onClick={() => handleNavigate(i)}
-                        className={`h-11 rounded-xl text-xs font-black transition-all flex items-center justify-center border-2 ${
+                        className={`h-11 rounded-xl text-xs font-bold transition-all flex items-center justify-center border-2 ${
                           isActive
                             ? "border-blue-600 bg-blue-600 text-white shadow-lg shadow-blue-200"
                             : isAnswered
@@ -548,15 +548,15 @@ export default function ExamSimulationModal({
                 </div>
 
                 <div className="mt-auto pt-6 border-t border-gray-100 space-y-3">
-                  <div className="flex items-center gap-3 text-[10px] font-bold text-gray-400 uppercase">
+                  <div className="flex items-center gap-3 text-xs font-bold text-gray-400">
                     <div className="w-4 h-4 bg-emerald-500 rounded-md"></div>{" "}
                     Sudah Dijawab
                   </div>
-                  <div className="flex items-center gap-3 text-[10px] font-bold text-gray-400 uppercase">
+                  <div className="flex items-center gap-3 text-xs font-bold text-gray-400">
                     <div className="w-4 h-4 bg-blue-600 rounded-md"></div>{" "}
                     Sedang Dibuka
                   </div>
-                  <div className="flex items-center gap-3 text-[10px] font-bold text-gray-400 uppercase">
+                  <div className="flex items-center gap-3 text-xs font-bold text-gray-400">
                     <div className="w-4 h-4 bg-gray-100 border-2 border-gray-200 rounded-md"></div>{" "}
                     Belum Dijawab
                   </div>
