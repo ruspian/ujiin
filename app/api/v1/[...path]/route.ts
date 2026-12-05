@@ -42,7 +42,11 @@ async function dashboard({ user }: Ctx) {
         where: user.role === "ADMIN" ? {} : { authorId: user.id },
       }),
       prisma.exam.count({
-        where: { supervisorId: user.id, status: { not: "COMPLETED" } },
+        where: {
+          supervisorId: user.id,
+          status: { not: "COMPLETED" },
+          academicYear: { active: true },
+        },
       }),
       prisma.user.count({ where: { role: "GURU" } }),
     ]);
@@ -62,6 +66,7 @@ async function monitoringList({ user }: Ctx) {
   const exams = await prisma.exam.findMany({
     where: {
       status: { not: "COMPLETED" },
+      academicYear: { active: true },
       ...(user.role === "ADMIN" ? {} : { supervisorId: user.id }),
     },
     include: {
