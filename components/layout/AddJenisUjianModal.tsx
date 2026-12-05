@@ -1,7 +1,7 @@
 "use client";
 
 import { createExamType } from "@/actions/exam-type";
-import { X, ClipboardList } from "lucide-react";
+import { X } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 import { AddJenisUjianModalProps } from "@/types/examType";
@@ -36,9 +36,6 @@ export default function AddJenisUjianModal({
       <div className="w-full max-w-md animate-in fade-in zoom-in-95 duration-200 rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-gray-200">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-100 text-teal-600">
-              <ClipboardList size={20} />
-            </div>
             <h2 className="text-xl font-bold text-gray-900">
               Tambah Jenis Ujian
             </h2>

@@ -1,7 +1,7 @@
 "use client";
 
 import { createExam } from "@/actions/exam";
-import { X, CalendarClock, Info, Clock, Users } from "lucide-react";
+import { X, Info, Clock, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 import { AddJadwalModalProps } from "@/types/exam";
@@ -92,9 +92,6 @@ export default function AddJadwalModal({
       <div className="w-full max-w-4xl animate-in fade-in zoom-in-95 duration-200 rounded-2xl bg-white shadow-2xl ring-1 ring-gray-200 mt-auto mb-auto">
         <div className="flex items-center justify-between border-b px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-100 text-teal-600">
-              <CalendarClock size={20} />
-            </div>
             <h2 className="text-xl font-bold text-gray-900">
               Buat Jadwal Ujian
             </h2>

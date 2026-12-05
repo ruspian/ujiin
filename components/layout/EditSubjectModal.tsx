@@ -152,10 +152,7 @@ export default function EditSubjectModal({
 
             <div className="space-y-1">
               <label className="block text-sm font-medium text-gray-700">
-                Singkatan{" "}
-                <span className="text-xs text-gray-400 font-normal">
-                  (Opsional, untuk judul jadwal)
-                </span>
+                Singkatan
               </label>
               <input
                 type="text"
