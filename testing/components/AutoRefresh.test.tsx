@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
-import { render } from "@testing-library/react";
+import { render, fireEvent } from "@testing-library/react";
 import AutoRefresh from "@/components/layout/AutoRefresh"; // Sesuaikan path komponen lu, bos
 
 // 1. MOCKING DEPENDENSI NEXT.JS ROUTER
@@ -75,5 +75,30 @@ describe("Pengujian Komponen Logika - AutoRefresh (Fake Timers Mode)", () => {
     // Majukan waktu 3000ms lagi. Karena sudah di-unmount, fungsi harusnya tidak jalan lagi!
     vi.advanceTimersByTime(3000);
     expect(mockRefresh).toHaveBeenCalledTimes(1); // Tetap 1x, tidak bertambah jadi 2
+  });
+});
+
+describe("AutoRefresh - HP pengawas bangun kembali", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  test("Segarkan seketika saat tab kembali terlihat atau jaringan pulih", () => {
+    render(<AutoRefresh />);
+    expect(mockRefresh).not.toHaveBeenCalled();
+
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(mockRefresh).toHaveBeenCalledTimes(1);
+
+    window.dispatchEvent(new Event("online"));
+    expect(mockRefresh).toHaveBeenCalledTimes(2);
+  });
+
+  test("Tombol Segarkan memanggil refresh", () => {
+    const { getByRole } = render(<AutoRefresh />);
+    fireEvent.click(getByRole("button", { name: /Segarkan/ }));
+    expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 });
