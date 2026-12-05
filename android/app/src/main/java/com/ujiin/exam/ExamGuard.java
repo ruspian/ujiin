@@ -45,11 +45,15 @@ import java.util.List;
 final class ExamGuard {
 
     private static final long GRACE_MS = 4000;       // dialog screen pinning wajar mencuri fokus
-    private static final long FOCUS_DEBOUNCE_MS = 450;
+    private static final long FOCUS_DEBOUNCE_MS = 900;
     private static final long DEDUPE_MS = 1500;
     private static final long PIN_POLL_MS = 1000;
     private static final long PIN_RETRY_MS = 6000;
-    private static final long PIN_NEVER_WARN_MS = 12000;
+    private static final long PIN_NEVER_WARN_MS = 35000;
+    // siswa butuh waktu membaca dan mengetuk dialog kunci layar: belum dihitung pelanggaran
+    private static final long PIN_DIALOG_GRACE_MS = 30000;
+    // satu kejadian (mis. tombol Home) memicu beberapa sinyal: hitung sekali
+    private static final long LEAVE_MERGE_MS = 10000;
 
     private final Activity activity;
     private final WebView webView;
@@ -63,6 +67,7 @@ final class ExamGuard {
     private long pausedAt = 0;
     private String lastJenis = "";
     private long lastAt = 0;
+    private long lastLeaveAt = 0;
     private boolean everPinned = false;
     private boolean warnedNoPin = false;
     private long lastPinRequest = 0;
@@ -126,6 +131,7 @@ final class ExamGuard {
         active = true;
         everPinned = false;
         warnedNoPin = false;
+        lastLeaveAt = 0;
         enteredAt = SystemClock.elapsedRealtime();
         graceUntil = enteredAt + GRACE_MS;
 
@@ -448,7 +454,15 @@ final class ExamGuard {
         if (!active) return;
         long now = SystemClock.elapsedRealtime();
         if (now < graceUntil) return;
+        // izin / kunci layar belum selesai: siswa belum mulai ujian, bukan pelanggaran
+        if (!pinStarted) return;
+        if (!everPinned && now - enteredAt < PIN_DIALOG_GRACE_MS) return;
         if (jenis.equals(lastJenis) && now - lastAt < DEDUPE_MS) return;
+        if (isLeave(jenis)) {
+            // Home + hilang fokus + "meninggalkan aplikasi" = satu kejadian saja
+            if (lastLeaveAt > 0 && now - lastLeaveAt < LEAVE_MERGE_MS) return;
+            lastLeaveAt = now;
+        }
         lastJenis = jenis;
         lastAt = now;
 
@@ -456,6 +470,12 @@ final class ExamGuard {
             pending.add(jenis);
         }
         flush();
+    }
+
+    private static boolean isLeave(String jenis) {
+        return jenis.startsWith("Aplikasi kehilangan fokus")
+                || jenis.startsWith("Menekan tombol Home")
+                || jenis.startsWith("Meninggalkan aplikasi ujian");
     }
 
     /** Kirim antrean ke halaman web bila web sudah siap dan app di foreground. */
