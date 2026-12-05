@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createExam, updateExam } from "@/actions/exam";
 import {
@@ -32,8 +32,13 @@ export default function JadwalForm({
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
 
+  // null = judul otomatis (jenis ujian + mapel + kelas + semester + tahun);
+  // terisi = judul diubah manual (atau jadwal lama yang sedang diedit)
+  const [manualTitle, setManualTitle] = useState<string | null>(
+    initialData?.title ? initialData.title : null,
+  );
+
   const [formData, setFormData] = useState({
-    title: initialData?.title || "",
     subjectId: initialData?.subjectId || "",
     examTypeId: initialData?.examTypeId || "",
     academicYearId:
@@ -60,6 +65,37 @@ export default function JadwalForm({
     initialData?.classes?.map((c) => c.id) || [],
   );
 
+  const autoTitle = useMemo(() => {
+    const subject = subjects.find((s) => s.id === formData.subjectId);
+    const examType = examTypes.find((t) => t.id === formData.examTypeId);
+    const year = academicYears.find((y) => y.id === formData.academicYearId);
+    const classNames = classes
+      .filter((c) => selectedClasses.includes(c.id))
+      .map((c) => c.name);
+
+    return [
+      examType?.code ?? examType?.name,
+      subject?.shortName || subject?.name,
+      classNames.length > 0 && classNames.length <= 3
+        ? classNames.join("/")
+        : "",
+      year ? `${year.semester} ${year.year}` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }, [
+    subjects,
+    examTypes,
+    academicYears,
+    classes,
+    selectedClasses,
+    formData.subjectId,
+    formData.examTypeId,
+    formData.academicYearId,
+  ]);
+
+  const title = manualTitle ?? autoTitle;
+
   const handleTimeChange = (field: "startTime" | "endTime", value: string) => {
     const newFormData = { ...formData, [field]: value };
 
@@ -85,7 +121,7 @@ export default function JadwalForm({
   const nextStep = () => {
     if (step === 1) {
       if (
-        !formData.title ||
+        !title.trim() ||
         !formData.subjectId ||
         !formData.examTypeId ||
         !formData.academicYearId ||
@@ -121,7 +157,7 @@ export default function JadwalForm({
     const combinedEndTime = `${formData.examDate}T${formData.endTime}:00${witaOffset}`;
 
     const payload = {
-      title: formData.title,
+      title: title.trim(),
       subjectId: formData.subjectId,
       examTypeId: formData.examTypeId,
       academicYearId: formData.academicYearId,
@@ -200,12 +236,24 @@ export default function JadwalForm({
               <input
                 type="text"
                 placeholder="PTS Bahasa Indonesia X TKJ 2025/2026"
-                value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
-                }
+                value={title}
+                onChange={(e) => setManualTitle(e.target.value)}
                 className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:bg-white focus:ring-teal-500 focus:border-teal-500 transition-colors"
               />
+              {manualTitle === null ? (
+                <p className="text-xs text-gray-500">
+                  Judul terisi otomatis dari kategori, mata pelajaran, kelas,
+                  dan semester. Ketik untuk mengubah manual.
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setManualTitle(null)}
+                  className="text-xs font-semibold text-teal-700 hover:underline"
+                >
+                  Pakai judul otomatis lagi
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -470,6 +518,9 @@ export default function JadwalForm({
 
         {step === 2 && (
           <div className="animate-in slide-in-from-right-4 duration-200">
+            <p className="mb-3 rounded-lg bg-gray-50 px-3 py-2 text-sm font-bold text-gray-800 border border-gray-200">
+              Judul: {title || "-"}
+            </p>
             <p className="text-sm font-medium text-gray-500 mb-4">
               Centang kelas mana saja yang akan mengikuti jadwal ujian ini.{" "}
               <br />

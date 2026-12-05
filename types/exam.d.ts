@@ -35,6 +35,8 @@ export interface JadwalUjianClientProps {
   examTypes: (MasterItem & { code: string })[];
   classes: MasterItem[];
   academicYears: MasterItem[];
+  // filter aktif dari URL (tahun: id tahun ajaran atau "semua")
+  filters?: { tahun: string; kelas: string; status: string };
 }
 
 export interface AddJadwalModalProps {
@@ -85,9 +87,10 @@ export interface ExamInitialData {
 }
 
 export interface JadwalFormProps {
-  subjects: MasterItem[];
+  subjects: (MasterItem & { shortName?: string | null })[];
+  // examTypes membawa kode (ASAS, PTS, ...) untuk judul otomatis
   classes: ClassData[];
-  examTypes: MasterItem[];
+  examTypes: (MasterItem & { code?: string })[];
   academicYears: AcademicYearData[];
   initialData?: ExamInitialData;
 }

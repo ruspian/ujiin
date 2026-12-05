@@ -11,6 +11,7 @@ import { flushSync } from "react-dom";
 interface ExtendProps extends Omit<EditSubjectModalProps, "subjectData"> {
   subjectData: EditSubjectModalProps["subjectData"] & {
     religion?: { id: string; name: string } | null;
+    shortName?: string | null;
     assignments?: { classId: string; teacherId: string }[];
   };
   religions: { id: string; name: string }[];
@@ -146,6 +147,23 @@ export default function EditSubjectModal({
                 required
                 defaultValue={subjectData.name}
                 className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition-colors focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-sm font-medium text-gray-700">
+                Singkatan{" "}
+                <span className="text-xs text-gray-400 font-normal">
+                  (Opsional, untuk judul jadwal)
+                </span>
+              </label>
+              <input
+                type="text"
+                name="shortName"
+                maxLength={20}
+                defaultValue={subjectData.shortName ?? ""}
+                className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition-colors focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500"
+                placeholder="Contoh: PPKn"
               />
             </div>
 

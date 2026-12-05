@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma, ExamStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import JadwalUjian from "@/components/layout/JadwalUjian";
 
@@ -13,14 +13,32 @@ export default async function JadwalUjianPage({
   const limit = 10;
   const page = Math.max(1, Number(params?.page) || 1);
 
-  const whereCondition: Prisma.ExamWhereInput = search
-    ? {
-        OR: [
-          { title: { contains: search, mode: "insensitive" } },
-          { subject: { name: { contains: search, mode: "insensitive" } } },
-        ],
-      }
-    : {};
+  // Bawaan: hanya tahun ajaran aktif, supaya jadwal tahun lalu tidak tercampur
+  const activeYear = await prisma.academicYear.findFirst({
+    where: { active: true },
+    select: { id: true },
+  });
+  const tahun = params.tahun ?? activeYear?.id ?? "semua";
+  const kelas = params.kelas || "";
+  const status = ["DRAFT", "PUBLISHED", "COMPLETED"].includes(
+    params.status ?? "",
+  )
+    ? (params.status as ExamStatus)
+    : undefined;
+
+  const whereCondition: Prisma.ExamWhereInput = {
+    ...(search
+      ? {
+          OR: [
+            { title: { contains: search, mode: "insensitive" } },
+            { subject: { name: { contains: search, mode: "insensitive" } } },
+          ],
+        }
+      : {}),
+    ...(tahun !== "semua" ? { academicYearId: tahun } : {}),
+    ...(kelas ? { classes: { some: { id: kelas } } } : {}),
+    ...(status ? { status } : {}),
+  };
 
   const [exams, totalCount, subjects, classes, academicYears] =
     await Promise.all([
@@ -82,6 +100,7 @@ export default async function JadwalUjianPage({
       examTypes={examTypes}
       classes={classes}
       academicYears={mappedAcademicYears}
+      filters={{ tahun, kelas, status: status ?? "" }}
     />
   );
 }
