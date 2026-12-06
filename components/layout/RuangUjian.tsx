@@ -976,6 +976,16 @@ export default function RuangUjian({
                   ? "Jaringan sedang tidak stabil. Jawaban Anda aman di HP ini dan akan dikirim ulang otomatis. Jangan tutup halaman ini."
                   : "Mohon tunggu sebentar."}
               </p>
+              {isNative &&
+                (sync.connection === "unstable" || !isOnline) && (
+                  <button
+                    type="button"
+                    onClick={() => window.UjiinNative?.openWifiSettings?.()}
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700"
+                  >
+                    <Wifi size={18} /> Hubungkan ke WiFi
+                  </button>
+                )}
             </div>
           </div>
         )}

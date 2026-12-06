@@ -65,6 +65,12 @@ final class NativeBridge {
         activity.runOnUiThread(guard::requestPin);
     }
 
+    /** Buka pilihan WiFi tanpa keluar dari ujian (kunci layar dilepas sementara). */
+    @JavascriptInterface
+    public void openWifiSettings() {
+        activity.runOnUiThread(guard::openWifiSettings);
+    }
+
     @JavascriptInterface
     public void retry() {
         activity.runOnUiThread(activity::retryLoad);

@@ -74,6 +74,8 @@ final class ExamGuard {
     private long enteredAt = 0;
     private boolean dndApplied = false;
     private boolean pinStarted = false;
+    private long wifiUntil = 0; // siswa sedang memilih WiFi: kunci layar dilepas sementara
+    private static final long WIFI_WINDOW_MS = 180000;
     private static final String PREFS = "ujiin_guard";
     private static final String PREF_DND = "dnd_saved";
     private Object screenCaptureCallback; // android.app.Activity.ScreenCaptureCallback (API 34)
@@ -292,6 +294,45 @@ final class ExamGuard {
     }
 
     /**
+     * Panel pilihan WiFi untuk siswa yang jaringannya putus saat ujian. Kunci
+     * layar dilepas sementara (layar yang dikunci tidak bisa membuka
+     * Pengaturan), tidak dihitung pelanggaran, lalu dipasang lagi begitu siswa
+     * kembali ke Ujiin (lihat onResume).
+     */
+    void openWifiSettings() {
+        long now = SystemClock.elapsedRealtime();
+        if (active) {
+            wifiUntil = now + WIFI_WINDOW_MS;
+            graceUntil = Math.max(graceUntil, wifiUntil);
+            everPinned = false;
+            try {
+                activity.stopLockTask();
+            } catch (Throwable ignored) {
+                // tidak sedang dikunci
+            }
+        }
+        Intent i;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            i = new Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY);
+        } else {
+            i = new Intent(Settings.ACTION_WIFI_SETTINGS);
+        }
+        try {
+            activity.startActivity(i);
+        } catch (Throwable t) {
+            try {
+                activity.startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS));
+            } catch (Throwable t2) {
+                wifiUntil = 0;
+                android.widget.Toast.makeText(activity,
+                        "Buka Pengaturan > Wi-Fi, pilih jaringan, lalu kembali ke Ujiin.",
+                        android.widget.Toast.LENGTH_LONG).show();
+                if (active && pinStarted) pinNow();
+            }
+        }
+    }
+
+    /**
      * Kunci layar dipasang setelah izin Jangan Ganggu ada. Layar yang sudah
      * dikunci tidak bisa membuka Pengaturan, jadi urutannya harus begini.
      */
@@ -350,6 +391,7 @@ final class ExamGuard {
 
     private void checkPinned() {
         long now = SystemClock.elapsedRealtime();
+        if (now < wifiUntil) return; // sedang memilih WiFi
         if (isPinned()) {
             everPinned = true;
             return;
@@ -397,6 +439,13 @@ final class ExamGuard {
         resumed = true;
         if (!active) return;
         hideSystemBars();
+        if (wifiUntil > 0 && pausedAt > 0) {
+            // kembali dari pilihan WiFi: pasang lagi kunci layar
+            wifiUntil = 0;
+            graceUntil = SystemClock.elapsedRealtime() + PIN_DIALOG_GRACE_MS;
+            pausedAt = 0;
+            if (pinStarted) pinNow();
+        }
         if (pausedAt > 0) {
             long seconds = Math.max(1, (SystemClock.elapsedRealtime() - pausedAt) / 1000);
             pausedAt = 0;
