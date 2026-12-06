@@ -1,8 +1,8 @@
 //! Tema tampilan: terang, bersih, aksen teal (selaras dengan versi web).
 use eframe::egui::{self, Color32, CornerRadius, FontFamily, FontId, RichText, Stroke, TextStyle};
 
-pub const TEAL: Color32 = Color32::from_rgb(15, 118, 110);
-pub const TEAL_DARK: Color32 = Color32::from_rgb(17, 94, 89);
+pub const TEAL: Color32 = Color32::from_rgb(0, 103, 99);
+pub const TEAL_DARK: Color32 = Color32::from_rgb(0, 84, 80);
 pub const TEAL_SOFT: Color32 = Color32::from_rgb(204, 251, 241);
 pub const RED: Color32 = Color32::from_rgb(220, 38, 38);
 pub const AMBER: Color32 = Color32::from_rgb(217, 119, 6);
