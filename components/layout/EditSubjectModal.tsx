@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import Loader2 from "./Loader2";
 import { flushSync } from "react-dom";
 
-interface ExtendProps extends Omit<EditSubjectModalProps, "subjectData"> {
+type ExtendProps = Omit<EditSubjectModalProps, "subjectData"> & {
   subjectData: EditSubjectModalProps["subjectData"] & {
     religion?: { id: string; name: string } | null;
     shortName?: string | null;
@@ -17,7 +17,7 @@ interface ExtendProps extends Omit<EditSubjectModalProps, "subjectData"> {
   religions: { id: string; name: string }[];
 }
 
-interface AssignmentItem {
+type AssignmentItem = {
   id: string;
   classId: string;
   teacherId: string;
@@ -291,7 +291,7 @@ export default function EditSubjectModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 disabled:opacity-50"
+              className="w-full rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,opacity] hover:bg-teal-700 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

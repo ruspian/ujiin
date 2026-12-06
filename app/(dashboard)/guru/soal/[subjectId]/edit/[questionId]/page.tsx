@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import FormSoal from "@/components/layout/FormSoal";
 
-interface EditSoalPageProps {
+type EditSoalPageProps = {
   params: Promise<{ subjectId: string; questionId: string }>;
   searchParams: Promise<{ classId?: string; type?: string }>;
 }

@@ -8,7 +8,7 @@ import { finalizeExpiredAttempts } from "@/lib/finalize-attempts";
 import { SUBMIT_GRACE_SECONDS, getAttemptDeadline } from "@/lib/exam-config";
 import { seededShuffle } from "@/lib/seeded-shuffle";
 
-interface PageProps {
+type PageProps = {
   params: Promise<{ attemptId: string }>;
 }
 

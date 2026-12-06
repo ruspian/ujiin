@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { BellOff, Lock, ShieldCheck } from "lucide-react";
 
-interface NativeLockGateProps {
+type NativeLockGateProps = {
   children: React.ReactNode;
   attemptId?: string;
   onViolation?: (jenis: string) => void;
 }
 
-interface LockStatus {
+type LockStatus = {
   active: boolean;
   dndGranted: boolean;
   dndBlocking: boolean;
@@ -89,7 +89,7 @@ export default function NativeLockGate({ children }: NativeLockGateProps) {
                   ? window.UjiinNative?.openDndSettings?.()
                   : window.UjiinNative?.requestPin?.()
               }
-              className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold transition-all active:scale-95 text-white shadow-lg bg-teal-600 hover:bg-teal-700"
+              className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold transition-[color,background-color,border-color,box-shadow,transform] active:scale-95 text-white shadow-lg bg-teal-600 hover:bg-teal-700"
             >
               <ShieldCheck size={20} />
               {needDnd ? "Buka Pengaturan Jangan Ganggu" : "Aktifkan Kunci Layar"}

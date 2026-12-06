@@ -118,7 +118,7 @@ export default function SubjectCard({
                       <button
                         key={cls.id}
                         onClick={() => toggleClass(cls.id)}
-                        className={`flex items-center justify-between p-4 rounded-xl border-2 transition-all ${
+                        className={`flex items-center justify-between p-4 rounded-xl border-2 transition-colors ${
                           selectedClassIds.includes(cls.id)
                             ? "border-blue-600 bg-blue-50"
                             : "border-gray-100 hover:border-blue-200"
@@ -167,7 +167,7 @@ export default function SubjectCard({
                       <button
                         key={type.id}
                         onClick={() => handleSelectExamType(type.id)}
-                        className="flex items-center justify-between px-4 py-3 rounded-xl border-2 border-gray-100 hover:border-blue-500 hover:bg-blue-50 transition-all group"
+                        className="flex items-center justify-between px-4 py-3 rounded-xl border-2 border-gray-100 hover:border-blue-500 hover:bg-blue-50 transition-colors group"
                       >
                         <div className="text-left">
                           <span className="block font-bold text-gray-700 group-hover:text-blue-700">

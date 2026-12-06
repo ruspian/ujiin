@@ -14,7 +14,7 @@ import { saveAs } from "file-saver";
 import { Question, QuestionType } from "@prisma/client";
 import { OptionMC, OptionMatching } from "@/types/exam";
 
-interface ExportProps {
+type ExportProps = {
   questions: Question[];
   subjectName: string;
   className: string;

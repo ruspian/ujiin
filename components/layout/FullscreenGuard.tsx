@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Maximize, AlertTriangle } from "lucide-react";
 
-interface FullscreenGuardProps {
+type FullscreenGuardProps = {
   children: React.ReactNode;
   attemptId?: string;
   /** Pelanggaran dilaporkan lewat satu jalur yang sama dengan anti-cheat lain
@@ -208,7 +208,7 @@ export default function FullscreenGuard({
             <button
               onClick={enterFullscreen}
               disabled={isLoading}
-              className={`w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold transition-all active:scale-95 text-white shadow-lg disabled:opacity-60 ${
+              className={`w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold transition-[color,background-color,border-color,box-shadow,transform,opacity] active:scale-95 text-white shadow-lg disabled:opacity-60 ${
                 !hasStarted
                   ? "bg-teal-600 hover:bg-teal-700"
                   : "bg-red-600 hover:bg-red-700"

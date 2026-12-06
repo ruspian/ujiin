@@ -356,7 +356,7 @@ export default async function DetailMonitoringPage({
                         <button
                           type="submit"
                           title="Gunakan ini jika siswa error/keluar sendiri"
-                          className="text-xs font-bold text-red-600 hover:bg-red-50 px-3 py-2 rounded-xl border border-red-100 transition-all active:scale-95 tracking-tighter"
+                          className="text-xs font-bold text-red-600 hover:bg-red-50 px-3 py-2 rounded-xl border border-red-100 transition-[color,background-color,border-color,transform] active:scale-95 tracking-tighter"
                         >
                           Reset Sesi
                         </button>

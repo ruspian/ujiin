@@ -111,7 +111,7 @@ const EditUserModal = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 disabled:opacity-50 transition-all"
+              className="w-full rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 disabled:opacity-50 transition-[color,background-color,border-color,box-shadow,opacity]"
             >
               {isSubmitting ? (
                 <>

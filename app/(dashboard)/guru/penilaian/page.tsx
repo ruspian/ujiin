@@ -44,7 +44,7 @@ export default async function PilihMapelPenilaianPage() {
           <Link
             key={subject.id}
             href={`/guru/penilaian/${subject.id}`}
-            className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-blue-300 transition-all group block cursor-pointer"
+            className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-blue-300 transition-[color,background-color,border-color,box-shadow] group block cursor-pointer"
           >
             <div className="flex items-center gap-4 mb-4">
               <div className="p-3.5 bg-blue-50 text-blue-600 rounded-xl group-hover:bg-blue-600 group-hover:text-white transition-colors">

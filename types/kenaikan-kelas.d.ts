@@ -1,17 +1,17 @@
-export interface ClassItem {
+export type ClassItem = {
   id: string;
   name: string;
   level: number;
 }
 
-export interface StudentItem {
+export type StudentItem = {
   id: string;
   name: string;
   nisn: string;
   classId: string | null;
 }
 
-export interface KenaikanKelasClientProps {
+export type KenaikanKelasClientProps = {
   classes: ClassItem[];
   allStudents: StudentItem[];
 }

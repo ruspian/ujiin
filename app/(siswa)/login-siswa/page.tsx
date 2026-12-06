@@ -75,7 +75,7 @@ export default function LoginSiswaPage() {
                 name="nisn"
                 required
                 disabled={loading}
-                className="block w-full rounded-xl border-gray-300 py-3.5 pl-11 text-gray-900 bg-gray-50 ring-1 ring-inset ring-gray-200 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white transition-all font-medium disabled:opacity-50"
+                className="block w-full rounded-xl border-gray-300 py-3.5 pl-11 text-gray-900 bg-gray-50 ring-1 ring-inset ring-gray-200 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white transition-colors font-medium disabled:opacity-50"
                 placeholder="Contoh: 0051234567"
               />
             </div>
@@ -94,7 +94,7 @@ export default function LoginSiswaPage() {
                 name="password"
                 required
                 disabled={loading}
-                className="block w-full rounded-xl border-gray-300 py-3.5 pl-11 text-gray-900 bg-gray-50 ring-1 ring-inset ring-gray-200 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white transition-all font-medium disabled:opacity-50"
+                className="block w-full rounded-xl border-gray-300 py-3.5 pl-11 text-gray-900 bg-gray-50 ring-1 ring-inset ring-gray-200 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white transition-colors font-medium disabled:opacity-50"
                 placeholder="Masukkan password"
               />
             </div>
@@ -103,7 +103,7 @@ export default function LoginSiswaPage() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-6 flex w-full justify-center items-center gap-2 rounded-xl bg-teal-600 px-4 py-4 text-base font-bold text-white hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:opacity-50 transition-all active:scale-[0.98]"
+            className="mt-6 flex w-full justify-center items-center gap-2 rounded-xl bg-teal-600 px-4 py-4 text-base font-bold text-white hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:opacity-50 transition-[color,background-color,border-color,transform,opacity] active:scale-[0.98]"
           >
             {loading && <Loader2 size={18} className="animate-spin" />}
             {loading ? "Memeriksa Data..." : "Masuk"}

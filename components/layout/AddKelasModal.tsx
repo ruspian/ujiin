@@ -85,7 +85,7 @@ export default function AddClassModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 disabled:opacity-50"
+              className="w-full rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,opacity] hover:bg-teal-700 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

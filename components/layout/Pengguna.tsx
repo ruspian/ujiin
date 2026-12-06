@@ -106,7 +106,7 @@ export default function DataPenggunaPage({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsModalImportOpen(true)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-white border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-all active:scale-95"
+            className="flex items-center justify-center gap-2 rounded-xl bg-white border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-[color,background-color,border-color,box-shadow,transform] active:scale-95"
           >
             <Upload size={18} className="text-blue-600" />
             <span className="hidden sm:inline">Import</span>
@@ -114,7 +114,7 @@ export default function DataPenggunaPage({
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 transition-all active:scale-95"
+            className="flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 transition-[color,background-color,border-color,box-shadow,transform] active:scale-95"
           >
             <UserPlus size={18} />
             Tambah Pengguna
@@ -173,7 +173,7 @@ export default function DataPenggunaPage({
           </div>
           <input
             type="text"
-            className="block w-full rounded-sm border-gray-200 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-gray-400 focus:border-teal-500 focus:ring-teal-500 shadow-sm transition-all"
+            className="block w-full rounded-sm border-gray-200 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-gray-400 focus:border-teal-500 focus:ring-teal-500 shadow-sm transition-[color,background-color,border-color,box-shadow]"
             placeholder="Cari nama atau Username..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}

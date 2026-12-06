@@ -165,7 +165,7 @@ export default function KenaikanKelasClient({
               <button
                 type="button"
                 onClick={() => setActionType("NAIK_KELAS")}
-                className={`p-3 rounded-xl border font-semibold text-xs flex flex-col items-center gap-2 transition-all ${
+                className={`p-3 rounded-xl border font-semibold text-xs flex flex-col items-center gap-2 transition-colors ${
                   actionType === "NAIK_KELAS"
                     ? "border-teal-500 bg-teal-50 text-teal-700 ring-2 ring-teal-500"
                     : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
@@ -176,7 +176,7 @@ export default function KenaikanKelasClient({
               <button
                 type="button"
                 onClick={() => setActionType("LULUS")}
-                className={`p-3 rounded-xl border font-semibold text-xs flex flex-col items-center gap-2 transition-all ${
+                className={`p-3 rounded-xl border font-semibold text-xs flex flex-col items-center gap-2 transition-colors ${
                   actionType === "LULUS"
                     ? "border-rose-500 bg-rose-50 text-rose-700 ring-2 ring-rose-500"
                     : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
@@ -232,7 +232,7 @@ export default function KenaikanKelasClient({
             type="button"
             disabled={selectedIds.length === 0}
             onClick={handleOpenConfirmModal}
-            className={`w-full rounded-xl py-3 text-sm font-bold text-white shadow-md flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50 ${
+            className={`w-full rounded-xl py-3 text-sm font-bold text-white shadow-md flex items-center justify-center gap-2 transition-[color,background-color,border-color,box-shadow,transform,opacity] active:scale-95 disabled:opacity-50 ${
               actionType === "NAIK_KELAS"
                 ? "bg-teal-600 hover:bg-teal-700"
                 : "bg-rose-600 hover:bg-rose-700"
@@ -418,7 +418,7 @@ export default function KenaikanKelasClient({
                 type="button"
                 onClick={executePromotionAction}
                 disabled={isSubmitting}
-                className={`w-full flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white shadow-sm transition-all disabled:opacity-50 ${
+                className={`w-full flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,opacity] disabled:opacity-50 ${
                   actionType === "NAIK_KELAS"
                     ? "bg-teal-600 hover:bg-teal-700"
                     : "bg-rose-600 hover:bg-rose-700"

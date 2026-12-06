@@ -1,4 +1,4 @@
-interface ExcelRow {
+type ExcelRow = {
   Tipe_Soal?: string | number;
   Teks_Soal?: string | number;
   Opsi_A?: string | number;
@@ -17,7 +17,7 @@ export type MatchingOption = { left: string[]; right: string[] };
 
 export type OptionItem = { id: string; text: string };
 
-export interface FormSoalProps {
+export type FormSoalProps = {
   subjectId: string;
   classId: string | null;
   typeId: string;
@@ -35,12 +35,12 @@ type QuestionType =
   | "ESSAY"
   | "TRUE_FALSE";
 
-export interface RichTextEditorProps {
+export type RichTextEditorProps = {
   content: string;
   onChange: (content: string) => void;
 }
 
-export interface Props {
+export type Props = {
   subjectId: string;
   classId: string;
   typeId: string;
@@ -57,7 +57,7 @@ export type SheetInfoShape = {
   data?: RowCell[][];
 };
 
-export interface ExtendedFormSoalProps extends FormSoalProps {
+export type ExtendedFormSoalProps = FormSoalProps & {
   questionId?: string;
   initialData?: {
     type: QuestionType;
@@ -68,7 +68,7 @@ export interface ExtendedFormSoalProps extends FormSoalProps {
   };
 }
 
-export interface QuestionListTableProps {
+export type QuestionListTableProps = {
   questions: Question[];
   subjectId: string;
   classId: string;

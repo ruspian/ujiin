@@ -7,7 +7,7 @@ import { useState } from "react";
 import { EditAgamaModalProps } from "@/types/religion";
 import { flushSync } from "react-dom";
 
-interface ExtendedProps extends EditAgamaModalProps {
+type ExtendedProps = EditAgamaModalProps & {
   forceLoading?: boolean;
 }
 

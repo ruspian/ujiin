@@ -75,7 +75,7 @@ export default function ClientFormToken({
               name="token"
               required
               disabled={loading}
-              className="block w-full rounded-xl border-gray-300 py-4 text-center text-3xl font-black tracking-[0.3em] text-gray-900 uppercase bg-gray-50 ring-1 ring-inset ring-gray-200 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white transition-all placeholder:text-gray-300 placeholder:font-normal placeholder:tracking-normal disabled:opacity-50"
+              className="block w-full rounded-xl border-gray-300 py-4 text-center text-3xl font-black tracking-[0.3em] text-gray-900 uppercase bg-gray-50 ring-1 ring-inset ring-gray-200 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white transition-colors placeholder:text-gray-300 placeholder:font-normal placeholder:tracking-normal disabled:opacity-50"
               placeholder="XXXXXX"
               maxLength={6}
             />
@@ -85,7 +85,7 @@ export default function ClientFormToken({
         <button
           type="submit"
           disabled={loading}
-          className="mt-6 flex w-full justify-center rounded-xl bg-teal-600 px-4 py-4 text-base font-bold text-white shadow-lg hover:bg-teal-700 hover:shadow-teal-600/40 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:opacity-50 transition-all active:scale-[0.98]"
+          className="mt-6 flex w-full justify-center rounded-xl bg-teal-600 px-4 py-4 text-base font-bold text-white shadow-lg hover:bg-teal-700 hover:shadow-teal-600/40 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:opacity-50 transition-[color,background-color,border-color,box-shadow,transform,opacity] active:scale-[0.98]"
         >
           {loading
             ? resume

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { DeleteJenisUjianModalProps } from "@/types/examType";
 import { flushSync } from "react-dom";
 
-interface ExtendedProps extends DeleteJenisUjianModalProps {
+type ExtendedProps = DeleteJenisUjianModalProps & {
   forceLoading?: boolean;
 }
 

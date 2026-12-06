@@ -13,13 +13,13 @@ type ExcelCellType =
   | BooleanConstructor
   | DateConstructor;
 
-interface ExcelCell {
+type ExcelCell = {
   value: string | number | boolean | Date | null | undefined;
   type?: ExcelCellType;
   fontWeight?: "bold";
 }
 
-interface CustomWindow extends Window {
+type CustomWindow = Window & {
   writeXlsxFile?: (
     data: ExcelCell[][],
     options?: { fileName: string },

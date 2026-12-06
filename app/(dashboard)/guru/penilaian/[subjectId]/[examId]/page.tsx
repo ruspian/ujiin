@@ -219,7 +219,7 @@ export default async function DaftarPesertaKoreksiPage({
                               <>
                                 <Link
                                   href={`/guru/penilaian/${subjectId}/${examId}/${attempt.id}/view`}
-                                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 rounded-xl text-xs font-bold transition-all shadow-sm"
+                                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 rounded-xl text-xs font-bold transition-[color,background-color,border-color,box-shadow] shadow-sm"
                                   title="Lihat lembar jawaban siswa"
                                 >
                                   <Eye size={14} /> Lihat
@@ -227,7 +227,7 @@ export default async function DaftarPesertaKoreksiPage({
 
                                 <Link
                                   href={`/guru/penilaian/${subjectId}/${examId}/${attempt.id}`}
-                                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-900 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
+                                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-900 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-[color,background-color,border-color,box-shadow] shadow-sm"
                                 >
                                   <FileEdit size={14} /> Koreksi
                                 </Link>

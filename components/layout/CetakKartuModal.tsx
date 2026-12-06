@@ -4,12 +4,12 @@ import { X, Printer } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-interface ClassData {
+type ClassData = {
   id: string;
   name: string;
 }
 
-interface CetakKartuModalProps {
+type CetakKartuModalProps = {
   classes: ClassData[];
   setIsModalCetakOpen: (val: boolean) => void;
 }
@@ -90,7 +90,7 @@ export default function CetakKartuModal({
             <button
               onClick={handlePreviewCetak}
               disabled={!selectedClassId}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,opacity] hover:bg-teal-700 disabled:opacity-50"
             >
               <Printer size={18} />
               Generate & Cetak Kartu

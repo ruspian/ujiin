@@ -152,7 +152,7 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
                 <button
                   onClick={() => handleGenerateToken(exam.id)}
                   disabled={loadingTokenId === exam.id}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 text-sm bg-gray-900 hover:bg-gray-800 text-white px-5 py-2.5 rounded-xl font-bold transition-all disabled:opacity-50 shadow-sm"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 text-sm bg-gray-900 hover:bg-gray-800 text-white px-5 py-2.5 rounded-xl font-bold transition-[color,background-color,border-color,box-shadow,opacity] disabled:opacity-50 shadow-sm"
                 >
                   {loadingTokenId === exam.id ? (
                     <Loader2 size={18} className="animate-spin" />
@@ -167,7 +167,7 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
             <div className="w-full sm:w-auto h-full border-t sm:border-t-0 sm:border-l border-gray-200 pt-4 sm:pt-0 sm:pl-4">
               <Link
                 href={`/guru/monitoring/${exam.id}`}
-                className="flex items-center justify-center w-full px-6 py-4 bg-teal-600 text-white rounded-xl font-bold hover:bg-teal-700 transition-all shadow-md hover:shadow-lg active:scale-95 whitespace-nowrap"
+                className="flex items-center justify-center w-full px-6 py-4 bg-teal-600 text-white rounded-xl font-bold hover:bg-teal-700 transition-[color,background-color,border-color,box-shadow,transform] shadow-md hover:shadow-lg active:scale-95 whitespace-nowrap"
               >
                 Mulai Monitoring
               </Link>

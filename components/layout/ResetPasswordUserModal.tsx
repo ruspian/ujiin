@@ -82,7 +82,7 @@ export default function ResetPasswordUserModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-amber-600 disabled:opacity-50"
+              className="w-full rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,opacity] hover:bg-amber-600 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

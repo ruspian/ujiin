@@ -7,7 +7,7 @@ export function retryDelayMs(failures: number): number {
 }
 
 /** Item antrean pelanggaran yang tersimpan di perangkat sampai berhasil terkirim. */
-export interface QueuedViolation {
+export type QueuedViolation = {
   jenis: string;
   sumber: "web" | "android";
   /** ISO time kejadian di perangkat */

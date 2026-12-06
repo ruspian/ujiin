@@ -109,7 +109,7 @@ export default function ExamSimulationModal({
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-all border border-blue-100 shadow-sm"
+        className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-[color,background-color,border-color,box-shadow] border border-blue-100 shadow-sm"
       >
         <LayoutGrid size={18} /> Preview
       </button>
@@ -161,7 +161,7 @@ export default function ExamSimulationModal({
 
           <div className="flex-1 flex overflow-hidden justify-center items-center bg-gray-100/50">
             <div
-              className={`flex flex-col bg-white transition-all duration-500 overflow-hidden shadow-2xl relative
+              className={`flex flex-col bg-white transition-[color,background-color,border-color,box-shadow] duration-500 overflow-hidden shadow-2xl relative
                 ${
                   isMobileView
                     ? "w-full max-w-93.75 h-full max-h-203 md:rounded-2xl md:border-[6px] border-gray-800"
@@ -241,7 +241,7 @@ export default function ExamSimulationModal({
                                   isComplex,
                                 )
                               }
-                              className={`w-full flex items-start sm:items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border-2 transition-all text-left ${
+                              className={`w-full flex items-start sm:items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border-2 transition-colors text-left ${
                                 isSelected
                                   ? "border-blue-600 bg-blue-50 shadow-sm"
                                   : "border-gray-100 hover:border-blue-200"
@@ -294,7 +294,7 @@ export default function ExamSimulationModal({
                                       !isAnswered &&
                                       setActiveLeftMatch(isActive ? null : l)
                                     }
-                                    className={`p-3 border-2 rounded-xl shadow-sm transition-all flex flex-col gap-2 text-left ${
+                                    className={`p-3 border-2 rounded-xl shadow-sm transition-[color,background-color,border-color,box-shadow] flex flex-col gap-2 text-left ${
                                       isActive
                                         ? "border-blue-600 bg-blue-50 ring-2 sm:ring-4 ring-blue-100 cursor-pointer"
                                         : isAnswered
@@ -365,7 +365,7 @@ export default function ExamSimulationModal({
                                         r,
                                       );
                                     }}
-                                    className={`w-full p-3 sm:p-4 border-2 rounded-xl shadow-sm text-left flex items-center transition-all ${
+                                    className={`w-full p-3 sm:p-4 border-2 rounded-xl shadow-sm text-left flex items-center transition-[color,background-color,border-color,box-shadow] ${
                                       isUsed
                                         ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed opacity-50"
                                         : activeLeftMatch
@@ -386,7 +386,7 @@ export default function ExamSimulationModal({
 
                     {currentQuestion.type === "ESSAY" && (
                       <textarea
-                        className="w-full p-4 sm:p-6 bg-gray-50 border-2 border-gray-100 rounded-2xl sm:rounded-2xl text-sm focus:bg-white focus:border-blue-500 transition-all outline-none min-h-37.5 sm:min-h-50"
+                        className="w-full p-4 sm:p-6 bg-gray-50 border-2 border-gray-100 rounded-2xl sm:rounded-2xl text-sm focus:bg-white focus:border-blue-500 transition-colors outline-none min-h-37.5 sm:min-h-50"
                         placeholder="Ketik jawaban Anda..."
                         onChange={(e) =>
                           handleSelectAnswer(currentQuestion.id, e.target.value)
@@ -410,7 +410,7 @@ export default function ExamSimulationModal({
                               onClick={() =>
                                 handleSelectAnswer(currentQuestion.id, opt)
                               }
-                              className={`py-4 rounded-2xl border-2 font-bold text-lg transition-all ${
+                              className={`py-4 rounded-2xl border-2 font-bold text-lg transition-colors ${
                                 isSelected
                                   ? isTrue
                                     ? "border-emerald-500 bg-emerald-50 text-emerald-700 shadow-md"
@@ -533,7 +533,7 @@ export default function ExamSimulationModal({
                       <button
                         key={q.id}
                         onClick={() => handleNavigate(i)}
-                        className={`h-11 rounded-xl text-xs font-bold transition-all flex items-center justify-center border-2 ${
+                        className={`h-11 rounded-xl text-xs font-bold transition-colors flex items-center justify-center border-2 ${
                           isActive
                             ? "border-blue-600 bg-blue-600 text-white shadow-lg shadow-blue-200"
                             : isAnswered

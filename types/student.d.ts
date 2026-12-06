@@ -1,6 +1,6 @@
 import { ReligionData } from "./religion";
 
-export interface StudentData {
+export type StudentData = {
   id: string;
   nisn: string;
   name: string;
@@ -11,13 +11,13 @@ export interface StudentData {
   religionName?: string | null;
 }
 
-interface ClassData {
+type ClassData = {
   id: string;
   name: string;
   level: number;
 }
 
-export interface SiswaClientProps {
+export type SiswaClientProps = {
   students: StudentData[];
   classes: ClassData[];
   totalCount: number;
@@ -26,7 +26,7 @@ export interface SiswaClientProps {
   religions: ReligionData[];
 }
 
-export interface AddStudentModalProps {
+export type AddStudentModalProps = {
   classes: ClassData[];
   setIsModalOpen: (val: boolean) => void;
   isSubmitting: boolean;
@@ -34,7 +34,7 @@ export interface AddStudentModalProps {
   religions: ReligionData[];
 }
 
-export interface EditStudentModalProps {
+export type EditStudentModalProps = {
   studentData: {
     id: string;
     nisn: string;
@@ -49,34 +49,34 @@ export interface EditStudentModalProps {
   religions: ReligionData[];
 }
 
-export interface DeleteStudentModalProps {
+export type DeleteStudentModalProps = {
   studentData: { id: string; name: string };
   setIsModalDeleteOpen: (val: boolean) => void;
   isSubmitting: boolean;
   setIsSubmitting: (val: boolean) => void;
 }
 
-export interface ImportStudentModalProps {
+export type ImportStudentModalProps = {
   setIsModalImportOpen: (val: boolean) => void;
   isSubmitting: boolean;
   setIsSubmitting: (val: boolean) => void;
 }
 
-export interface RawExcelRow {
+export type RawExcelRow = {
   nisn?: string | number;
   name?: string;
   className?: string;
   [key: string]: unknown;
 }
 
-interface ManageSessionModalProps {
+type ManageSessionModalProps = {
   classes: ClassData[];
   setIsModalSessionOpen: (val: boolean) => void;
   isSubmitting: boolean;
   setIsSubmitting: (val: boolean) => void;
 }
 
-export interface PrintStudentData {
+export type PrintStudentData = {
   name: string;
   nisn: string;
   className: string;

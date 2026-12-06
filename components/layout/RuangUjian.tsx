@@ -44,7 +44,7 @@ const TYPE_ORDER: Record<string, number> = {
   ESSAY: 5,
 };
 
-interface GuardProps {
+type GuardProps = {
   children: React.ReactNode;
   attemptId?: string;
   onViolation?: (jenis: string) => void;
@@ -650,7 +650,7 @@ export default function RuangUjian({
                               isComplex,
                             )
                           }
-                          className={`w-full flex items-start sm:items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border-2 transition-all text-left ${
+                          className={`w-full flex items-start sm:items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border-2 transition-colors text-left ${
                             isSelected
                               ? "border-blue-600 bg-blue-50 shadow-sm"
                               : "border-gray-100 hover:border-blue-200"
@@ -705,7 +705,7 @@ export default function RuangUjian({
                                     !isAnswered &&
                                     setActiveLeftMatch(isActive ? null : l)
                                   }
-                                  className={`p-3 sm:p-4 border-2 rounded-xl shadow-sm transition-all flex flex-col gap-2 text-left ${
+                                  className={`p-3 sm:p-4 border-2 rounded-xl shadow-sm transition-[color,background-color,border-color,box-shadow] flex flex-col gap-2 text-left ${
                                     isActive
                                       ? "border-blue-600 bg-blue-50 ring-2 sm:ring-4 ring-blue-100 cursor-pointer"
                                       : isAnswered
@@ -775,7 +775,7 @@ export default function RuangUjian({
                                       r,
                                     );
                                   }}
-                                  className={`w-full p-3 sm:p-4 border-2 rounded-xl shadow-sm text-left flex items-center transition-all ${
+                                  className={`w-full p-3 sm:p-4 border-2 rounded-xl shadow-sm text-left flex items-center transition-[color,background-color,border-color,box-shadow] ${
                                     isUsed
                                       ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed opacity-50"
                                       : activeLeftMatch
@@ -796,7 +796,7 @@ export default function RuangUjian({
 
                   {currentQuestion.type === "ESSAY" && (
                     <textarea
-                      className="w-full p-4 sm:p-6 bg-gray-50 border-2 border-gray-100 rounded-2xl sm:rounded-2xl text-sm focus:bg-white focus:border-blue-500 transition-all outline-none min-h-37.5 sm:min-h-50"
+                      className="w-full p-4 sm:p-6 bg-gray-50 border-2 border-gray-100 rounded-2xl sm:rounded-2xl text-sm focus:bg-white focus:border-blue-500 transition-colors outline-none min-h-37.5 sm:min-h-50"
                       placeholder="Ketik jawaban Anda..."
                       onPaste={(e) => e.preventDefault()}
                       onDrop={(e) => e.preventDefault()}
@@ -828,7 +828,7 @@ export default function RuangUjian({
                             onClick={() =>
                               handleSelectAnswer(currentQuestion.id, opt)
                             }
-                            className={`py-4 rounded-2xl border-2 font-bold text-lg transition-all ${
+                            className={`py-4 rounded-2xl border-2 font-bold text-lg transition-colors ${
                               isSelected
                                 ? opt === "BENAR"
                                   ? "border-emerald-500 bg-emerald-50 text-emerald-700 shadow-md"
@@ -897,7 +897,7 @@ export default function RuangUjian({
                   <button
                     key={q.id}
                     onClick={() => handleNavigate(i)}
-                    className={`h-11 rounded-xl text-xs font-bold transition-all flex items-center justify-center border-2 ${
+                    className={`h-11 rounded-xl text-xs font-bold transition-colors flex items-center justify-center border-2 ${
                       isActive
                         ? "border-blue-600 bg-blue-600 text-white shadow-lg shadow-blue-200"
                         : isAnswered
