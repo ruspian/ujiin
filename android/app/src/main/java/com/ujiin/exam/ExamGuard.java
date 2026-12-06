@@ -56,7 +56,7 @@ final class ExamGuard {
     private static final long LEAVE_MERGE_MS = 10000;
 
     private final Activity activity;
-    private final WebView webView;
+    private WebView webView;
     private final Handler main = new Handler(Looper.getMainLooper());
 
     private final List<String> pending = new ArrayList<>();
@@ -101,9 +101,21 @@ final class ExamGuard {
         }
     };
 
-    ExamGuard(Activity activity, WebView webView) {
+    ExamGuard(Activity activity) {
         this.activity = activity;
-        this.webView = webView;
+    }
+
+    /**
+     * Pasang WebView (juga dipanggil saat WebView diganti setelah proses render
+     * mati). Halaman baru belum siap menerima pelanggaran, dan sentuhan saat
+     * ada jendela lain di atas aplikasi tetap diabaikan selama ujian.
+     */
+    void attachWebView(WebView view) {
+        this.webView = view;
+        synchronized (this) {
+            webReady = false;
+        }
+        view.setFilterTouchesWhenObscured(active);
     }
 
     boolean isActive() {
@@ -163,7 +175,7 @@ final class ExamGuard {
         active = false;
         main.removeCallbacks(focusCheck);
         main.removeCallbacks(pinCheck);
-        webView.setFilterTouchesWhenObscured(false);
+        if (webView != null) webView.setFilterTouchesWhenObscured(false);
         restoreNotifications();
         pinStarted = false;
         activity.getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(null);
@@ -491,7 +503,8 @@ final class ExamGuard {
                 for (String jenis : toSend) {
                     String js = "window.dispatchEvent(new CustomEvent('ujiin-native-violation',"
                             + "{detail:{jenis:" + JSONObject.quote(jenis) + "}}));";
-                    webView.evaluateJavascript(js, null);
+                    WebView view = webView;
+                    if (view != null) view.evaluateJavascript(js, null);
                 }
             }
         });
