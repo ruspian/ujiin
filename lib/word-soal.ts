@@ -47,8 +47,15 @@ const LETTERS = ["A", "B", "C", "D", "E"] as const;
 
 // ─────────────────────────── membaca .docx ───────────────────────────
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type XNode = any; // node @xmldom/xmldom (bukan DOM browser)
+// Bagian node @xmldom/xmldom yang dipakai di sini (bukan tipe DOM browser).
+type XNode = {
+  nodeName: string;
+  textContent: string | null;
+  firstChild: XNode | null;
+  nextSibling: XNode | null;
+  getAttribute(name: string): string | null;
+  getElementsByTagName(name: string): ArrayLike<XNode>;
+};
 
 function textOf(node: XNode): string {
   let out = "";
@@ -81,15 +88,15 @@ function childrenNamed(node: XNode, name: string): XNode[] {
 
 // Apakah bagian akhir paragraf ditebalkan / digarisbawahi / di-highlight (penanda kunci di sebagian dokumen)?
 function isMarked(p: XNode): boolean {
-  const runs: XNode[] = Array.from(p.getElementsByTagName("w:r"));
+  const runs = Array.from(p.getElementsByTagName("w:r"));
   for (let i = runs.length - 1; i >= 0; i--) {
     const r = runs[i];
     const t = textOf(r).trim();
     if (!t) continue;
-    const rpr: XNode = childrenNamed(r, "w:rPr")[0];
+    const rpr = childrenNamed(r, "w:rPr")[0];
     if (!rpr) return false;
     const on = (tag: string) => {
-      const el: XNode = childrenNamed(rpr, tag)[0];
+      const el = childrenNamed(rpr, tag)[0];
       if (!el) return false;
       const v = el.getAttribute("w:val");
       return v !== "0" && v !== "false" && v !== "none";
@@ -99,20 +106,24 @@ function isMarked(p: XNode): boolean {
   return false;
 }
 
+// Titik tunggal tempat tipe DOM xmldom dipersempit ke XNode.
+const asXNode = (el: unknown): XNode | undefined =>
+  el ? (el as XNode) : undefined;
+
 export async function readDocxBlocks(buffer: Buffer | Uint8Array): Promise<Block[]> {
   const zip = await JSZip.loadAsync(buffer);
   const file = zip.file("word/document.xml");
   if (!file) throw new Error("Bukan file Word (.docx) yang valid.");
   const xml = await file.async("string");
   const doc = new DOMParser().parseFromString(xml, "text/xml");
-  const body: XNode = doc.getElementsByTagName("w:body")[0];
+  const body = asXNode(doc.getElementsByTagName("w:body")[0]);
   if (!body) throw new Error("Isi dokumen Word tidak terbaca.");
 
   const blocks: Block[] = [];
   for (let n = body.firstChild; n; n = n.nextSibling) {
     if (n.nodeName === "w:p") {
       const text = clean(textOf(n));
-      const style: XNode = n.getElementsByTagName("w:pStyle")[0];
+      const style = n.getElementsByTagName("w:pStyle")[0];
       const sv = style?.getAttribute("w:val") ?? "";
       const heading = /^Heading|^Judul/i.test(sv);
       // Enter lunak (Shift+Enter) di Word = baris baru dalam satu paragraf; anggap baris terpisah.
@@ -121,8 +132,8 @@ export async function readDocxBlocks(buffer: Buffer | Uint8Array): Promise<Block
     } else if (n.nodeName === "w:tbl") {
       const rows: string[][] = [];
       for (const tr of childrenNamed(n, "w:tr")) {
-        const cells = childrenNamed(tr, "w:tc").map((tc: XNode) =>
-          clean(childrenNamed(tc, "w:p").map((p: XNode) => textOf(p)).join("\n")),
+        const cells = childrenNamed(tr, "w:tc").map((tc) =>
+          clean(childrenNamed(tc, "w:p").map((p) => textOf(p)).join("\n")),
         );
         rows.push(cells);
       }
