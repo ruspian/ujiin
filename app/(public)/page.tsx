@@ -9,7 +9,7 @@ const keunggulan = [
     isi: "Mendukung ribuan peserta ujian secara bersamaan dengan respons cepat dan minim hambatan.",
   },
   {
-    judul: "Deteksi & Pencatatan Pelanggaran",
+    judul: "Deteksi Pelanggaran",
     isi: "Aktivitas berisiko sesi ujian terekam otomatis sebagai pelanggaran.",
   },
   {
