@@ -1,5 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getStudentIdFromSession } from "@/lib/getStudentAuth";
+import {
+  getStudentIdFromSession,
+  isStudentSessionCurrent,
+} from "@/lib/getStudentAuth";
 import {
   autoSaveJawaban,
   catatPelanggaran,
@@ -109,6 +112,17 @@ export async function POST(request: NextRequest) {
         await autoSaveJawaban(body.attemptId, body.answers, body.seq),
       );
     case "heartbeat":
+      // login di perangkat lain menggantikan sesi ini -> perangkat ini keluar
+      if (!(await isStudentSessionCurrent())) {
+        return json(
+          {
+            success: false,
+            unauthorized: true,
+            message: "Akun dipakai di perangkat lain.",
+          },
+          401,
+        );
+      }
       return json(await heartbeatUjian(body.attemptId));
     case "status":
       return json(await cekStatusAttempt(body.attemptId));

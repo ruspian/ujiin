@@ -58,14 +58,44 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-/** Format token: `<studentId>.<kadaluarsa(detik epoch)>.<tandatangan>` */
+/**
+ * Format token: `<studentId>.<kadaluarsa(detik epoch)>.<tandatangan>` (lama) atau
+ * `<studentId>.<kadaluarsa>.<sesiId>.<tandatangan>`. `sesiId` mengikat cookie ke
+ * satu sesi login (anti login ganda): login baru menggantikan sesi lama.
+ */
 export async function signStudentSession(
   studentId: string,
   now: number = Date.now(),
+  sid?: string,
 ): Promise<string> {
   const exp = Math.floor(now / 1000) + STUDENT_SESSION_MAX_AGE;
-  const payload = `${studentId}.${exp}`;
+  const payload = sid ? `${studentId}.${exp}.${sid}` : `${studentId}.${exp}`;
   return `${payload}.${await sign(payload)}`;
+}
+
+export type StudentSessionInfo = { studentId: string; sid: string | null };
+
+/** Token sah dan belum kedaluwarsa -> ID siswa + sesiId (null untuk token lama). */
+export async function readStudentSession(
+  token: string | undefined | null,
+  now: number = Date.now(),
+): Promise<StudentSessionInfo | null> {
+  if (!token || typeof token !== "string" || token.length > 300) return null;
+
+  const parts = token.split(".");
+  if (parts.length !== 3 && parts.length !== 4) return null;
+  const studentId = parts[0];
+  const expText = parts[1];
+  const sid = parts.length === 4 ? parts[2] : null;
+  const signature = parts[parts.length - 1];
+  if (!studentId || !/^\d+$/.test(expText)) return null;
+  if (sid !== null && !/^[A-Za-z0-9-]{8,64}$/.test(sid)) return null;
+
+  if (Number(expText) * 1000 < now) return null;
+
+  const payload = sid ? `${studentId}.${expText}.${sid}` : `${studentId}.${expText}`;
+  const expected = await sign(payload);
+  return safeEqual(expected, signature) ? { studentId, sid } : null;
 }
 
 /** @returns studentId bila token sah dan belum kedaluwarsa, selain itu null. */
@@ -73,15 +103,5 @@ export async function verifyStudentSession(
   token: string | undefined | null,
   now: number = Date.now(),
 ): Promise<string | null> {
-  if (!token || typeof token !== "string" || token.length > 300) return null;
-
-  const parts = token.split(".");
-  if (parts.length !== 3) return null;
-  const [studentId, expText, signature] = parts;
-  if (!studentId || !/^\d+$/.test(expText)) return null;
-
-  if (Number(expText) * 1000 < now) return null;
-
-  const expected = await sign(`${studentId}.${expText}`);
-  return safeEqual(expected, signature) ? studentId : null;
+  return (await readStudentSession(token, now))?.studentId ?? null;
 }

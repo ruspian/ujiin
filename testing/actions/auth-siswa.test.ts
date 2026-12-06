@@ -6,6 +6,8 @@ import { loginSiswaAction, logoutSiswaAction } from "@/actions/auth-siswa";
 import { isRateLimited, recordFailure, resetRateLimit } from "@/lib/rate-limit";
 import { STUDENT_COOKIE, verifyStudentSession } from "@/lib/student-session";
 import { Student } from "@prisma/client";
+import { startStudentSession } from "@/lib/student-login-session";
+import { signStudentSession } from "@/lib/student-session";
 
 const sandiUji = (n: string) => `uji-sandi-${n}`; // data palsu khusus tes
 
@@ -15,8 +17,13 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     student: {
       findUnique: vi.fn(),
+      updateMany: vi.fn(),
     },
   },
+}));
+
+vi.mock("@/lib/student-login-session", () => ({
+  startStudentSession: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
@@ -50,9 +57,14 @@ describe("Pengujian Server Action - Autentikasi Siswa", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(isRateLimited).mockResolvedValue(false);
+    vi.mocked(startStudentSession).mockImplementation(async (id: string) => ({
+      ok: true,
+      token: await signStudentSession(id, Date.now(), "sesi-uji-0001"),
+    }));
     vi.mocked(cookies).mockImplementation(() => {
       return {
         set: mockCookieSet,
+        get: vi.fn(),
         delete: mockCookieDelete,
       } as unknown as ReturnType<typeof cookies>;
     });
@@ -68,6 +80,8 @@ describe("Pengujian Server Action - Autentikasi Siswa", () => {
     religionId: null,
     session: null,
     room: null,
+    sessionId: null,
+    sessionSeenAt: null,
     status: "ACTIVE",
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -153,6 +167,21 @@ describe("Pengujian Server Action - Autentikasi Siswa", () => {
       expect(value).not.toBe("std-123"); // bukan ID mentah
       expect(await verifyStudentSession(value)).toBe("std-123");
       expect(options).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/" });
+    });
+
+    test("Login ganda: sesi lain masih aktif -> ditolak, cookie tidak dibuat", async () => {
+      vi.mocked(prisma.student.findUnique).mockResolvedValue(createMockStudent());
+      vi.mocked(bcryptjs.compare).mockResolvedValue(true as never);
+      vi.mocked(startStudentSession).mockResolvedValue({
+        ok: false,
+        message: "Akun ini sedang dipakai di perangkat lain.",
+      });
+
+      const hasil = await loginSiswaAction("0012345678", "benar");
+
+      expect(hasil.success).toBe(false);
+      expect(hasil.message).toContain("perangkat lain");
+      expect(mockCookieSet).not.toHaveBeenCalled();
     });
   });
 
