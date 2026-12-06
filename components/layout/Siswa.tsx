@@ -87,7 +87,7 @@ export default function Siswa({
           </div>
           <input
             type="text"
-            className="block w-full rounded-xl border-gray-200 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-gray-400 focus:border-teal-500 focus:ring-teal-500 shadow-sm transition-all"
+            className="block w-full rounded-xl border-gray-200 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-gray-400 focus:border-teal-500 focus:ring-teal-500 shadow-sm transition-[color,background-color,border-color,box-shadow]"
             placeholder="Cari nama atau NISN..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}

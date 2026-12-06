@@ -255,7 +255,7 @@ export default async function KoreksiDetailSiswaPage({
                           min="0"
                           max={q.score}
                           step="0.1"
-                          className="w-28 px-4 py-2.5 bg-white border-2 border-emerald-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/20 rounded-xl text-center font-bold text-emerald-700 text-lg transition-all"
+                          className="w-28 px-4 py-2.5 bg-white border-2 border-emerald-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/20 rounded-xl text-center font-bold text-emerald-700 text-lg transition-colors"
                           required
                         />
                       </div>
@@ -270,7 +270,7 @@ export default async function KoreksiDetailSiswaPage({
         <div className="sticky bottom-6 flex justify-end">
           <button
             type="submit"
-            className="flex items-center gap-2 px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-xl hover:shadow-emerald-600/40 transition-all"
+            className="flex items-center gap-2 px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-xl hover:shadow-emerald-600/40 transition-[color,background-color,border-color,box-shadow]"
           >
             <Save size={20} />
             Simpan & Konfirmasi Nilai Akhir

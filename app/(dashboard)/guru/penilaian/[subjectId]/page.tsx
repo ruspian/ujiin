@@ -94,7 +94,7 @@ export default async function PilihUjianMapelPage({
         {subject.exams.map((exam) => (
           <div
             key={exam.id}
-            className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-emerald-300 transition-all group flex flex-col"
+            className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-emerald-300 transition-[color,background-color,border-color,box-shadow] group flex flex-col"
           >
             <div className="flex justify-between items-start mb-4">
               <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl group-hover:bg-emerald-600 group-hover:text-white transition-colors">

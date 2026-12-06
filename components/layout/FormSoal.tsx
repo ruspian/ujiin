@@ -350,7 +350,7 @@ export default function FormSoal({
                 return (
                   <div
                     key={opt}
-                    className={`flex flex-col sm:flex-row gap-4 p-4 rounded-2xl border transition-all ${
+                    className={`flex flex-col sm:flex-row gap-4 p-4 rounded-2xl border transition-colors ${
                       isChecked
                         ? "border-green-500 bg-green-50/10 ring-1 ring-green-500 shadow-sm"
                         : "border-gray-200 bg-white"
@@ -361,7 +361,7 @@ export default function FormSoal({
                         <button
                           type="button"
                           onClick={() => setCorrectSingle(opt)}
-                          className={`flex h-10 w-10 items-center justify-center rounded-xl font-bold text-lg transition-all shadow-sm ${
+                          className={`flex h-10 w-10 items-center justify-center rounded-xl font-bold text-lg transition-[color,background-color,border-color,box-shadow] shadow-sm ${
                             isChecked
                               ? "bg-green-500 text-white scale-105"
                               : "bg-gray-50 border border-gray-300 text-gray-500 hover:border-green-500 hover:text-green-600 hover:bg-white"
@@ -372,7 +372,7 @@ export default function FormSoal({
                         </button>
                       ) : (
                         <label
-                          className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl font-bold text-lg transition-all shadow-sm ${
+                          className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl font-bold text-lg transition-[color,background-color,border-color,box-shadow] shadow-sm ${
                             isChecked
                               ? "bg-green-500 text-white scale-105"
                               : "bg-gray-50 border border-gray-300 text-gray-500 hover:border-green-500 hover:text-green-600 hover:bg-white"
@@ -424,7 +424,7 @@ export default function FormSoal({
               <button
                 type="button"
                 onClick={() => setTrueFalseAnswer("BENAR")}
-                className={`flex-1 py-2.5 px-4 rounded-xl border-2 font-bold text-sm transition-all flex items-center justify-center gap-2 ${
+                className={`flex-1 py-2.5 px-4 rounded-xl border-2 font-bold text-sm transition-colors flex items-center justify-center gap-2 ${
                   trueFalseAnswer === "BENAR"
                     ? "border-emerald-500 bg-emerald-50 text-emerald-700 shadow-sm"
                     : "border-gray-200 bg-white text-gray-500 hover:border-emerald-200 hover:bg-emerald-50/50 hover:text-emerald-600"
@@ -444,7 +444,7 @@ export default function FormSoal({
               <button
                 type="button"
                 onClick={() => setTrueFalseAnswer("SALAH")}
-                className={`flex-1 py-2.5 px-4 rounded-xl border-2 font-bold text-sm transition-all flex items-center justify-center gap-2 ${
+                className={`flex-1 py-2.5 px-4 rounded-xl border-2 font-bold text-sm transition-colors flex items-center justify-center gap-2 ${
                   trueFalseAnswer === "SALAH"
                     ? "border-red-500 bg-red-50 text-red-700 shadow-sm"
                     : "border-gray-200 bg-white text-gray-500 hover:border-red-200 hover:bg-red-50/50 hover:text-red-600"

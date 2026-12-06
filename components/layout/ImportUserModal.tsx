@@ -7,7 +7,7 @@ import { ImportUserModalProps } from "@/types/user.admin";
 import Loader2 from "./Loader2";
 import { flushSync } from "react-dom";
 
-interface CustomWindow extends Window {
+type CustomWindow = Window & {
   readXlsxFile?: (
     file: File,
     options?: { getSheets?: boolean; sheet?: string },

@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { JadwalFormProps } from "@/types/exam";
 import { formatDateToInput, formatTimeToInput } from "@/lib/formatDateTime";
 
-interface ExtendedJadwalFormProps extends JadwalFormProps {
+type ExtendedJadwalFormProps = JadwalFormProps & {
   teachers: { id: string; name: string }[];
 }
 
@@ -453,7 +453,7 @@ export default function JadwalForm({
                           duration: parseInt(e.target.value) || 0,
                         })
                       }
-                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-bold text-center text-teal-700 focus:ring-teal-500 focus:border-teal-500 shadow-sm transition-all"
+                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-bold text-center text-teal-700 focus:ring-teal-500 focus:border-teal-500 shadow-sm transition-[color,background-color,border-color,box-shadow]"
                     />
                     <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
                       Menit
@@ -533,7 +533,7 @@ export default function JadwalForm({
               {classes.map((cls) => (
                 <label
                   key={cls.id}
-                  className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${selectedClasses.includes(cls.id) ? "border-teal-500 bg-teal-50 shadow-sm" : "border-gray-200 hover:border-teal-300 bg-gray-50/50"}`}
+                  className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-colors ${selectedClasses.includes(cls.id) ? "border-teal-500 bg-teal-50 shadow-sm" : "border-gray-200 hover:border-teal-300 bg-gray-50/50"}`}
                 >
                   <input
                     type="checkbox"

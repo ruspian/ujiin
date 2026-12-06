@@ -1,9 +1,9 @@
-export interface ViolationLog {
+export type ViolationLog = {
   time: string;
   action: string;
 }
 
-export interface StudentMonitoring {
+export type StudentMonitoring = {
   id: string;
   nisn: string;
   name: string;
@@ -16,14 +16,14 @@ export interface StudentMonitoring {
   violationLogs: ViolationLog[];
 }
 
-export interface MonitoringClientProps {
+export type MonitoringClientProps = {
   examId: string;
   examTitle: string;
   subjectName: string;
   studentsData: StudentMonitoring[];
 }
 
-export interface SupervisedExam {
+export type SupervisedExam = {
   id: string;
   title: string;
   startTime: Date | string;
@@ -51,6 +51,6 @@ export interface SupervisedExam {
   } | null;
 }
 
-export interface MonitoringListProps {
+export type MonitoringListProps = {
   exams: SupervisedExam[];
 }

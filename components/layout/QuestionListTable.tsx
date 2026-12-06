@@ -75,7 +75,7 @@ export default function QuestionListTable({
           <button
             onClick={() => setShowConfirmModal(true)}
             disabled={isDeleting}
-            className="flex items-center gap-2 px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition-all shadow-sm active:scale-95"
+            className="flex items-center gap-2 px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition-[color,background-color,border-color,box-shadow,transform] shadow-sm active:scale-95"
           >
             <Trash2 size={14} /> Hapus Masal
           </button>

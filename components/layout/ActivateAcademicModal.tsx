@@ -85,7 +85,7 @@ export default function ActivateAcademicModal({
           <button
             onClick={handleActivate}
             disabled={isSubmitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,opacity] hover:bg-teal-700 disabled:opacity-50"
           >
             <Power size={18} />
             {isSubmitting ? (

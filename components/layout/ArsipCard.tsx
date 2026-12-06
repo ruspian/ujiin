@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Archive, Download } from "lucide-react";
 
-interface Year {
+type Year = {
   id: string;
   label: string;
 }

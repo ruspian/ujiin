@@ -179,13 +179,13 @@ export default function LaporkanBugPage() {
             <div className="pt-2 flex flex-col sm:flex-row gap-4">
               <Link
                 href="/"
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-sm transition-all text-center"
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-sm transition-colors text-center"
               >
                 <ArrowLeft size={16} /> Batal
               </Link>
               <button
                 type="submit"
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-sm transition-all"
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-sm transition-colors"
               >
                 <Send size={16} /> Kirim Laporan Bug
               </button>

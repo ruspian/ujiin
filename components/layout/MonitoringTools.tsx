@@ -50,7 +50,7 @@ export function PengumumanForm({ examId }: { examId: string }) {
           type="button"
           onClick={send}
           disabled={busy || !text.trim()}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-amber-600 active:scale-95 disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] hover:bg-amber-600 active:scale-95 disabled:opacity-50"
         >
           {busy ? <Loader2 size={16} className="animate-spin" /> : <Megaphone size={16} />}
           Kirim
@@ -119,7 +119,7 @@ export function TambahWaktu({
         type="button"
         onClick={apply}
         disabled={busy}
-        className={`inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 font-bold tracking-tight text-teal-700 transition-all hover:bg-teal-100 active:scale-95 disabled:opacity-50 ${compact ? "px-2.5 py-1 text-xs" : "px-3.5 py-2 text-xs"}`}
+        className={`inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 font-bold tracking-tight text-teal-700 transition-[color,background-color,border-color,transform,opacity] hover:bg-teal-100 active:scale-95 disabled:opacity-50 ${compact ? "px-2.5 py-1 text-xs" : "px-3.5 py-2 text-xs"}`}
       >
         {busy ? <Loader2 size={13} className="animate-spin" /> : <Timer size={13} />}
         {label ?? "Tambah Waktu"}

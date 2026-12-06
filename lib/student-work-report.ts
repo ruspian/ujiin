@@ -8,12 +8,12 @@ import {
   type GradableQuestion,
 } from "@/lib/grading";
 
-export interface WorkQuestion extends GradableQuestion {
+export type WorkQuestion = GradableQuestion & {
   text: string;
   options: unknown;
 }
 
-export interface StudentWorkInput {
+export type StudentWorkInput = {
   studentName: string;
   nisn: string;
   className: string;

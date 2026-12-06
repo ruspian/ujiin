@@ -142,7 +142,7 @@ export default function ManageSessionModal({
               type="button"
               onClick={handleRandomize}
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,opacity] hover:bg-teal-700 disabled:opacity-50"
             >
               <Dices size={18} />
               {isSubmitting ? (
@@ -157,7 +157,7 @@ export default function ManageSessionModal({
               type="button"
               onClick={handleReset}
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 transition-all hover:bg-red-100 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 transition-[color,background-color,border-color,opacity] hover:bg-red-100 disabled:opacity-50"
             >
               <RotateCcw size={18} />
               Reset Sesi Kelas Ini

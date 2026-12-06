@@ -29,7 +29,7 @@ export type EditUserModalProps = {
   setIsSubmitting: (isSubmitting: boolean) => void;
 };
 
-export interface DeleteUserModalProps {
+export type DeleteUserModalProps = {
   data: { id: string; name: string | null };
   setIsModalDeleteOpen: (val: boolean) => void;
   isSubmitting: boolean;
@@ -37,7 +37,7 @@ export interface DeleteUserModalProps {
   name: string;
 }
 
-export interface ResetPasswordModalProps {
+export type ResetPasswordModalProps = {
   user: {
     id: string;
     name: string | null;
@@ -47,13 +47,13 @@ export interface ResetPasswordModalProps {
   setIsSubmitting: (isSubmitting: boolean) => void;
 }
 
-export interface ImportUserModalProps {
+export type ImportUserModalProps = {
   setIsModalOpen: (isOpen: boolean) => void;
   isSubmitting: boolean;
   setIsSubmitting: (isSubmitting: boolean) => void;
 }
 
-export interface ImportUserData {
+export type ImportUserData = {
   name: string;
   username: string;
   password: string | number; // Jaga-jaga kalau Excel baca password angka (misal "123456") sebagai number

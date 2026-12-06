@@ -35,8 +35,6 @@ export default function EditStudentModal({
     }
   };
 
-  console.log("studentData", studentData);
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm">
       <div className="w-full max-w-md animate-in fade-in zoom-in-95 duration-200 rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-gray-200">
@@ -126,7 +124,7 @@ export default function EditStudentModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 disabled:opacity-50"
+              className="w-full rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,opacity] hover:bg-teal-700 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

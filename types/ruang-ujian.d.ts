@@ -1,13 +1,13 @@
 export type AnswerValue = string | string[] | Record<string, string>;
 export type AnswersMap = Record<string, AnswerValue>;
 
-export interface VerifikasiTokenResult {
+export type VerifikasiTokenResult = {
   success: boolean;
   message: string;
   attemptId?: string;
 }
 
-export interface ClientFormTokenProps {
+export type ClientFormTokenProps = {
   examId: string;
   studentId: string;
   subjectName: string;
@@ -16,17 +16,17 @@ export interface ClientFormTokenProps {
   resume?: boolean;
 }
 
-export interface OptionMC {
+export type OptionMC = {
   id: string;
   text: string;
 }
 
-export interface OptionMatching {
+export type OptionMatching = {
   left: string[];
   right: string[];
 }
 
-export interface ClientQuestion {
+export type ClientQuestion = {
   id: string;
   type: QuestionType;
   text: string;
@@ -34,7 +34,7 @@ export interface ClientQuestion {
   options: unknown;
 }
 
-export interface RuangUjianProps {
+export type RuangUjianProps = {
   attemptId: string;
   examName: string;
   subjectName: string;

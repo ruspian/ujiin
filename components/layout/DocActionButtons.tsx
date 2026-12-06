@@ -10,7 +10,7 @@ export type LoadedDoc =
   | { success: true; blocks: DocBlock[]; title: string; fileName: string }
   | { success: false; message: string };
 
-interface DocActionButtonsProps {
+type DocActionButtonsProps = {
   /** Isi dokumen (sudah disusun di server). Kosongkan bila memakai `loadDoc`. */
   blocks?: DocBlock[];
   /** Ambil dokumen saat dibutuhkan (untuk dokumen besar, mis. seluruh kelas). */
@@ -89,7 +89,7 @@ export default function DocActionButtons({
   };
 
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-xl border font-bold shadow-sm transition-all active:scale-95 disabled:opacity-60 " +
+    "inline-flex items-center justify-center gap-2 rounded-xl border font-bold shadow-sm transition-[color,background-color,border-color,box-shadow,transform,opacity] active:scale-95 disabled:opacity-60 " +
     (compact ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm");
 
   return (

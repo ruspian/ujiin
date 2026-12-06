@@ -1,6 +1,6 @@
 import type { DocBlock } from "@/lib/report-doc";
 
-export interface RekapReportInput {
+export type RekapReportInput = {
   subjectName: string;
   className: string;
   academicYear: string;

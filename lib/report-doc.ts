@@ -32,7 +32,7 @@ export type DocBlock =
   | { kind: "pagebreak" }
   | { kind: "spacer" };
 
-export interface DocOptions {
+export type DocOptions = {
   landscape?: boolean;
 }
 

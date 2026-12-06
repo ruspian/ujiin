@@ -2,12 +2,12 @@ import { AcademicYearData } from "./academic";
 import { ClassData } from "./class";
 import { Question as PrismaQuestion } from "@prisma/client";
 
-export interface MasterItem {
+export type MasterItem = {
   id: string;
   name: string;
 }
 
-export interface ExamData {
+export type ExamData = {
   id: string;
   title: string;
   subject: { id: string; name: string };
@@ -26,7 +26,7 @@ export interface ExamData {
   supervisor: { id: string; name: string } | null;
 }
 
-export interface JadwalUjianClientProps {
+export type JadwalUjianClientProps = {
   exams: ExamData[];
   totalCount: number;
   totalPages: number;
@@ -39,7 +39,7 @@ export interface JadwalUjianClientProps {
   filters?: { tahun: string; kelas: string; status: string };
 }
 
-export interface AddJadwalModalProps {
+export type AddJadwalModalProps = {
   setIsModalOpen: (val: boolean) => void;
   subjects: MasterItem[];
   examTypes: MasterItem[];
@@ -47,7 +47,7 @@ export interface AddJadwalModalProps {
   academicYears: MasterItem[];
 }
 
-export interface EditJadwalModalProps {
+export type EditJadwalModalProps = {
   itemData: ExamData;
   setIsModalEditOpen: (val: boolean) => void;
   subjects: MasterItem[];
@@ -56,19 +56,19 @@ export interface EditJadwalModalProps {
   academicYears: MasterItem[];
 }
 
-export interface DeleteJadwalModalProps {
+export type DeleteJadwalModalProps = {
   itemData: { id: string; title: string };
   setIsModalDeleteOpen: (val: boolean) => void;
 }
 
-export interface Question {
+export type Question = {
   id: string;
   text: string;
   author: { name: string };
   class: { name: string };
 }
 
-export interface ExamInitialData {
+export type ExamInitialData = {
   id: string;
   title: string;
   subjectId: string;
@@ -86,7 +86,7 @@ export interface ExamInitialData {
   supervisorId?: string | null;
 }
 
-export interface JadwalFormProps {
+export type JadwalFormProps = {
   subjects: (MasterItem & { shortName?: string | null })[];
   // examTypes membawa kode (ASAS, PTS, ...) untuk judul otomatis
   classes: ClassData[];
@@ -94,17 +94,17 @@ export interface JadwalFormProps {
   academicYears: AcademicYearData[];
   initialData?: ExamInitialData;
 }
-export interface OptionMC {
+export type OptionMC = {
   id: string;
   text: string;
 }
 
-export interface OptionMatching {
+export type OptionMatching = {
   left: string[];
   right: string[];
 }
 
-export interface ExamSimulationModalProps {
+export type ExamSimulationModalProps = {
   questions: PrismaQuestion[];
   subjectName: string;
   examName: string;

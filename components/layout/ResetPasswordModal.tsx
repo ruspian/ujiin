@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import Loader2 from "./Loader2";
 import { flushSync } from "react-dom";
 
-interface ResetPasswordModalProps {
+type ResetPasswordModalProps = {
   studentData: { id: string; name: string };
   setIsModalResetOpen: (val: boolean) => void;
 }
@@ -91,7 +91,7 @@ export default function ResetPasswordModal({
 
             <button
               onClick={() => setIsModalResetOpen(false)}
-              className="w-full rounded-xl bg-gray-900 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-gray-800"
+              className="w-full rounded-xl bg-gray-900 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow] hover:bg-gray-800"
             >
               Tutup & Selesai
             </button>
@@ -124,7 +124,7 @@ export default function ResetPasswordModal({
               <button
                 onClick={handleReset}
                 disabled={isSubmitting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-orange-600 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[color,background-color,border-color,box-shadow,opacity] hover:bg-orange-600 disabled:opacity-50"
               >
                 <Key size={18} />
                 {isSubmitting ? (

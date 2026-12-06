@@ -99,7 +99,7 @@ export default function SetupForm() {
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-700  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50 transition-all"
+          className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-700  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50 transition-[color,background-color,border-color,box-shadow,opacity]"
         >
           {loading ? "Sedang Menginstall..." : "Selesaikan Instalasi"}
         </button>

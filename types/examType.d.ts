@@ -1,27 +1,27 @@
-export interface ExamTypeData {
+export type ExamTypeData = {
   id: string;
   name: string;
   code: string;
   active?: boolean;
 }
 
-export interface JenisUjianClientProps {
+export type JenisUjianClientProps = {
   examTypes: ExamTypeData[];
   totalCount: number;
   totalPages: number;
   currentPage: number;
 }
 
-export interface AddJenisUjianModalProps {
+export type AddJenisUjianModalProps = {
   setIsModalOpen: (val: boolean) => void;
 }
 
-export interface EditJenisUjianModalProps {
+export type EditJenisUjianModalProps = {
   itemData: { id: string; name: string; code: string };
   setIsModalEditOpen: (val: boolean) => void;
 }
 
-export interface DeleteJenisUjianModalProps {
+export type DeleteJenisUjianModalProps = {
   itemData: { id: string; name: string; code: string };
   setIsModalDeleteOpen: (val: boolean) => void;
 }

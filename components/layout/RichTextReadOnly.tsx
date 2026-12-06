@@ -8,7 +8,7 @@ import { useEffect, useMemo } from "react";
 import { TextDirection } from "@/lib/TextDirection";
 import "katex/dist/katex.min.css";
 
-interface RichTextReadOnlyProps {
+type RichTextReadOnlyProps = {
   content: string;
 }
 

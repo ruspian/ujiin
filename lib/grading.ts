@@ -14,7 +14,7 @@ export type AnswerValue = string | string[] | Record<string, string>;
 export type AnswersMap = Record<string, AnswerValue>;
 export type EssayScores = Record<string, number>;
 
-export interface GradableQuestion {
+export type GradableQuestion = {
   id: string;
   type:
     | "MULTIPLE_CHOICE"
@@ -26,7 +26,7 @@ export interface GradableQuestion {
   correctAnswer: string | null;
 }
 
-interface MatchingPair {
+type MatchingPair = {
   left: string;
   right: string;
   point?: number;
@@ -114,7 +114,7 @@ export function gradeQuestion(
   }
 }
 
-export interface GradeResult {
+export type GradeResult = {
   autoPoints: number;
   essayPoints: number;
   totalPoints: number;

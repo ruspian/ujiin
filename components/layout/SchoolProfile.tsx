@@ -100,7 +100,7 @@ export default function SchoolProfileForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex items-center gap-2 rounded-xl bg-teal-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-700 transition-all active:scale-95 disabled:opacity-50"
+          className="flex items-center gap-2 rounded-xl bg-teal-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-700 transition-[color,background-color,border-color,box-shadow,transform,opacity] active:scale-95 disabled:opacity-50"
         >
           <Save size={18} />
           {isSubmitting ? (

@@ -20,7 +20,7 @@ import {
   SheetInfoShape,
 } from "@/types/question";
 
-interface CustomWindow extends Window {
+type CustomWindow = Window & {
   readXlsxFile?: (file: File, options?: ReadXlsxOptions) => Promise<unknown>;
 }
 

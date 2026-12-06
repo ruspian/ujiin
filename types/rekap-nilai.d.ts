@@ -1,6 +1,6 @@
 import { AcademicYearData } from "./academic";
 
-export interface PageProps {
+export type PageProps = {
   searchParams: {
     yearId?: string;
     subjectId?: string;
@@ -11,12 +11,12 @@ export interface PageProps {
 export type Class = { id: string; name: string };
 export type Subject = { id: string; name: string; classes: Class[] };
 
-export interface FilterRekapProps {
+export type FilterRekapProps = {
   academicYears: AcademicYearData[];
   subjects: Subject[];
 }
 
-export interface ExportExcelProps {
+export type ExportExcelProps = {
   students: { id: string; name: string; nisn: string }[];
   exams: { id: string; title: string; examType: { name: string } }[];
   attemptsMap: Record<string, number | null>;
@@ -31,25 +31,25 @@ export type ExcelCellType =
   | BooleanConstructor
   | DateConstructor;
 
-export interface ExcelCell {
+export type ExcelCell = {
   value: string | number | boolean | Date | null | undefined;
   type?: ExcelCellType;
   fontWeight?: "bold";
   span?: number;
 }
 
-export interface ExcelColumn {
+export type ExcelColumn = {
   width?: number;
 }
 
-export interface ExcelOptions {
+export type ExcelOptions = {
   columns?: ExcelColumn[];
   fileName?: string;
   fontFamily?: string;
   fontSize?: number;
 }
 
-export interface CustomWindow extends Window {
+export type CustomWindow = Window & {
   writeXlsxFile?: (
     data: ExcelCell[][],
     options?: ExcelOptions,

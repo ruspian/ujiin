@@ -2,7 +2,7 @@ import { Question } from "@prisma/client";
 
 export type StudentAnswerValue = string | string[] | Record<string, string>;
 
-export interface AnswerDetail {
+export type AnswerDetail = {
   value: StudentAnswerValue;
   score: number;
   isGraded: boolean;
@@ -10,13 +10,13 @@ export interface AnswerDetail {
 
 export type AttemptAnswersJSON = Record<string, AnswerDetail>;
 
-export interface UpdateCorrectionParams {
+export type UpdateCorrectionParams = {
   attemptId: string;
   examId: string;
   updatedAnswers: AttemptAnswersJSON;
 }
 
-export interface CorrectionFormProps {
+export type CorrectionFormProps = {
   attemptId: string;
   examId: string;
   studentName: string;
@@ -24,7 +24,7 @@ export interface CorrectionFormProps {
   initialAnswers: AttemptAnswersJSON;
 }
 
-export interface Params {
+export type Params = {
   params: {
     examId: string;
     attemptId: string;

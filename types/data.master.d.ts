@@ -1,9 +1,9 @@
-export interface TeacherData {
+export type TeacherData = {
   id: string;
   name: string;
 }
 
-export interface SubjectData {
+export type SubjectData = {
   id: string;
   name: string;
   teachers: TeacherData[];
@@ -16,7 +16,7 @@ export interface SubjectData {
   }[];
 }
 
-export interface MapelClientProps {
+export type MapelClientProps = {
   subjects: SubjectData[];
   teachers: TeacherData[];
   totalCount: number;
@@ -26,7 +26,7 @@ export interface MapelClientProps {
   religions: { id: string; name: string }[];
 }
 
-export interface AddSubjectModalProps {
+export type AddSubjectModalProps = {
   teachers: TeacherData[];
   setIsModalOpen: (val: boolean) => void;
   isSubmitting: boolean;
@@ -35,7 +35,7 @@ export interface AddSubjectModalProps {
   religions: { id: string; name: string }[];
 }
 
-export interface EditSubjectModalProps {
+export type EditSubjectModalProps = {
   subjectData: {
     id: string;
     name: string;
@@ -49,7 +49,7 @@ export interface EditSubjectModalProps {
   classes: { id: string; name: string }[];
 }
 
-export interface DeleteSubjectModalProps {
+export type DeleteSubjectModalProps = {
   subjectData: { id: string; name: string };
   setIsModalDeleteOpen: (val: boolean) => void;
   isSubmitting: boolean;

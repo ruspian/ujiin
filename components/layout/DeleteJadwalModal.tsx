@@ -7,7 +7,7 @@ import { useState } from "react";
 import { DeleteJadwalModalProps } from "@/types/exam";
 import { flushSync } from "react-dom";
 
-interface Props extends DeleteJadwalModalProps {
+type Props = DeleteJadwalModalProps & {
   forceLoading?: boolean;
 }
 
