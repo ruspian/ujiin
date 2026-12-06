@@ -75,7 +75,7 @@ export default function ClientFormToken({
               name="token"
               required
               disabled={loading}
-              className="block w-full rounded-xl border-gray-300 py-4 text-center text-3xl font-black tracking-[0.3em] text-gray-900 uppercase bg-gray-50 border ring-1 ring-inset ring-gray-200 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white transition-all placeholder:text-gray-300 placeholder:font-normal placeholder:tracking-normal disabled:opacity-50"
+              className="block w-full rounded-xl border-gray-300 py-4 text-center text-3xl font-black tracking-[0.3em] text-gray-900 uppercase bg-gray-50 ring-1 ring-inset ring-gray-200 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white transition-all placeholder:text-gray-300 placeholder:font-normal placeholder:tracking-normal disabled:opacity-50"
               placeholder="XXXXXX"
               maxLength={6}
             />

@@ -205,7 +205,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
                       <Link
                         href="/guru/monitoring"
                         onClick={() => setIsGuruMenuOpen(false)}
-                        className="block rounded-xl px-4 py-2.5 text-sm font-medium text-emerald-600 hover:bg-emerald-50 transition-colors "
+                        className="block rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 transition-colors"
                       >
                         Monitoring
                       </Link>
@@ -216,15 +216,13 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
             </div>
 
             <div className="hidden lg:flex lg:items-center lg:gap-4">
-              <div className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 shadow-sm bg-gray-50/50">
-                <UserIcon size={16} className="text-teal-600" />
-                <span className="text-xs font-bold text-gray-700">
-                  {userName}
-                </span>
+              <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                <UserIcon size={16} className="text-gray-400" />
+                <span>{userName}</span>
               </div>
               <button
                 onClick={() => signOut({ callbackUrl: "/login" })}
-                className="flex items-center gap-2 rounded-xl bg-red-50 px-4 py-2 text-sm font-bold text-red-600 transition-all hover:bg-red-100 active:scale-95"
+                className="btn btn-secondary hover:border-red-200 hover:bg-red-50 hover:text-red-700"
               >
                 <LogOut size={16} />
                 Keluar
@@ -309,7 +307,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
                 </Link>
                 <Link
                   href="/guru/monitoring"
-                  className="text-sm font-bold text-emerald-600 pl-2"
+                  className="text-sm font-bold text-gray-700 pl-2"
                 >
                   Monitoring
                 </Link>
@@ -319,7 +317,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
             <hr className="border-gray-100" />
             <button
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 py-3 text-sm font-bold text-red-600"
+              className="btn btn-secondary w-full py-3 hover:border-red-200 hover:bg-red-50 hover:text-red-700"
             >
               <LogOut size={18} /> Keluar
             </button>

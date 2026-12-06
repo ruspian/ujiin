@@ -59,7 +59,7 @@ export default function Footer() {
                 <ul role="list" className="mt-6 space-y-4">
                   <li>
                     <Link
-                      href="panduan-guru"
+                      href="/panduan-guru"
                       className="text-sm leading-6 text-gray-500 hover:text-teal-600 transition-colors"
                     >
                       Panduan Guru
@@ -67,7 +67,7 @@ export default function Footer() {
                   </li>
                   <li>
                     <Link
-                      href="panduan-siswa"
+                      href="/panduan-siswa"
                       className="text-sm leading-6 text-gray-500 hover:text-teal-600 transition-colors"
                     >
                       Panduan Siswa
@@ -75,7 +75,7 @@ export default function Footer() {
                   </li>
                   <li>
                     <Link
-                      href="faq"
+                      href="/faq"
                       className="text-sm leading-6 text-gray-500 hover:text-teal-600 transition-colors"
                     >
                       FAQ
@@ -145,8 +145,7 @@ export default function Footer() {
 
         <div className="mt-16 border-t border-gray-200 pt-8 sm:mt-20 lg:mt-24">
           <p className="text-xs leading-5 text-gray-500 text-center">
-            &copy; {new Date().getFullYear()} Ujiin. Dibuat dengan
-            <span className="mx-1">🧡</span>oleh{" "}
+            &copy; {new Date().getFullYear()} Ujiin. Dikembangkan oleh{" "}
             <a
               href="/kontak"
               className="font-semibold text-gray-700 hover:text-teal-600 transition-colors"

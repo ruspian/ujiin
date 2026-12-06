@@ -209,7 +209,7 @@ export default async function AdminView() {
         <div className="space-y-6">
           <div>
             <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-4">
-              <Activity size={20} className="text-orange-500" /> Aktivitas
+              <Activity size={20} className="text-gray-400" /> Aktivitas
               Sistem
             </h2>
             <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -217,7 +217,7 @@ export default async function AdminView() {
                 {recentActivities.length > 0 ? (
                   recentActivities.map((act) => (
                     <div key={act.id} className="relative pl-5">
-                      <div className="absolute -left-5.25 top-1 h-3 w-3 rounded-full border-2 border-white bg-orange-400"></div>
+                      <div className="absolute -left-5.25 top-1 h-3 w-3 rounded-full border-2 border-white bg-gray-300"></div>
                       <p className="text-sm font-medium text-gray-800 leading-snug">
                         {act.log}
                       </p>
@@ -242,9 +242,9 @@ export default async function AdminView() {
             <div className="grid grid-cols-2 gap-3">
               <Link
                 href="/admin/master/siswa"
-                className="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-teal-200 transition-all group"
+                className="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300 transition-colors group"
               >
-                <div className="bg-teal-50 text-teal-600 p-2 rounded-lg mb-2 group-hover:scale-110 transition-transform">
+                <div className="mb-2 text-gray-500 group-hover:text-teal-700">
                   <Users size={20} />
                 </div>
                 <span className="text-xs font-semibold text-gray-700">
@@ -253,9 +253,9 @@ export default async function AdminView() {
               </Link>
               <Link
                 href="/admin/pengguna"
-                className="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-teal-200 transition-all group"
+                className="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300 transition-colors group"
               >
-                <div className="bg-teal-50 text-teal-600 p-2 rounded-lg mb-2 group-hover:scale-110 transition-transform">
+                <div className="mb-2 text-gray-500 group-hover:text-teal-700">
                   <GraduationCap size={20} />
                 </div>
                 <span className="text-xs font-semibold text-gray-700">

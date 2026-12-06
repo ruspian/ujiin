@@ -97,32 +97,32 @@ export default function Siswa({
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 [&>button]:grow [&>button]:whitespace-nowrap sm:[&>button]:grow-0">
           <button
             onClick={() => setIsModalSessionOpen(true)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 transition-all active:scale-95"
+            className="btn btn-secondary"
           >
-            <Dices size={18} />
+            <Dices size={16} />
             Atur Sesi
           </button>
 
           <button
             onClick={() => setIsModalCetakOpen(true)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 transition-all active:scale-95"
+            className="btn btn-secondary"
           >
-            <Printer size={18} />
+            <Printer size={16} />
             Cetak Kartu
           </button>
 
           <button
             onClick={() => setIsModalImportOpen(true)}
-            className="flex items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-all active:scale-95"
+            className="btn btn-secondary"
           >
-            <FileSpreadsheet size={18} />
+            <FileSpreadsheet size={16} />
             Import Excel
           </button>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 transition-all active:scale-95"
+            className="btn btn-primary"
           >
-            <Plus size={18} />
+            <Plus size={16} />
             Tambah Siswa
           </button>
         </div>

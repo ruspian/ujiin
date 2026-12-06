@@ -134,7 +134,7 @@ export default function AddSubjectModal({
 
             <div className="space-y-1">
               <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
-                <BookHeart size={16} className="text-orange-500" />
+                <BookHeart size={16} className="text-gray-400" />
                 Kategori Agama{" "}
                 <span className="text-xs text-gray-400 font-normal">
                   (Opsional)
@@ -142,7 +142,7 @@ export default function AddSubjectModal({
               </label>
               <select
                 name="religionId"
-                className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition-colors focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500 appearance-none"
+                className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition-colors focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600 appearance-none"
               >
                 <option value="">Umum</option>
                 {religions && religions.length > 0 ? (

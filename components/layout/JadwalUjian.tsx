@@ -164,9 +164,9 @@ export default function JadwalUjian({
 
         <button
           onClick={() => router.push("/admin/jadwal/buat")}
-          className="flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 transition-all active:scale-95"
+          className="btn btn-primary"
         >
-          <Plus size={18} /> Buat Jadwal
+          <Plus size={16} /> Buat Jadwal
         </button>
       </div>
 
@@ -202,7 +202,7 @@ export default function JadwalUjian({
                         {item.title}
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                        <span className="inline-flex items-center rounded bg-teal-50 px-1.5 py-0.5 font-medium text-teal-700">
+                        <span className="badge badge-teal">
                           {item.examType.code}
                         </span>
                         <span>•</span>
@@ -274,11 +274,11 @@ export default function JadwalUjian({
                         <div className="flex items-center gap-1.5 text-xs font-medium">
                           <CalendarClock
                             size={14}
-                            className="text-teal-600 shrink-0"
+                            className="text-gray-400 shrink-0"
                           />
                           <span>{formatDateTime(item.startTime)}</span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs font-medium text-red-500">
+                        <div className="flex items-center gap-1.5 text-xs font-medium">
                           <Clock size={14} className="shrink-0" />
                           <span>Batas: {formatDateTime(item.endTime)}</span>
                         </div>
@@ -293,13 +293,13 @@ export default function JadwalUjian({
                               {item.supervisor.name}
                             </span>
                           ) : (
-                            <span className="font-medium italic text-orange-500">
+                            <span className="badge badge-amber">
                               Belum Ditugaskan
                             </span>
                           )}
                         </div>
 
-                        <div className="inline-flex items-center justify-center rounded-lg bg-gray-100 px-2 py-1 text-xs font-bold text-gray-700 w-max mt-1 border border-gray-200">
+                        <div className="badge mt-1 w-max">
                           Durasi: {item.duration} Menit
                         </div>
                       </div>
@@ -316,7 +316,7 @@ export default function JadwalUjian({
                             {item.classes.map((c) => (
                               <span
                                 key={c.id}
-                                className="bg-gray-100 px-1.5 py-0.5 rounded text-xs font-bold text-gray-600 border border-gray-200"
+                                className="badge"
                               >
                                 {c.name}
                               </span>
@@ -325,18 +325,18 @@ export default function JadwalUjian({
                         </div>
                         <div>
                           {item.status === "DRAFT" && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-xs font-bold text-orange-700 border border-orange-100">
-                              <Edit2 size={10} /> DRAFT
+                            <span className="badge badge-amber">
+                              <Edit2 size={10} /> Draf
                             </span>
                           )}
                           {item.status === "PUBLISHED" && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-700 border border-teal-100">
-                              <CheckCircle2 size={10} /> PUBLISHED
+                            <span className="badge badge-teal">
+                              <CheckCircle2 size={10} /> Terbit
                             </span>
                           )}
                           {item.status === "COMPLETED" && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 border border-blue-100">
-                              <CheckCircle2 size={10} /> SELESAI
+                            <span className="badge">
+                              <CheckCircle2 size={10} /> Selesai
                             </span>
                           )}
                         </div>
@@ -347,7 +347,7 @@ export default function JadwalUjian({
                       <div className="flex justify-end gap-2 mt-1">
                         <button
                           title="Input Soal"
-                          className="rounded-lg border-2 border-teal-100 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-700 hover:bg-teal-100 transition-colors"
+                          className="btn btn-secondary px-2.5 py-1 text-xs"
                         >
                           {item._count.questions} Soal
                         </button>

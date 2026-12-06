@@ -198,9 +198,9 @@ export default function AddJadwalModal({
                 </div>
               </div>
 
-              <div className="space-y-4 rounded-xl border border-orange-100 bg-orange-50/30 p-4">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-gray-800 border-b border-orange-100 pb-2">
-                  <Clock size={16} className="text-orange-500" /> Pengaturan
+              <div className="space-y-4 rounded-xl border border-gray-200 bg-gray-50/60 p-4">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-gray-800 border-b border-gray-200 pb-2">
+                  <Clock size={16} className="text-gray-400" /> Pengaturan
                   Waktu (WITA)
                 </h3>
 
@@ -214,7 +214,7 @@ export default function AddJadwalModal({
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
                       required
-                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:ring-orange-500"
+                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-teal-600 focus:ring-teal-600"
                     />
                   </div>
                   <div>
@@ -226,7 +226,7 @@ export default function AddJadwalModal({
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
                       required
-                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:ring-orange-500"
+                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-teal-600 focus:ring-teal-600"
                     />
                   </div>
                 </div>
@@ -241,7 +241,7 @@ export default function AddJadwalModal({
                       value={endDate}
                       onChange={(e) => setEndDate(e.target.value)}
                       required
-                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:ring-orange-500"
+                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-teal-600 focus:ring-teal-600"
                     />
                   </div>
                   <div>
@@ -253,7 +253,7 @@ export default function AddJadwalModal({
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
                       required
-                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:ring-orange-500"
+                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-teal-600 focus:ring-teal-600"
                     />
                   </div>
                 </div>

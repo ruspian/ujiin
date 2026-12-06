@@ -463,7 +463,7 @@ export default function JadwalForm({
               </div>
             </div>
 
-            <div className="p-4 bg-orange-50 rounded-xl border border-orange-100 flex flex-wrap gap-6 mt-4">
+            <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 flex flex-wrap gap-6 mt-4">
               <label className="flex items-center gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
@@ -474,9 +474,9 @@ export default function JadwalForm({
                       randomizeQuestions: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 text-orange-600 bg-white border-gray-300 rounded focus:ring-orange-500"
+                  className="w-4 h-4 text-teal-600 bg-white border-gray-300 rounded focus:ring-teal-500"
                 />
-                <span className="text-sm font-bold text-orange-800">
+                <span className="text-sm font-semibold text-gray-800">
                   Acak Urutan Soal
                 </span>
               </label>
@@ -493,9 +493,9 @@ export default function JadwalForm({
                       shuffleOptions: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 text-orange-600 bg-white border-gray-300 rounded focus:ring-orange-500"
+                  className="w-4 h-4 text-teal-600 bg-white border-gray-300 rounded focus:ring-teal-500"
                 />
-                <span className="text-sm font-bold text-orange-800">
+                <span className="text-sm font-semibold text-gray-800">
                   Acak Urutan Pilihan Jawaban
                 </span>
               </label>
@@ -506,9 +506,9 @@ export default function JadwalForm({
                   onChange={(e) =>
                     setFormData({ ...formData, showResult: e.target.checked })
                   }
-                  className="w-4 h-4 text-orange-600 bg-white border-gray-300 rounded focus:ring-orange-500"
+                  className="w-4 h-4 text-teal-600 bg-white border-gray-300 rounded focus:ring-teal-500"
                 />
-                <span className="text-sm font-bold text-orange-800">
+                <span className="text-sm font-semibold text-gray-800">
                   Tampilkan Nilai Selesai Ujian
                 </span>
               </label>

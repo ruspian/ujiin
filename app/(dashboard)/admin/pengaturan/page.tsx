@@ -10,7 +10,7 @@ export default async function SettingsPage() {
         <h1 className="text-2xl font-bold text-gray-900">Pengaturan</h1>
       </div>
 
-      <div className="max-w-4xl rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
         <SchoolProfileForm initialData={profile.data} />
       </div>
     </div>

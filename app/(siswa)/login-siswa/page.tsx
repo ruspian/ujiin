@@ -75,7 +75,7 @@ export default function LoginSiswaPage() {
                 name="nisn"
                 required
                 disabled={loading}
-                className="block w-full rounded-xl border-gray-300 py-3.5 pl-11 text-gray-900 bg-gray-50 border ring-1 ring-inset ring-gray-200 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white transition-all font-medium disabled:opacity-50"
+                className="block w-full rounded-xl border-gray-300 py-3.5 pl-11 text-gray-900 bg-gray-50 ring-1 ring-inset ring-gray-200 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white transition-all font-medium disabled:opacity-50"
                 placeholder="Contoh: 0051234567"
               />
             </div>
@@ -94,7 +94,7 @@ export default function LoginSiswaPage() {
                 name="password"
                 required
                 disabled={loading}
-                className="block w-full rounded-xl border-gray-300 py-3.5 pl-11 text-gray-900 bg-gray-50 border ring-1 ring-inset ring-gray-200 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white transition-all font-medium disabled:opacity-50"
+                className="block w-full rounded-xl border-gray-300 py-3.5 pl-11 text-gray-900 bg-gray-50 ring-1 ring-inset ring-gray-200 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white transition-all font-medium disabled:opacity-50"
                 placeholder="Masukkan password"
               />
             </div>

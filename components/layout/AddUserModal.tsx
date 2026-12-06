@@ -51,7 +51,7 @@ const AddUserModal = ({
               type="text"
               name="name"
               required
-              className="block w-full rounded-xl border-gray-300 py-2.5 px-3 text-gray-900 bg-gray-50 border ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white sm:text-sm transition-colors"
+              className="block w-full rounded-xl border-gray-300 py-2.5 px-3 text-gray-900 bg-gray-50 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white sm:text-sm transition-colors"
               placeholder="Contoh: Budi Santoso, S.Pd"
             />
           </div>
@@ -64,7 +64,7 @@ const AddUserModal = ({
               type="text"
               name="username"
               required
-              className="block w-full rounded-xl border-gray-300 py-2.5 px-3 text-gray-900 bg-gray-50 border ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white sm:text-sm transition-colors"
+              className="block w-full rounded-xl border-gray-300 py-2.5 px-3 text-gray-900 bg-gray-50 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white sm:text-sm transition-colors"
               placeholder="Contoh: 19880101"
             />
           </div>
@@ -76,7 +76,7 @@ const AddUserModal = ({
             <select
               name="role"
               required
-              className="block w-full rounded-xl border-gray-300 py-2.5 px-3 text-gray-900 bg-gray-50 border ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white sm:text-sm transition-colors"
+              className="block w-full rounded-xl border-gray-300 py-2.5 px-3 text-gray-900 bg-gray-50 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white sm:text-sm transition-colors"
             >
               <option value="GURU">Guru</option>
               <option value="ADMIN">Admin</option>
@@ -91,7 +91,7 @@ const AddUserModal = ({
               type="password"
               name="password"
               required
-              className="block w-full rounded-xl border-gray-300 py-2.5 px-3 text-gray-900 bg-gray-50 border ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white sm:text-sm transition-colors"
+              className="block w-full rounded-xl border-gray-300 py-2.5 px-3 text-gray-900 bg-gray-50 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-teal-600 focus:bg-white sm:text-sm transition-colors"
               placeholder="••••••••"
             />
           </div>

@@ -93,7 +93,7 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
                   {formatDayMonth(exam.startTime as Date)}
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Clock size={14} className="text-orange-500" />
+                  <Clock size={14} className="text-gray-400" />
                   {formatTimeWithOutSeconds(exam.startTime as string)} -{" "}
                   {formatTimeWithOutSeconds(exam.endTime as string)}
                 </div>

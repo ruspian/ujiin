@@ -53,7 +53,7 @@ export default function SetupForm() {
                 type="text"
                 name="name"
                 required
-                className="block w-full rounded-lg py-3 pl-10 text-gray-900 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 border ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:bg-white transition-colors "
+                className="block w-full rounded-lg py-3 pl-10 text-gray-900 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:bg-white transition-colors "
                 placeholder="Contoh: Admin SMKN 1"
               />
             </div>
@@ -71,7 +71,7 @@ export default function SetupForm() {
                 type="text"
                 name="username"
                 required
-                className="block w-full rounded-lg py-3 pl-10 text-gray-900 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 border ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:bg-white transition-colors "
+                className="block w-full rounded-lg py-3 pl-10 text-gray-900 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:bg-white transition-colors "
                 placeholder="admin_ujiin"
               />
             </div>
@@ -89,7 +89,7 @@ export default function SetupForm() {
                 type="password"
                 name="password"
                 required
-                className="block w-full rounded-lg py-3 pl-10 text-gray-900 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 border ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:bg-white transition-colors "
+                className="block w-full rounded-lg py-3 pl-10 text-gray-900 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:bg-white transition-colors "
                 placeholder="••••••••"
               />
             </div>

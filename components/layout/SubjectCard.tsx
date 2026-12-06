@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  BookOpen,
   FileQuestion,
   X,
   ChevronRight,
@@ -60,30 +59,23 @@ export default function SubjectCard({
 
   return (
     <>
-      <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-blue-200 transition-all duration-300 flex flex-col h-full group">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="bg-blue-50 text-blue-600 p-3 rounded-xl group-hover:scale-110 transition-transform">
-            <BookOpen size={24} />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-gray-900 leading-tight">
-              {subjectName}
-            </h2>
-            <p className="text-xs text-gray-500 font-medium mt-0.5">
-              Mata Pelajaran
-            </p>
-          </div>
+      <div className="flex h-full flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-colors hover:border-gray-300">
+        <div className="mb-4">
+          <h2 className="text-base font-bold leading-snug text-gray-900">
+            {subjectName}
+          </h2>
+          <p className="mt-0.5 text-xs text-gray-500">Mata pelajaran</p>
         </div>
 
-        <div className="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-sm font-semibold text-gray-600">
-            <FileQuestion size={16} className="text-orange-500" />
-            {questionCount} Soal
+        <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-4">
+          <div className="flex items-center gap-1.5 text-sm text-gray-600">
+            <FileQuestion size={16} className="text-gray-400" />
+            {questionCount} soal
           </div>
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="px-4 py-2 bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-700 text-sm font-bold rounded-lg transition-colors flex items-center gap-1"
+            className="btn btn-secondary"
           >
             Kelola <ChevronRight size={16} />
           </button>
