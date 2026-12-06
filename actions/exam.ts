@@ -209,7 +209,7 @@ export async function updateExam(data: ExamSchema & { id: string }) {
         return {
           success: false,
           message:
-            "Gagal! Ujian ini sudah dikerjakan siswa, mapel dan jenis ujian tidak bisa diubah.",
+            "Gagal! Ujian ini sudah dikerjakan siswa, mapel dan jenis ujian tidak bisa diubah. Jika jadwal salah, hapus dulu hasil kerja siswa lewat tombol penghapus hasil di daftar jadwal.",
         };
       }
     } else {
@@ -287,5 +287,39 @@ export async function deleteExam(formData: FormData) {
   } catch (error) {
     console.error("DELETE_EXAM_ERROR:", error);
     return { success: false, message: "Terjadi kesalahan saat menghapus!" };
+  }
+}
+
+/**
+ * Admin menghapus SEMUA hasil kerja siswa pada satu jadwal. Dipakai saat
+ * jadwal salah dibuat (mis. judul tidak sesuai mapel) dan sudah dikerjakan,
+ * sehingga mapel/jenis ujian terkunci. Jadwal itu sendiri tidak dihapus.
+ */
+export async function hapusHasilUjian(examId: string) {
+  const session = await auth();
+  if (!session || session.user.role !== "ADMIN")
+    return { success: false, message: "Akses ditolak!" };
+
+  if (!examId) return { success: false, message: "ID tidak valid!" };
+
+  try {
+    const exam = await prisma.exam.findUnique({
+      where: { id: examId },
+      select: { id: true, title: true },
+    });
+    if (!exam) return { success: false, message: "Jadwal tidak ditemukan!" };
+
+    const { count } = await prisma.attempt.deleteMany({ where: { examId } });
+
+    revalidatePath("/admin/jadwal");
+    revalidatePath("/guru/rekap-nilai");
+    revalidatePath("/guru/penilaian");
+    return {
+      success: true,
+      message: `${count} hasil kerja siswa pada "${exam.title}" dihapus. Jadwal kini bisa diedit.`,
+    };
+  } catch (error) {
+    console.error("HAPUS_HASIL_UJIAN_ERROR:", error);
+    return { success: false, message: "Terjadi kesalahan saat menghapus hasil!" };
   }
 }
