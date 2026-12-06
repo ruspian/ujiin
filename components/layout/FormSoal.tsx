@@ -310,8 +310,7 @@ export default function FormSoal({
             />
           )}
           <p className="mt-1.5 text-xs text-gray-500 leading-snug">
-            Total bobot <b>semua soal maksimal 100</b> (mis. 25 soal × 4).
-            Cek indikator &quot;Total bobot&quot; di daftar soal.
+            Total bobot <b>semua soal maksimal 100</b>
           </p>
         </div>
       </div>
