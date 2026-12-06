@@ -160,7 +160,7 @@ pub fn shell(app: &mut App, ui: &mut egui::Ui) {
             // profil singkat
             egui::Frame::new()
                 .fill(theme::SIDEBAR_HOVER)
-                .corner_radius(egui::CornerRadius::same(10))
+                .corner_radius(egui::CornerRadius::same(8))
                 .inner_margin(egui::Margin::symmetric(10, 8))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
@@ -272,7 +272,7 @@ fn tab_group(t: Tab) -> &'static str {
 
 fn tab_hint(t: Tab) -> &'static str {
     match t {
-        Tab::Dashboard => "Ringkasan sekolah dan ujian Anda.",
+        Tab::Dashboard => "",
         Tab::Monitoring => "Pantau siswa yang sedang mengerjakan secara langsung.",
         Tab::Penilaian => "Lihat nilai per ujian dan simpan rekap ke Excel.",
         Tab::BankSoal => "Soal yang Anda buat, per mata pelajaran.",
@@ -295,7 +295,7 @@ fn nav_item(ui: &mut egui::Ui, label: &str, selected: bool) -> bool {
     let hovered = resp.hovered();
     if selected || hovered {
         let fill = if selected { TEAL } else { theme::SIDEBAR_HOVER };
-        ui.painter().rect_filled(rect, 9.0, fill);
+        ui.painter().rect_filled(rect, 6.0, fill);
     }
     let color = if selected {
         Color32::WHITE
