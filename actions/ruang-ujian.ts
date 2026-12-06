@@ -245,6 +245,18 @@ type ViolationLog = {
   tertunda?: boolean;
 };
 
+const isViolationLog = (v: unknown): v is ViolationLog =>
+  typeof v === "object" &&
+  v !== null &&
+  "waktu" in v &&
+  typeof v.waktu === "string" &&
+  "jenis" in v &&
+  typeof v.jenis === "string";
+
+// Kolom JSON dari database: buang entri rusak daripada ikut tertulis ulang.
+const readViolationLogs = (value: unknown): ViolationLog[] =>
+  Array.isArray(value) ? value.filter(isViolationLog) : [];
+
 /**
  * Catat pelanggaran. `occurredAt` (opsional) = kapan kejadian sebenarnya di
  * perangkat siswa. Dengan jaringan jelek, pelanggaran dikirim belakangan dari
@@ -290,9 +302,7 @@ export async function catatPelanggaran(
       }
     }
 
-    const logs: ViolationLog[] = Array.isArray(attempt.violationLogs)
-      ? (attempt.violationLogs as unknown as ViolationLog[])
-      : [];
+    const logs = readViolationLogs(attempt.violationLogs);
 
     // 1 kejadian fisik sering memicu beberapa event (blur + visibilitychange +
     // pause native). Kejadian identik dalam jendela singkat dihitung sekali.
@@ -367,9 +377,7 @@ export async function heartbeatUjian(attemptId: string) {
         : 0;
 
       if (gapMs > 120_000) {
-        const logs: ViolationLog[] = Array.isArray(attempt.violationLogs)
-          ? (attempt.violationLogs as unknown as ViolationLog[])
-          : [];
+        const logs = readViolationLogs(attempt.violationLogs);
         await prisma.attempt.update({
           where: { id: attemptId },
           data: {

@@ -7,7 +7,7 @@ import {
   heartbeatUjian,
   submitUjianSiswa,
 } from "@/actions/ruang-ujian";
-import type { AnswersMap } from "@/types/ruang-ujian";
+import { z } from "zod";
 
 /**
  * Jalur komunikasi ruang ujian (simpan jawaban, heartbeat, pelanggaran, submit).
@@ -24,18 +24,32 @@ import type { AnswersMap } from "@/types/ruang-ujian";
 const MAX_BODY_BYTES = 450_000;
 const NO_STORE = { "Cache-Control": "no-store" };
 
-type Body =
-  | { type: "save"; attemptId: string; answers: AnswersMap; seq?: number }
-  | { type: "heartbeat"; attemptId: string }
-  | { type: "status"; attemptId: string }
-  | { type: "submit"; attemptId: string; answers: AnswersMap }
-  | {
-      type: "violation";
-      attemptId: string;
-      jenis: string;
-      sumber?: "web" | "android";
-      occurredAt?: string;
-    };
+const answerValue = z.union([
+  z.string(),
+  z.array(z.string()),
+  z.record(z.string(), z.string()),
+]);
+const answers = z.record(z.string(), answerValue);
+const attemptId = z.string().min(1);
+
+const bodySchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("save"),
+    attemptId,
+    answers,
+    seq: z.number().optional(),
+  }),
+  z.object({ type: z.literal("heartbeat"), attemptId }),
+  z.object({ type: z.literal("status"), attemptId }),
+  z.object({ type: z.literal("submit"), attemptId, answers }),
+  z.object({
+    type: z.literal("violation"),
+    attemptId,
+    jenis: z.string(),
+    sumber: z.enum(["web", "android"]).optional(),
+    occurredAt: z.string().optional(),
+  }),
+]);
 
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers: NO_STORE });
@@ -68,16 +82,26 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let body: Body;
+  let raw: unknown;
   try {
-    body = (await request.json()) as Body;
+    raw = await request.json();
   } catch {
     return json({ success: false, message: "Permintaan tidak valid." }, 400);
   }
 
-  if (!body || typeof body.attemptId !== "string" || !body.attemptId) {
-    return json({ success: false, message: "Permintaan tidak valid." }, 400);
+  const parsed = bodySchema.safeParse(raw);
+  if (!parsed.success) {
+    const unknownType =
+      typeof raw === "object" &&
+      raw !== null &&
+      "type" in raw &&
+      typeof raw.type === "string" &&
+      !bodySchema.options.some((o) => o.shape.type.value === raw.type);
+    return unknownType
+      ? json({ success: false, message: "Permintaan tidak dikenal." }, 400)
+      : json({ success: false, message: "Permintaan tidak valid." }, 400);
   }
+  const body = parsed.data;
 
   switch (body.type) {
     case "save":
@@ -95,11 +119,9 @@ export async function POST(request: NextRequest) {
         await catatPelanggaran(
           body.attemptId,
           body.jenis,
-          body.sumber === "android" ? "android" : "web",
+          body.sumber ?? "web",
           body.occurredAt,
         ),
       );
-    default:
-      return json({ success: false, message: "Permintaan tidak dikenal." }, 400);
   }
 }
