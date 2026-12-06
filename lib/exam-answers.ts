@@ -62,3 +62,11 @@ export const withoutMatch = (
   delete current[left];
   return { ...answers, [questionId]: current };
 };
+
+/** Soal dianggap terjawab bila ada isi: teks, minimal satu pilihan, atau minimal satu pasangan. */
+export const isAnswered = (answer: AnswerValue | undefined): boolean => {
+  if (answer === undefined) return false;
+  if (Array.isArray(answer)) return answer.length > 0;
+  if (typeof answer === "object") return Object.keys(answer).length > 0;
+  return answer !== "";
+};

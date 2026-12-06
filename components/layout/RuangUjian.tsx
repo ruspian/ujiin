@@ -10,8 +10,6 @@ import {
   Menu,
   Timer,
   Loader2,
-  AlertTriangle,
-  HelpCircle,
   Wifi,
   WifiOff,
   Megaphone,
@@ -30,6 +28,12 @@ import NativeLockGate from "./NativeLockGate";
 import { useAntiCheat } from "@/hooks/useAntiCheat";
 import { isNativeApp } from "@/lib/native-app";
 import { MAX_VIOLATIONS } from "@/lib/exam-config";
+import { MobileNavSheet } from "./ruang-ujian/MobileNavSheet";
+import {
+  ConfirmSubmitModal,
+  SubmittingOverlay,
+  ViolationModal,
+} from "./ruang-ujian/ExamDialogs";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useExamClock } from "@/hooks/useExamClock";
 import { useExamHeartbeat } from "@/hooks/useExamHeartbeat";
@@ -37,6 +41,7 @@ import { useExamSessionGuard } from "@/hooks/useExamSessionGuard";
 import { useNativeViolations } from "@/hooks/useNativeViolations";
 import {
   formatTime,
+  isAnswered,
   sortQuestionsByType,
   withAnswer,
   withMatch,
@@ -86,7 +91,6 @@ export default function RuangUjian({
     isKicked: boolean;
   } | null>(null);
   const isProcessingViolation = useRef(false);
-  const MAX_VIOLATION = MAX_VIOLATIONS;
 
   // Mesin sinkronisasi semi daring: jawaban/pelanggaran/submit ditulis ke HP
   // lebih dulu, dikirim ke server di latar belakang, dan dicoba ulang otomatis.
@@ -649,14 +653,7 @@ export default function RuangUjian({
 
             <div className="grid grid-cols-5 gap-2 overflow-y-auto pr-2 custom-scrollbar">
               {sortedQuestions.map((q, i) => {
-                const answer = answers[q.id];
-                let isAnswered = false;
-                if (answer !== undefined) {
-                  if (Array.isArray(answer)) isAnswered = answer.length > 0;
-                  else if (typeof answer === "object")
-                    isAnswered = Object.keys(answer).length > 0;
-                  else isAnswered = answer !== "";
-                }
+                const answered = isAnswered(answers[q.id]);
                 const isActive = currentIndex === i;
 
                 return (
@@ -666,7 +663,7 @@ export default function RuangUjian({
                     className={`h-11 rounded-xl text-xs font-bold transition-colors flex items-center justify-center border-2 ${
                       isActive
                         ? "border-blue-600 bg-blue-600 text-white shadow-lg shadow-blue-200"
-                        : isAnswered
+                        : answered
                           ? "bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-100"
                           : "border-gray-100 text-gray-400 hover:border-gray-300 bg-gray-50"
                     }`}
@@ -680,155 +677,33 @@ export default function RuangUjian({
         </div>
 
         {showMobileNav && (
-          <div
-            className={`fixed inset-x-0 bottom-0 bg-white border-t rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.15)] p-5 z-90 transition-transform duration-300 lg:hidden ${
-              showMobileNav ? "translate-y-0" : "translate-y-full"
-            }`}
-          >
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="font-bold text-sm">Pilih Nomor Soal</h3>
-              <button
-                onClick={() => setShowMobileNav(false)}
-                className="p-2 bg-gray-100 rounded-full hover:bg-gray-200"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <div className="grid grid-cols-6 sm:grid-cols-8 gap-2 max-h-[40vh] overflow-y-auto custom-scrollbar pb-2">
-              {sortedQuestions.map((q, i) => {
-                const answer = answers[q.id];
-                let isAnswered = false;
-                if (answer !== undefined) {
-                  if (Array.isArray(answer)) isAnswered = answer.length > 0;
-                  else if (typeof answer === "object")
-                    isAnswered = Object.keys(answer).length > 0;
-                  else isAnswered = answer !== "";
-                }
-                return (
-                  <button
-                    key={q.id}
-                    onClick={() => {
-                      handleNavigate(i);
-                      setShowMobileNav(false);
-                    }}
-                    className={`aspect-square rounded-lg text-xs font-bold flex items-center justify-center border-2 ${
-                      currentIndex === i
-                        ? "border-blue-600 bg-blue-600 text-white"
-                        : isAnswered
-                          ? "bg-emerald-500 border-emerald-500 text-white"
-                          : "border-gray-200 text-gray-400"
-                    }`}
-                  >
-                    {i + 1}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <MobileNavSheet
+            questions={sortedQuestions}
+            answers={answers}
+            currentIndex={currentIndex}
+            onSelect={handleNavigate}
+            onClose={() => setShowMobileNav(false)}
+          />
         )}
 
         {isSubmitting && (
-          <div className="fixed inset-0 z-150 flex items-center justify-center bg-white/90 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-2xl border border-gray-100">
-              <Loader2
-                size={40}
-                className="mx-auto mb-4 animate-spin text-blue-600"
-              />
-              <h2 className="text-lg font-bold text-gray-900 mb-2">
-                Mengumpulkan jawaban...
-              </h2>
-              <p className="text-sm text-gray-500">
-                {sync.connection === "unstable" || !isOnline
-                  ? "Jaringan sedang tidak stabil. Jawaban Anda aman di HP ini dan akan dikirim ulang otomatis. Jangan tutup halaman ini."
-                  : "Mohon tunggu sebentar."}
-              </p>
-            </div>
-          </div>
+          <SubmittingOverlay unstable={sync.connection === "unstable" || !isOnline} />
         )}
 
         {showConfirmModal && (
-          <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-md animate-in fade-in zoom-in-95 rounded-2xl bg-white p-6 shadow-2xl text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-600 mb-4">
-                <HelpCircle size={32} />
-              </div>
-              <h2 className="text-xl font-bold text-gray-900 mb-2">
-                Kumpulkan Jawaban?
-              </h2>
-              <p className="text-sm text-gray-500 mb-6">
-                Apakah Anda yakin ingin menyelesaikan ujian ini? Anda{" "}
-                <b>tidak bisa</b> mengubah jawaban lagi setelah ini.
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setShowConfirmModal(false)}
-                  className="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors"
-                >
-                  Batal
-                </button>
-                <button
-                  onClick={executeSubmit}
-                  className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors"
-                >
-                  Ya, Kumpulkan
-                </button>
-              </div>
-            </div>
-          </div>
+          <ConfirmSubmitModal
+            onCancel={() => setShowConfirmModal(false)}
+            onConfirm={executeSubmit}
+          />
         )}
 
         {violationData && (
-          <div className="fixed inset-0 z-200 flex items-center justify-center bg-red-950/80 p-4 backdrop-blur-md">
-            <div className="w-full max-w-md animate-in zoom-in rounded-2xl bg-white p-8 shadow-2xl text-center border-4 border-red-500">
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-red-100 text-red-600 mb-4 ring-8 ring-red-50">
-                <AlertTriangle size={40} />
-              </div>
-
-              {violationData.isKicked ? (
-                <>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                    Ujian Dibatalkan!
-                  </h2>
-                  <p className="text-gray-600 font-medium mb-6">
-                    Anda telah melakukan pelanggaran berat sebanyak{" "}
-                    <span className="font-bold text-red-600">
-                      {MAX_VIOLATION} kali
-                    </span>
-                    .
-                  </p>
-                  <button
-                    onClick={() => router.push("/siswa?error=pelanggaran")}
-                    className="w-full py-4 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors shadow-lg shadow-red-200"
-                  >
-                    Kembali ke Dashboard
-                  </button>
-                </>
-              ) : (
-                <>
-                  <h2 className="text-xl font-bold text-gray-900 mb-1">
-                    Peringatan Kecurangan!
-                  </h2>
-                  <p className="text-sm text-red-600 font-bold mb-4">
-                    Pelanggaran ke: {violationData.count} dari {MAX_VIOLATION}
-                  </p>
-                  <div className="bg-gray-50 rounded-xl p-4 mb-6 border border-gray-100 text-left">
-                    <p className="text-xs text-gray-500 font-bold mb-1">
-                      Aktivitas Terdeteksi:
-                    </p>
-                    <p className="text-sm font-semibold text-gray-800">
-                      {violationData.jenis}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setViolationData(null)}
-                    className="w-full py-3.5 bg-gray-900 text-white font-bold rounded-xl hover:bg-black transition-colors"
-                  >
-                    Saya Mengerti & Lanjutkan Ujian
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
+          <ViolationModal
+            data={violationData}
+            max={MAX_VIOLATIONS}
+            onDismiss={() => setViolationData(null)}
+            onLeave={() => router.push("/siswa?error=pelanggaran")}
+          />
         )}
       </div>
     </Guard>
