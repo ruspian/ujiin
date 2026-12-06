@@ -17,6 +17,8 @@ export interface UjiinNativeBridge {
   openDndSettings?(): void;
   /** Minta kunci layar (screen pinning) lagi. */
   requestPin?(): void;
+  /** Buka pilihan WiFi tanpa keluar dari aplikasi ujian. */
+  openWifiSettings?(): void;
 }
 
 declare global {
