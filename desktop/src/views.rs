@@ -9,15 +9,34 @@ use crate::theme::{self, AMBER, GRAY, GREEN, RED, TEAL};
 
 // ───────────────────────── login ─────────────────────────
 
-/// Kredit pembuat, satu baris teks di tengah `rect` (sama dengan footer web).
+/// Kredit pembuat, digambar di tengah `rect` (hati digambar sendiri karena font bawaan tidak punya emoji).
 fn credit_in(ui: &egui::Ui, rect: egui::Rect, color: Color32, size: f32) {
-    ui.painter().text(
-        rect.center(),
-        egui::Align2::CENTER_CENTER,
-        "Dikembangkan oleh Ruspian Majid",
-        egui::FontId::proportional(size),
-        color,
-    );
+    let p = ui.painter();
+    let font = egui::FontId::proportional(size);
+    let a = p.layout_no_wrap("Dibuat dengan".into(), font.clone(), color);
+    let b = p.layout_no_wrap("oleh Ruspian Majid".into(), font, color);
+    let s = size * 0.3;
+    let (gap, hw) = (size * 0.35, s * 3.5);
+    let total = a.size().x + gap + hw + gap + b.size().x;
+    let mut x = rect.center().x - total / 2.0;
+    let y = rect.center().y;
+    p.galley(egui::pos2(x, y - a.size().y / 2.0), a.clone(), color);
+    x += a.size().x + gap;
+    let orange = Color32::from_rgb(249, 115, 22);
+    let (cx, cy) = (x + hw / 2.0, y - s * 0.9);
+    p.circle_filled(egui::pos2(cx - s * 0.9, cy), s, orange);
+    p.circle_filled(egui::pos2(cx + s * 0.9, cy), s, orange);
+    p.add(egui::Shape::convex_polygon(
+        vec![
+            egui::pos2(cx - s * 1.78, cy + s * 0.35),
+            egui::pos2(cx + s * 1.78, cy + s * 0.35),
+            egui::pos2(cx, cy + s * 2.5),
+        ],
+        orange,
+        egui::Stroke::NONE,
+    ));
+    x += hw + gap;
+    p.galley(egui::pos2(x, y - b.size().y / 2.0), b, color);
 }
 
 fn credit(ui: &mut egui::Ui, color: Color32) {
