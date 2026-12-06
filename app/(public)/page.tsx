@@ -10,11 +10,11 @@ const keunggulan = [
   },
   {
     judul: "Deteksi & Pencatatan Pelanggaran",
-    isi: "Aktivitas berisiko seperti berpindah tab atau meninggalkan sesi ujian terekam otomatis sebagai pelanggaran.",
+    isi: "Aktivitas berisiko sesi ujian terekam otomatis sebagai pelanggaran.",
   },
   {
     judul: "Kepemilikan Data Penuh",
-    isi: "Infrastruktur dapat dipasang pada server internal sekolah untuk menjaga privasi dan kemandirian data.",
+    isi: "Dapat dipasang pada server internal sekolah untuk menjaga privasi dan kemandirian data.",
   },
 ];
 
@@ -28,7 +28,7 @@ export default async function LandingPage() {
           Platform ujian berbasis komputer untuk sekolah dan madrasah.
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-lg leading-8 text-gray-600">
-          Susun soal dan atur jadwal lebih efisien, pantau sesi ujian secara langsung, dan hadirkan pengalaman mengerjakan yang lancar bagi siswa.
+          Susun soal dan jadwal lebih cepat, pantau ujian real-time, dan beri siswa pengalaman mengerjakan yang lancar.
         </p>
 
         {!session?.user && (
