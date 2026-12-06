@@ -20,29 +20,31 @@ import { toast } from "sonner";
 
 import { useRouter } from "next/navigation";
 import {
-  AnswerValue,
   OptionMatching,
   OptionMC,
   RuangUjianProps,
 } from "@/types/ruang-ujian";
-import { examCall, UnauthorizedError } from "@/lib/exam-api";
 import { useExamSync } from "@/hooks/useExamSync";
 import FullscreenGuard from "./FullscreenGuard";
 import NativeLockGate from "./NativeLockGate";
 import { useAntiCheat } from "@/hooks/useAntiCheat";
 import { isNativeApp } from "@/lib/native-app";
-import { HEARTBEAT_INTERVAL_MS, MAX_VIOLATIONS } from "@/lib/exam-config";
+import { MAX_VIOLATIONS } from "@/lib/exam-config";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { useExamClock } from "@/hooks/useExamClock";
+import { useExamHeartbeat } from "@/hooks/useExamHeartbeat";
+import { useExamSessionGuard } from "@/hooks/useExamSessionGuard";
+import { useNativeViolations } from "@/hooks/useNativeViolations";
+import {
+  formatTime,
+  sortQuestionsByType,
+  withAnswer,
+  withMatch,
+  withoutMatch,
+} from "@/lib/exam-answers";
 import { usePreloadQuestionImages } from "@/hooks/usePreloadQuestionImages";
 import RichTextReadOnly from "./RichTextReadOnly";
 import { useExamStore } from "@/store/useExamStore";
-
-const TYPE_ORDER: Record<string, number> = {
-  MULTIPLE_CHOICE: 1,
-  MULTIPLE_CHOICE_COMPLEX: 2,
-  MATCHING: 3,
-  TRUE_FALSE: 4,
-  ESSAY: 5,
-};
 
 type GuardProps = {
   children: React.ReactNode;
@@ -50,14 +52,6 @@ type GuardProps = {
   onViolation?: (jenis: string) => void;
 }
 
-
-type HeartbeatRes = {
-  success: boolean;
-  status?: string;
-  remainingSeconds?: number;
-  serverTime?: string;
-  announcement?: { text: string; at: string } | null;
-};
 
 export default function RuangUjian({
   attemptId,
@@ -75,30 +69,16 @@ export default function RuangUjian({
 
   const { answers, initExam, clearExam } = useExamStore();
   const [isHydrated, setIsHydrated] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
+  const isOnline = useOnlineStatus();
 
   const [showMobileNav, setShowMobileNav] = useState(false);
   const [activeLeftMatch, setActiveLeftMatch] = useState<string | null>(null);
-  const [timeLeft, setTimeLeft] = useState<number>(() => {
-    const end = new Date(endTime).getTime();
-    const serverNow = new Date(serverTime).getTime();
-    const difference = end - serverNow;
-    return difference > 0 ? Math.floor(difference / 1000) : 0;
-  });
   const [isNative, setIsNative] = useState(false);
   // Pengumuman dari pengawas (tampil sebagai banner sampai ditutup siswa)
   const [announcement, setAnnouncement] = useState<{
     text: string;
     at: string;
   } | null>(null);
-  const lastAnnouncementRef = useRef<string>("");
-  // Sisa waktu dihitung dari DEADLINE + selisih jam server, bukan dikurangi
-  // per detik. Interval dibekukan saat app/tab di background, sehingga timer
-  // lama bisa menampilkan sisa waktu yang lebih banyak dari kenyataan.
-  const deadlineRef = useRef<number>(new Date(endTime).getTime());
-  const clockOffsetRef = useRef<number>(0);
-  const submitRef = useRef<() => void>(() => {});
-
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [violationData, setViolationData] = useState<{
     jenis: string;
@@ -107,8 +87,6 @@ export default function RuangUjian({
   } | null>(null);
   const isProcessingViolation = useRef(false);
   const MAX_VIOLATION = MAX_VIOLATIONS;
-
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Mesin sinkronisasi semi daring: jawaban/pelanggaran/submit ditulis ke HP
   // lebih dulu, dikirim ke server di latar belakang, dan dicoba ulang otomatis.
@@ -135,10 +113,6 @@ export default function RuangUjian({
     },
     onViolation: (r) => setViolationData(r),
   });
-  const syncRef = useRef(sync);
-  useEffect(() => {
-    syncRef.current = sync;
-  });
   const isSubmitting = sync.submitting;
 
   // inisialisasi zustand pas pertama render
@@ -149,42 +123,6 @@ export default function RuangUjian({
       setIsHydrated(true);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    Promise.resolve().then(() => {
-      setIsOnline(navigator.onLine);
-    });
-
-    const handleOnline = () => {
-      setIsOnline(true);
-      toast.success("Koneksi internet terhubung kembali!");
-    };
-
-    const handleOffline = () => {
-      setIsOnline(false);
-      toast.error("Koneksi terputus! Tenang, jawaban tetap disimpan di HP.");
-    };
-
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-
-    return () => {
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, []);
-
-  // Cegah tab ditutup tidak sengaja saat masih ada jawaban yang belum terkirim
-  useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => {
-      const s = useExamStore.getState();
-      if (s.seq > s.syncedSeq || s.violations.length > 0 || s.submitRequested) {
-        e.preventDefault();
-      }
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
   }, []);
 
   // Web: dibatasi 1 pelanggaran per 2 detik (1 kejadian sering memicu banyak event)
@@ -210,61 +148,15 @@ export default function RuangUjian({
     watchFocus: !isNative,
   });
 
-  // status sesi + blok tombol back
-  useEffect(() => {
-    examCall<{ success: boolean; status?: string }>(
-      { type: "status", attemptId },
-      10_000,
-    )
-      .then((res) => {
-        if (res.success && res.status === "CHEATED") {
-          router.replace("/siswa?error=pelanggaran");
-        } else if (res.success && res.status === "SUBMITTED") {
-          router.replace("/siswa?error=sudah_selesai");
-        }
-      })
-      .catch(() => {
-        // offline saat membuka: abaikan, mesin sinkronisasi akan menyusul
-      });
+  useExamSessionGuard(attemptId, (reason) => {
+    router.replace(
+      reason === "CHEATED"
+        ? "/siswa?error=pelanggaran"
+        : "/siswa?error=sudah_selesai",
+    );
+  });
 
-    window.history.pushState(null, "", window.location.href);
-    const handlePopState = () => {
-      window.history.pushState(null, "", window.location.href);
-      toast.error("Tidak diperkenankan untuk kembali ke halaman sebelumnya!");
-    };
-    window.addEventListener("popstate", handlePopState);
-
-    return () => {
-      window.removeEventListener("popstate", handlePopState);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // pelanggaran yang dideteksi aplikasi Android (fokus hilang, split-screen,
-  // screenshot, dll.)
-  useEffect(() => {
-    if (!isNative) return;
-
-    const onNativeViolation = (e: Event) => {
-      const jenis = (e as CustomEvent<{ jenis?: string }>).detail?.jenis;
-      if (jenis) handleNativeViolation(String(jenis));
-    };
-    window.addEventListener("ujiin-native-violation", onNativeViolation);
-
-    try {
-      window.UjiinNative?.examReady?.();
-      const pending = JSON.parse(window.UjiinNative?.drainViolations?.() ?? "[]");
-      if (Array.isArray(pending)) {
-        pending.forEach((j) => handleNativeViolation(String(j)));
-      }
-    } catch (error) {
-      console.error(error);
-    }
-
-    return () =>
-      window.removeEventListener("ujiin-native-violation", onNativeViolation);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isNative]);
+  useNativeViolations(isNative, handleNativeViolation);
 
   const handleSelesaiUjian = (isAutoSubmit = false) => {
     if (!isAutoSubmit) {
@@ -280,132 +172,37 @@ export default function RuangUjian({
     setShowConfirmModal(false);
     sync.requestSubmit();
   };
-  useEffect(() => {
-    submitRef.current = executeSubmit;
+
+  const { timeLeft, syncWithServer } = useExamClock({
+    endTime,
+    serverTime,
+    onExpire: executeSubmit,
   });
 
-  // selaraskan jam: selisih jam server vs jam HP saat halaman dimuat
-  useEffect(() => {
-    clockOffsetRef.current = new Date(serverTime).getTime() - Date.now();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // timer berbasis deadline
-  useEffect(() => {
-    const computeLeft = () =>
-      Math.max(
-        0,
-        Math.floor(
-          (deadlineRef.current - (Date.now() + clockOffsetRef.current)) / 1000,
-        ),
-      );
-
-    const tick = () => {
-      const left = computeLeft();
-      setTimeLeft(left);
-      if (left <= 0) {
-        if (timerRef.current) clearInterval(timerRef.current);
-        setTimeout(() => submitRef.current(), 0);
-      }
-    };
-
-    tick();
-    timerRef.current = setInterval(tick, 1000);
-
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, []);
-
-  // heartbeat: sinkron waktu server + deteksi sesi yang ditutup/di-reset guru.
-  // Memakai fetch dengan batas waktu sendiri, jadi tidak ikut tertahan oleh
-  // request lain yang sedang macet.
-  useEffect(() => {
-    let stopped = false;
-
-    const beat = async () => {
-      try {
-        const r = await examCall<HeartbeatRes>(
-          { type: "heartbeat", attemptId },
-          10_000,
-        );
-        if (stopped || !r || !r.success) return;
-
-        syncRef.current.noteContact();
-
-        if (r.status === "CHEATED") {
-          router.replace("/siswa?error=pelanggaran");
-          return;
-        }
-        if (r.status === "SUBMITTED") {
-          router.replace("/siswa?error=sudah_selesai");
-          return;
-        }
-
-        if (r.serverTime && typeof r.remainingSeconds === "number") {
-          const serverNow = new Date(r.serverTime).getTime();
-          clockOffsetRef.current = serverNow - Date.now();
-          deadlineRef.current = serverNow + r.remainingSeconds * 1000;
-          if (r.remainingSeconds <= 0) submitRef.current();
-        }
-
-        // pengumuman baru dari pengawas (satu pengumuman hanya tampil sekali)
-        if (r.announcement && r.announcement.at !== lastAnnouncementRef.current) {
-          lastAnnouncementRef.current = r.announcement.at;
-          try {
-            const key = `ujiin-ann-${attemptId}`;
-            if (sessionStorage.getItem(key) !== r.announcement.at) {
-              sessionStorage.setItem(key, r.announcement.at);
-              setAnnouncement(r.announcement);
-            }
-          } catch {
-            setAnnouncement(r.announcement);
-          }
-        }
-
-        // koneksi terbukti hidup: dorong apa pun yang masih tertunda
-        void syncRef.current.flush();
-      } catch (error) {
-        if (error instanceof UnauthorizedError) {
-          syncRef.current.noteContact();
-          toast.error("Sesi login berakhir. Silakan login ulang.");
-          router.replace("/login-siswa");
-        }
-        // selain itu: offline, timer lokal tetap jalan
-      }
-    };
-
-    const interval = setInterval(beat, HEARTBEAT_INTERVAL_MS);
-    window.addEventListener("online", beat);
-    return () => {
-      stopped = true;
-      clearInterval(interval);
-      window.removeEventListener("online", beat);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attemptId]);
-
-  const formatTime = (seconds: number) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    if (h > 0)
-      return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-    return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-  };
+  useExamHeartbeat(attemptId, {
+    onContact: sync.noteContact,
+    onClosed: (reason) =>
+      router.replace(
+        reason === "CHEATED"
+          ? "/siswa?error=pelanggaran"
+          : "/siswa?error=sudah_selesai",
+      ),
+    onUnauthorized: () => router.replace("/login-siswa"),
+    onServerTime: syncWithServer,
+    onExpire: executeSubmit,
+    onAnnouncement: setAnnouncement,
+    onFlush: () => void sync.flush(),
+  });
 
   const handleNavigate = (indexAction: number | ((prev: number) => number)) => {
     setCurrentIndex(indexAction);
     setActiveLeftMatch(null);
   };
 
-  const sortedQuestions = useMemo(() => {
-    return [...questions].sort((a, b) => {
-      const orderA = TYPE_ORDER[a.type] || 99;
-      const orderB = TYPE_ORDER[b.type] || 99;
-      return orderA - orderB;
-    });
-  }, [questions]);
+  const sortedQuestions = useMemo(
+    () => sortQuestionsByType(questions),
+    [questions],
+  );
 
   const currentQuestion = sortedQuestions[currentIndex];
   usePreloadQuestionImages(sortedQuestions, currentIndex, isHydrated);
@@ -414,23 +211,7 @@ export default function RuangUjian({
     value: string,
     isComplex: boolean = false,
   ) => {
-    const currentAnswers = { ...answers };
-    let newValue: AnswerValue;
-
-    if (isComplex) {
-      const currentVals = (currentAnswers[questionId] as string[]) || [];
-      if (currentVals.includes(value)) {
-        newValue = currentVals.filter((v) => v !== value);
-      } else {
-        newValue = [...currentVals, value];
-      }
-    } else {
-      newValue = value;
-    }
-
-    const updatedAnswers = { ...currentAnswers, [questionId]: newValue };
-
-    sync.saveAnswers(updatedAnswers);
+    sync.saveAnswers(withAnswer(answers, questionId, value, isComplex));
   };
 
   const handleSelectMatch = (
@@ -438,27 +219,12 @@ export default function RuangUjian({
     left: string,
     right: string,
   ) => {
-    const currentAnswers = { ...answers };
-    const currentMatches =
-      (currentAnswers[questionId] as Record<string, string>) || {};
-    const newValue = { ...currentMatches, [left]: right };
-
-    const updatedAnswers = { ...currentAnswers, [questionId]: newValue };
-
-    sync.saveAnswers(updatedAnswers);
+    sync.saveAnswers(withMatch(answers, questionId, left, right));
     setActiveLeftMatch(null);
   };
 
   const removeMatch = (questionId: string, left: string) => {
-    const currentAnswers = { ...answers };
-    const currentMatches = {
-      ...((currentAnswers[questionId] as Record<string, string>) || {}),
-    };
-    delete currentMatches[left];
-
-    const updatedAnswers = { ...currentAnswers, [questionId]: currentMatches };
-
-    sync.saveAnswers(updatedAnswers);
+    sync.saveAnswers(withoutMatch(answers, questionId, left));
   };
 
   if (!isHydrated || !sortedQuestions.length) return null;
