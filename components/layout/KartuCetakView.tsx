@@ -2,6 +2,7 @@
 
 import { Printer } from "lucide-react";
 import { PrintStudentData } from "@/types/student";
+import QrImage from "./QrImage";
 
 type KartuCetakViewProps = {
   students: PrintStudentData[];
@@ -115,12 +116,17 @@ export default function KartuCetakView({
                     <p>Sesi: {s.session}</p>
                     <p>Ruang: {s.room}</p>
                   </div>
-                  <div className="text-right italic">Panitia Ujian</div>
+                  {!s.qr && <div className="text-right italic">Panitia Ujian</div>}
                 </div>
 
-                <div className="absolute -right-4 -bottom-4 opacity-10">
-                  <Printer size={80} />
-                </div>
+                {s.qr && (
+                  <div className="absolute bottom-1 right-1 bg-white p-0.5 leading-none">
+                    <QrImage value={s.qr} size="17mm" />
+                    <p className="mt-0.5 text-center text-[6px] font-semibold">
+                      Scan untuk masuk
+                    </p>
+                  </div>
+                )}
               </div>
             ))}
           </div>

@@ -38,6 +38,8 @@ public class MainActivity extends Activity {
     private static final String APP_UA = "UjiinApp/" + BuildConfig.VERSION_NAME;
     private static final String OFFLINE_URL = "file:///android_asset/offline.html";
     private static final int REQ_FILE = 4101;
+    private static final int REQ_CAMERA = 4102;
+    private PermissionRequest pendingCameraRequest;
 
     private WebView webView;
     private ExamGuard guard;
@@ -242,8 +244,25 @@ public class MainActivity extends Activity {
 
     private final class UjiinChrome extends WebChromeClient {
         @Override
-        public void onPermissionRequest(PermissionRequest request) {
-            request.deny(); // tidak ada kamera/mikrofon/lokasi
+        public void onPermissionRequest(final PermissionRequest request) {
+            // Hanya kamera (scan QR), tidak saat ujian berlangsung; mikrofon/lokasi tetap ditolak.
+            String[] res = request.getResources();
+            boolean cameraOnly = res.length == 1
+                    && PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res[0]);
+            if (!cameraOnly || guard.isActive()) {
+                request.deny();
+                return;
+            }
+            runOnUiThread(() -> {
+                if (checkSelfPermission(android.Manifest.permission.CAMERA)
+                        == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    return;
+                }
+                if (pendingCameraRequest != null) pendingCameraRequest.deny();
+                pendingCameraRequest = request;
+                requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQ_CAMERA);
+            });
         }
 
         @Override
@@ -264,6 +283,22 @@ public class MainActivity extends Activity {
             }
             return true;
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == REQ_CAMERA && pendingCameraRequest != null) {
+            PermissionRequest req = pendingCameraRequest;
+            pendingCameraRequest = null;
+            if (grantResults.length > 0
+                    && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                req.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            } else {
+                req.deny();
+            }
+            return;
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
     @Override

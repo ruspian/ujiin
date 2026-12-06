@@ -129,6 +129,9 @@ model Student {
   // masih "hidup" (ada aktivitas dalam beberapa menit terakhir).
   sessionId     String?
   sessionSeenAt DateTime?
+
+  // Token login lewat QR di kartu ujian (diganti tiap kartu dicetak ulang)
+  qrToken       String?   @unique
   
   classId   String
   class     Class    @relation(fields: [classId], references: [id])

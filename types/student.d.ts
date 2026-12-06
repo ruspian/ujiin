@@ -81,6 +81,8 @@ export interface PrintStudentData {
   nisn: string;
   className: string;
   password: string;
+  /** Isi QR login di kartu (opsional untuk data lama). */
+  qr?: string;
   session: string;
   room: string;
 }

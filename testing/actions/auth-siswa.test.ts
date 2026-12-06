@@ -2,7 +2,12 @@ import { describe, test, expect, vi, beforeEach } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
 import bcryptjs from "bcryptjs";
-import { loginSiswaAction, logoutSiswaAction } from "@/actions/auth-siswa";
+import {
+  loginSiswaAction,
+  loginSiswaQrAction,
+  logoutSiswaAction,
+} from "@/actions/auth-siswa";
+import { makeQrLoginPayload } from "@/lib/qr-login";
 import { isRateLimited, recordFailure, resetRateLimit } from "@/lib/rate-limit";
 import { STUDENT_COOKIE, verifyStudentSession } from "@/lib/student-session";
 import { Student } from "@prisma/client";
@@ -82,6 +87,7 @@ describe("Pengujian Server Action - Autentikasi Siswa", () => {
     room: null,
     sessionId: null,
     sessionSeenAt: null,
+    qrToken: null,
     status: "ACTIVE",
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -182,6 +188,68 @@ describe("Pengujian Server Action - Autentikasi Siswa", () => {
       expect(hasil.success).toBe(false);
       expect(hasil.message).toContain("perangkat lain");
       expect(mockCookieSet).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("loginSiswaQrAction", () => {
+    const payload = makeQrLoginPayload("tokenQrUji1234567890abcd");
+
+    test("QR sah + siswa aktif -> cookie sesi dibuat", async () => {
+      vi.mocked(prisma.student.findUnique).mockResolvedValue({
+        id: "std-123",
+        status: "ACTIVE",
+      } as never);
+      const r = await loginSiswaQrAction(payload);
+      expect(r.success).toBe(true);
+      expect(prisma.student.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { qrToken: "tokenQrUji1234567890abcd" } }),
+      );
+      expect(mockCookieSet).toHaveBeenCalled();
+    });
+
+    test("QR palsu/format salah ditolak tanpa query database", async () => {
+      const r = await loginSiswaQrAction("https://contoh.com");
+      expect(r.success).toBe(false);
+      expect(prisma.student.findUnique).not.toHaveBeenCalled();
+    });
+
+    test("token tidak ditemukan (kartu sudah diganti) -> gagal & dicatat", async () => {
+      vi.mocked(prisma.student.findUnique).mockResolvedValue(null);
+      const r = await loginSiswaQrAction(payload);
+      expect(r.success).toBe(false);
+      expect(recordFailure).toHaveBeenCalled();
+      expect(mockCookieSet).not.toHaveBeenCalled();
+    });
+
+    test("siswa nonaktif ditolak", async () => {
+      vi.mocked(prisma.student.findUnique).mockResolvedValue({
+        id: "std-123",
+        status: "GRADUATED",
+      } as never);
+      const r = await loginSiswaQrAction(payload);
+      expect(r.success).toBe(false);
+      expect(mockCookieSet).not.toHaveBeenCalled();
+    });
+
+    test("login ganda -> ditolak", async () => {
+      vi.mocked(prisma.student.findUnique).mockResolvedValue({
+        id: "std-123",
+        status: "ACTIVE",
+      } as never);
+      vi.mocked(startStudentSession).mockResolvedValue({
+        ok: false,
+        message: "Akun ini sedang dipakai di perangkat lain.",
+      });
+      const r = await loginSiswaQrAction(payload);
+      expect(r.success).toBe(false);
+      expect(mockCookieSet).not.toHaveBeenCalled();
+    });
+
+    test("IP kena rate limit -> ditolak", async () => {
+      vi.mocked(isRateLimited).mockResolvedValue(true);
+      const r = await loginSiswaQrAction(payload);
+      expect(r.success).toBe(false);
+      expect(prisma.student.findUnique).not.toHaveBeenCalled();
     });
   });
 

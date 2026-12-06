@@ -10,6 +10,7 @@ import {
   readStudentSession,
 } from "@/lib/student-session";
 import { startStudentSession } from "@/lib/student-login-session";
+import { parseQrLoginPayload } from "@/lib/qr-login";
 import {
   LOGIN_MAX_FAILURES,
   LOGIN_WINDOW_MS,
@@ -137,4 +138,54 @@ export async function logoutSiswaAction() {
   }
   cookieStore.delete(STUDENT_COOKIE);
   return { success: true, message: "Berhasil keluar" };
+}
+
+const QR_FAIL =
+  "QR tidak dikenali atau kartu sudah diganti. Gunakan NISN dan password, atau hubungi pengawas.";
+
+/** Login dengan memindai QR di kartu ujian. Aturan akun/sesi sama dengan login password. */
+export async function loginSiswaQrAction(payload: string) {
+  try {
+    const token = parseQrLoginPayload(payload);
+    const ipKey = `login-siswa-ip:${await getClientIp()}`;
+    if (await isRateLimited(ipKey, IP_MAX_FAILURES)) {
+      return {
+        success: false,
+        message:
+          "Terlalu banyak percobaan yang gagal. Tunggu 10 menit lalu coba lagi.",
+      };
+    }
+    if (!token) return { success: false, message: QR_FAIL };
+
+    const student = await prisma.student.findUnique({
+      where: { qrToken: token },
+      select: { id: true, status: true },
+    });
+    if (!student) {
+      await recordFailure(ipKey, LOGIN_WINDOW_MS);
+      return { success: false, message: QR_FAIL };
+    }
+    if (student.status !== "ACTIVE") {
+      return {
+        success: false,
+        message: "Akun Anda sudah tidak aktif atau Anda telah lulus.",
+      };
+    }
+
+    const started = await startStudentSession(student.id);
+    if (!started.ok) return { success: false, message: started.message };
+
+    const cookieStore = await cookies();
+    cookieStore.set(STUDENT_COOKIE, started.token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: STUDENT_SESSION_MAX_AGE,
+    });
+    return { success: true, message: "Login berhasil! Mengalihkan..." };
+  } catch (error) {
+    console.error("Error login QR siswa:", error);
+    return { success: false, message: "Terjadi kesalahan pada server." };
+  }
 }

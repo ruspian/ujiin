@@ -1,14 +1,32 @@
 "use client";
 
-import { KeyRound, UserSquare2, BookOpen, Loader2 } from "lucide-react";
+import { KeyRound, UserSquare2, BookOpen, Loader2, QrCode } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { loginSiswaAction } from "@/actions/auth-siswa";
+import { loginSiswaAction, loginSiswaQrAction } from "@/actions/auth-siswa";
+import QrScanner from "@/components/layout/QrScanner";
 
 export default function LoginSiswaPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [scanning, setScanning] = useState(false);
+
+  const handleQrScan = async (text: string) => {
+    if (loading) return;
+    setLoading(true);
+    try {
+      const result = await loginSiswaQrAction(text);
+      if (!result.success) throw new Error(result.message);
+      toast.success(result.message);
+      router.push("/siswa");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Terjadi kesalahan!",
+      );
+      setLoading(false);
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -61,6 +79,30 @@ export default function LoginSiswaPage() {
           </p>
         </div>
 
+        {scanning ? (
+          <div className="space-y-4">
+            <QrScanner onScan={handleQrScan} paused={loading} />
+            <p className="text-center text-sm text-gray-500">
+              {loading ? "Memeriksa QR..." : "Arahkan kamera ke QR di kartu ujian."}
+            </p>
+            <button
+              type="button"
+              onClick={() => setScanning(false)}
+              disabled={loading}
+              className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
+              Pakai NISN dan password
+            </button>
+          </div>
+        ) : (
+          <>
+        <button
+          type="button"
+          onClick={() => setScanning(true)}
+          className="mb-5 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-teal-600 px-4 py-3.5 text-base font-bold text-teal-700 hover:bg-teal-50 transition-all active:scale-[0.98]"
+        >
+          <QrCode size={20} /> Masuk dengan QR kartu
+        </button>
         <form onSubmit={handleLogin} className="space-y-5">
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">
@@ -109,6 +151,8 @@ export default function LoginSiswaPage() {
             {loading ? "Memeriksa Data..." : "Masuk"}
           </button>
         </form>
+          </>
+        )}
       </div>
     </div>
   );
