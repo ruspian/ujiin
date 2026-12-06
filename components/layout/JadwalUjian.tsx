@@ -16,12 +16,14 @@ import {
   RefreshCw,
   Loader2,
   UserCheck,
+  Eraser,
 } from "lucide-react";
 import { useDebounce } from "use-debounce";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Pagination from "./Pagination";
 import { ExamData, JadwalUjianClientProps } from "@/types/exam";
 import DeleteJadwalModal from "./DeleteJadwalModal";
+import HapusHasilUjianModal from "./HapusHasilUjianModal";
 import { formatDateTime } from "@/lib/formatDateTime";
 import { toast } from "sonner";
 import { generateExamToken } from "@/actions/ujian";
@@ -40,6 +42,7 @@ export default function JadwalUjian({
 
   const [isModalDeleteOpen, setIsModalDeleteOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<ExamData | null>(null);
+  const [resultsTarget, setResultsTarget] = useState<ExamData | null>(null);
 
   const [loadingTokenId, setLoadingTokenId] = useState<string | null>(null);
   const [copiedTokenId, setCopiedTokenId] = useState<string | null>(null);
@@ -174,6 +177,17 @@ export default function JadwalUjian({
         <DeleteJadwalModal
           itemData={selectedItem}
           setIsModalDeleteOpen={setIsModalDeleteOpen}
+        />
+      )}
+
+      {resultsTarget && (
+        <HapusHasilUjianModal
+          itemData={{
+            id: resultsTarget.id,
+            title: resultsTarget.title,
+            attemptCount: resultsTarget._count.attempts,
+          }}
+          onClose={() => setResultsTarget(null)}
         />
       )}
 
@@ -360,6 +374,18 @@ export default function JadwalUjian({
                         >
                           <Edit2 size={16} />
                         </button>
+
+                        {item._count.attempts > 0 && (
+                          <button
+                            type="button"
+                            title="Hapus hasil kerja siswa"
+                            aria-label="Hapus hasil kerja siswa"
+                            onClick={() => setResultsTarget(item)}
+                            className="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:text-orange-600 hover:bg-orange-50 hover:border-orange-200 transition-colors"
+                          >
+                            <Eraser size={16} />
+                          </button>
+                        )}
 
                         <button
                           onClick={() => {
