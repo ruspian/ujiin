@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Heart } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -145,7 +145,13 @@ export default function Footer() {
 
         <div className="mt-16 border-t border-gray-200 pt-8 sm:mt-20 lg:mt-24">
           <p className="text-xs leading-5 text-gray-500 text-center">
-            &copy; {new Date().getFullYear()} Ujiin. Dikembangkan oleh{" "}
+            &copy; {new Date().getFullYear()} Ujiin. Dibuat dengan{" "}
+            <Heart
+              size={12}
+              aria-label="cinta"
+              className="mx-0.5 inline -translate-y-px fill-orange-500 text-orange-500"
+            />{" "}
+            oleh{" "}
             <a
               href="/kontak"
               className="font-semibold text-gray-700 hover:text-teal-600 transition-colors"
