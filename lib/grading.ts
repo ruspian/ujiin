@@ -94,18 +94,29 @@ export function gradeQuestion(
       const pairs = parseMatchingKey(q.correctAnswer);
       if (pairs.length === 0) return 0;
       const given = answer as Record<string, string>;
-      let total = 0;
-      for (const p of pairs) {
+      // Bobot tiap pasangan dinormalisasi ke bobot soal: pasangan tanpa poin
+      // dapat bobot rata-rata pasangan lain, dan jumlah poin yang tidak sama
+      // dengan skor soal tidak lagi menghasilkan nilai lebih/kurang.
+      const explicit = pairs.map((p) => Number(p.point)).filter((w) => w > 0);
+      const fallback =
+        explicit.length > 0
+          ? explicit.reduce((x, y) => x + y, 0) / explicit.length
+          : 1;
+      const weights = pairs.map((p) =>
+        Number(p.point) > 0 ? Number(p.point) : fallback,
+      );
+      const weightSum = weights.reduce((x, y) => x + y, 0);
+      let earned = 0;
+      pairs.forEach((p, i) => {
         const picked = given[p.left];
         if (
           typeof picked === "string" &&
           picked.trim().toLowerCase() === String(p.right).trim().toLowerCase()
         ) {
-          const pt = Number(p.point);
-          total += pt > 0 ? pt : max / pairs.length;
+          earned += weights[i] ?? 0;
         }
-      }
-      return Math.min(total, max);
+      });
+      return Math.round((earned / weightSum) * max * 100) / 100;
     }
 
     case "ESSAY":

@@ -76,6 +76,50 @@ describe("gradeQuestion", () => {
     expect(gradeQuestion(kelebihan, { A: "1" })).toBe(4);
   });
 
+  test("Menjodohkan: poin pasangan dinormalisasi ke bobot soal", () => {
+    // jumlah poin pasangan (20) != skor soal (10): semua benar tetap 10, setengah = 5
+    const soal = q(
+      "1",
+      "MATCHING",
+      10,
+      JSON.stringify([
+        { left: "A", right: "1", point: 10 },
+        { left: "B", right: "2", point: 10 },
+      ]),
+    );
+    expect(gradeQuestion(soal, { A: "1", B: "2" })).toBe(10);
+    expect(gradeQuestion(soal, { A: "1" })).toBe(5);
+
+    // campuran pasangan berpoin dan tanpa poin tidak boleh melebihi bobot
+    const campur = q(
+      "2",
+      "MATCHING",
+      9,
+      JSON.stringify([
+        { left: "A", right: "1", point: 6 },
+        { left: "B", right: "2" },
+        { left: "C", right: "3" },
+      ]),
+    );
+    expect(gradeQuestion(campur, { A: "1", B: "2", C: "3" })).toBe(9);
+    expect(gradeQuestion(campur, { A: "1" })).toBe(3);
+  });
+
+  test("Menjodohkan: 3 pasangan bobot 10 tidak kena drift desimal", () => {
+    const soal = q(
+      "1",
+      "MATCHING",
+      10,
+      JSON.stringify([
+        { left: "A", right: "1" },
+        { left: "B", right: "2" },
+        { left: "C", right: "3" },
+      ]),
+    );
+    expect(gradeQuestion(soal, { A: "1", B: "2", C: "3" })).toBe(10);
+    expect(gradeQuestion(soal, { A: "1" })).toBe(3.33);
+  });
+
   test("Esai selalu 0 otomatis, kunci rusak tidak melempar error", () => {
     expect(gradeQuestion(q("1", "ESSAY", 20, "rubrik"), "jawaban")).toBe(0);
     expect(gradeQuestion(q("2", "MATCHING", 10, "bukan json"), { a: "b" })).toBe(0);
