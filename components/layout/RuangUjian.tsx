@@ -10,8 +10,6 @@ import {
   Menu,
   Timer,
   Loader2,
-  AlertTriangle,
-  HelpCircle,
   Wifi,
   WifiOff,
   Megaphone,
@@ -20,29 +18,38 @@ import { toast } from "sonner";
 
 import { useRouter } from "next/navigation";
 import {
-  AnswerValue,
   OptionMatching,
   OptionMC,
   RuangUjianProps,
 } from "@/types/ruang-ujian";
-import { examCall, UnauthorizedError } from "@/lib/exam-api";
 import { useExamSync } from "@/hooks/useExamSync";
 import FullscreenGuard from "./FullscreenGuard";
 import NativeLockGate from "./NativeLockGate";
 import { useAntiCheat } from "@/hooks/useAntiCheat";
 import { isNativeApp } from "@/lib/native-app";
-import { HEARTBEAT_INTERVAL_MS, MAX_VIOLATIONS } from "@/lib/exam-config";
+import { MAX_VIOLATIONS } from "@/lib/exam-config";
+import { MobileNavSheet } from "./ruang-ujian/MobileNavSheet";
+import {
+  ConfirmSubmitModal,
+  SubmittingOverlay,
+  ViolationModal,
+} from "./ruang-ujian/ExamDialogs";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { useExamClock } from "@/hooks/useExamClock";
+import { useExamHeartbeat } from "@/hooks/useExamHeartbeat";
+import { useExamSessionGuard } from "@/hooks/useExamSessionGuard";
+import { useNativeViolations } from "@/hooks/useNativeViolations";
+import {
+  formatTime,
+  isAnswered,
+  sortQuestionsByType,
+  withAnswer,
+  withMatch,
+  withoutMatch,
+} from "@/lib/exam-answers";
 import { usePreloadQuestionImages } from "@/hooks/usePreloadQuestionImages";
 import RichTextReadOnly from "./RichTextReadOnly";
 import { useExamStore } from "@/store/useExamStore";
-
-const TYPE_ORDER: Record<string, number> = {
-  MULTIPLE_CHOICE: 1,
-  MULTIPLE_CHOICE_COMPLEX: 2,
-  MATCHING: 3,
-  TRUE_FALSE: 4,
-  ESSAY: 5,
-};
 
 type GuardProps = {
   children: React.ReactNode;
@@ -50,14 +57,6 @@ type GuardProps = {
   onViolation?: (jenis: string) => void;
 }
 
-
-type HeartbeatRes = {
-  success: boolean;
-  status?: string;
-  remainingSeconds?: number;
-  serverTime?: string;
-  announcement?: { text: string; at: string } | null;
-};
 
 export default function RuangUjian({
   attemptId,
@@ -75,30 +74,16 @@ export default function RuangUjian({
 
   const { answers, initExam, clearExam } = useExamStore();
   const [isHydrated, setIsHydrated] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
+  const isOnline = useOnlineStatus();
 
   const [showMobileNav, setShowMobileNav] = useState(false);
   const [activeLeftMatch, setActiveLeftMatch] = useState<string | null>(null);
-  const [timeLeft, setTimeLeft] = useState<number>(() => {
-    const end = new Date(endTime).getTime();
-    const serverNow = new Date(serverTime).getTime();
-    const difference = end - serverNow;
-    return difference > 0 ? Math.floor(difference / 1000) : 0;
-  });
   const [isNative, setIsNative] = useState(false);
   // Pengumuman dari pengawas (tampil sebagai banner sampai ditutup siswa)
   const [announcement, setAnnouncement] = useState<{
     text: string;
     at: string;
   } | null>(null);
-  const lastAnnouncementRef = useRef<string>("");
-  // Sisa waktu dihitung dari DEADLINE + selisih jam server, bukan dikurangi
-  // per detik. Interval dibekukan saat app/tab di background, sehingga timer
-  // lama bisa menampilkan sisa waktu yang lebih banyak dari kenyataan.
-  const deadlineRef = useRef<number>(new Date(endTime).getTime());
-  const clockOffsetRef = useRef<number>(0);
-  const submitRef = useRef<() => void>(() => {});
-
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [violationData, setViolationData] = useState<{
     jenis: string;
@@ -106,9 +91,6 @@ export default function RuangUjian({
     isKicked: boolean;
   } | null>(null);
   const isProcessingViolation = useRef(false);
-  const MAX_VIOLATION = MAX_VIOLATIONS;
-
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Mesin sinkronisasi semi daring: jawaban/pelanggaran/submit ditulis ke HP
   // lebih dulu, dikirim ke server di latar belakang, dan dicoba ulang otomatis.
@@ -135,10 +117,6 @@ export default function RuangUjian({
     },
     onViolation: (r) => setViolationData(r),
   });
-  const syncRef = useRef(sync);
-  useEffect(() => {
-    syncRef.current = sync;
-  });
   const isSubmitting = sync.submitting;
 
   // inisialisasi zustand pas pertama render
@@ -149,42 +127,6 @@ export default function RuangUjian({
       setIsHydrated(true);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    Promise.resolve().then(() => {
-      setIsOnline(navigator.onLine);
-    });
-
-    const handleOnline = () => {
-      setIsOnline(true);
-      toast.success("Koneksi internet terhubung kembali!");
-    };
-
-    const handleOffline = () => {
-      setIsOnline(false);
-      toast.error("Koneksi terputus! Tenang, jawaban tetap disimpan di HP.");
-    };
-
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-
-    return () => {
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, []);
-
-  // Cegah tab ditutup tidak sengaja saat masih ada jawaban yang belum terkirim
-  useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => {
-      const s = useExamStore.getState();
-      if (s.seq > s.syncedSeq || s.violations.length > 0 || s.submitRequested) {
-        e.preventDefault();
-      }
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
   }, []);
 
   // Web: dibatasi 1 pelanggaran per 2 detik (1 kejadian sering memicu banyak event)
@@ -210,61 +152,15 @@ export default function RuangUjian({
     watchFocus: !isNative,
   });
 
-  // status sesi + blok tombol back
-  useEffect(() => {
-    examCall<{ success: boolean; status?: string }>(
-      { type: "status", attemptId },
-      10_000,
-    )
-      .then((res) => {
-        if (res.success && res.status === "CHEATED") {
-          router.replace("/siswa?error=pelanggaran");
-        } else if (res.success && res.status === "SUBMITTED") {
-          router.replace("/siswa?error=sudah_selesai");
-        }
-      })
-      .catch(() => {
-        // offline saat membuka: abaikan, mesin sinkronisasi akan menyusul
-      });
+  useExamSessionGuard(attemptId, (reason) => {
+    router.replace(
+      reason === "CHEATED"
+        ? "/siswa?error=pelanggaran"
+        : "/siswa?error=sudah_selesai",
+    );
+  });
 
-    window.history.pushState(null, "", window.location.href);
-    const handlePopState = () => {
-      window.history.pushState(null, "", window.location.href);
-      toast.error("Tidak diperkenankan untuk kembali ke halaman sebelumnya!");
-    };
-    window.addEventListener("popstate", handlePopState);
-
-    return () => {
-      window.removeEventListener("popstate", handlePopState);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // pelanggaran yang dideteksi aplikasi Android (fokus hilang, split-screen,
-  // screenshot, dll.)
-  useEffect(() => {
-    if (!isNative) return;
-
-    const onNativeViolation = (e: Event) => {
-      const jenis = (e as CustomEvent<{ jenis?: string }>).detail?.jenis;
-      if (jenis) handleNativeViolation(String(jenis));
-    };
-    window.addEventListener("ujiin-native-violation", onNativeViolation);
-
-    try {
-      window.UjiinNative?.examReady?.();
-      const pending = JSON.parse(window.UjiinNative?.drainViolations?.() ?? "[]");
-      if (Array.isArray(pending)) {
-        pending.forEach((j) => handleNativeViolation(String(j)));
-      }
-    } catch (error) {
-      console.error(error);
-    }
-
-    return () =>
-      window.removeEventListener("ujiin-native-violation", onNativeViolation);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isNative]);
+  useNativeViolations(isNative, handleNativeViolation);
 
   const handleSelesaiUjian = (isAutoSubmit = false) => {
     if (!isAutoSubmit) {
@@ -280,132 +176,37 @@ export default function RuangUjian({
     setShowConfirmModal(false);
     sync.requestSubmit();
   };
-  useEffect(() => {
-    submitRef.current = executeSubmit;
+
+  const { timeLeft, syncWithServer } = useExamClock({
+    endTime,
+    serverTime,
+    onExpire: executeSubmit,
   });
 
-  // selaraskan jam: selisih jam server vs jam HP saat halaman dimuat
-  useEffect(() => {
-    clockOffsetRef.current = new Date(serverTime).getTime() - Date.now();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // timer berbasis deadline
-  useEffect(() => {
-    const computeLeft = () =>
-      Math.max(
-        0,
-        Math.floor(
-          (deadlineRef.current - (Date.now() + clockOffsetRef.current)) / 1000,
-        ),
-      );
-
-    const tick = () => {
-      const left = computeLeft();
-      setTimeLeft(left);
-      if (left <= 0) {
-        if (timerRef.current) clearInterval(timerRef.current);
-        setTimeout(() => submitRef.current(), 0);
-      }
-    };
-
-    tick();
-    timerRef.current = setInterval(tick, 1000);
-
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, []);
-
-  // heartbeat: sinkron waktu server + deteksi sesi yang ditutup/di-reset guru.
-  // Memakai fetch dengan batas waktu sendiri, jadi tidak ikut tertahan oleh
-  // request lain yang sedang macet.
-  useEffect(() => {
-    let stopped = false;
-
-    const beat = async () => {
-      try {
-        const r = await examCall<HeartbeatRes>(
-          { type: "heartbeat", attemptId },
-          10_000,
-        );
-        if (stopped || !r || !r.success) return;
-
-        syncRef.current.noteContact();
-
-        if (r.status === "CHEATED") {
-          router.replace("/siswa?error=pelanggaran");
-          return;
-        }
-        if (r.status === "SUBMITTED") {
-          router.replace("/siswa?error=sudah_selesai");
-          return;
-        }
-
-        if (r.serverTime && typeof r.remainingSeconds === "number") {
-          const serverNow = new Date(r.serverTime).getTime();
-          clockOffsetRef.current = serverNow - Date.now();
-          deadlineRef.current = serverNow + r.remainingSeconds * 1000;
-          if (r.remainingSeconds <= 0) submitRef.current();
-        }
-
-        // pengumuman baru dari pengawas (satu pengumuman hanya tampil sekali)
-        if (r.announcement && r.announcement.at !== lastAnnouncementRef.current) {
-          lastAnnouncementRef.current = r.announcement.at;
-          try {
-            const key = `ujiin-ann-${attemptId}`;
-            if (sessionStorage.getItem(key) !== r.announcement.at) {
-              sessionStorage.setItem(key, r.announcement.at);
-              setAnnouncement(r.announcement);
-            }
-          } catch {
-            setAnnouncement(r.announcement);
-          }
-        }
-
-        // koneksi terbukti hidup: dorong apa pun yang masih tertunda
-        void syncRef.current.flush();
-      } catch (error) {
-        if (error instanceof UnauthorizedError) {
-          syncRef.current.noteContact();
-          toast.error("Sesi login berakhir. Silakan login ulang.");
-          router.replace("/login-siswa");
-        }
-        // selain itu: offline, timer lokal tetap jalan
-      }
-    };
-
-    const interval = setInterval(beat, HEARTBEAT_INTERVAL_MS);
-    window.addEventListener("online", beat);
-    return () => {
-      stopped = true;
-      clearInterval(interval);
-      window.removeEventListener("online", beat);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attemptId]);
-
-  const formatTime = (seconds: number) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    if (h > 0)
-      return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-    return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-  };
+  useExamHeartbeat(attemptId, {
+    onContact: sync.noteContact,
+    onClosed: (reason) =>
+      router.replace(
+        reason === "CHEATED"
+          ? "/siswa?error=pelanggaran"
+          : "/siswa?error=sudah_selesai",
+      ),
+    onUnauthorized: () => router.replace("/login-siswa"),
+    onServerTime: syncWithServer,
+    onExpire: executeSubmit,
+    onAnnouncement: setAnnouncement,
+    onFlush: () => void sync.flush(),
+  });
 
   const handleNavigate = (indexAction: number | ((prev: number) => number)) => {
     setCurrentIndex(indexAction);
     setActiveLeftMatch(null);
   };
 
-  const sortedQuestions = useMemo(() => {
-    return [...questions].sort((a, b) => {
-      const orderA = TYPE_ORDER[a.type] || 99;
-      const orderB = TYPE_ORDER[b.type] || 99;
-      return orderA - orderB;
-    });
-  }, [questions]);
+  const sortedQuestions = useMemo(
+    () => sortQuestionsByType(questions),
+    [questions],
+  );
 
   const currentQuestion = sortedQuestions[currentIndex];
   usePreloadQuestionImages(sortedQuestions, currentIndex, isHydrated);
@@ -414,23 +215,7 @@ export default function RuangUjian({
     value: string,
     isComplex: boolean = false,
   ) => {
-    const currentAnswers = { ...answers };
-    let newValue: AnswerValue;
-
-    if (isComplex) {
-      const currentVals = (currentAnswers[questionId] as string[]) || [];
-      if (currentVals.includes(value)) {
-        newValue = currentVals.filter((v) => v !== value);
-      } else {
-        newValue = [...currentVals, value];
-      }
-    } else {
-      newValue = value;
-    }
-
-    const updatedAnswers = { ...currentAnswers, [questionId]: newValue };
-
-    sync.saveAnswers(updatedAnswers);
+    sync.saveAnswers(withAnswer(answers, questionId, value, isComplex));
   };
 
   const handleSelectMatch = (
@@ -438,27 +223,12 @@ export default function RuangUjian({
     left: string,
     right: string,
   ) => {
-    const currentAnswers = { ...answers };
-    const currentMatches =
-      (currentAnswers[questionId] as Record<string, string>) || {};
-    const newValue = { ...currentMatches, [left]: right };
-
-    const updatedAnswers = { ...currentAnswers, [questionId]: newValue };
-
-    sync.saveAnswers(updatedAnswers);
+    sync.saveAnswers(withMatch(answers, questionId, left, right));
     setActiveLeftMatch(null);
   };
 
   const removeMatch = (questionId: string, left: string) => {
-    const currentAnswers = { ...answers };
-    const currentMatches = {
-      ...((currentAnswers[questionId] as Record<string, string>) || {}),
-    };
-    delete currentMatches[left];
-
-    const updatedAnswers = { ...currentAnswers, [questionId]: currentMatches };
-
-    sync.saveAnswers(updatedAnswers);
+    sync.saveAnswers(withoutMatch(answers, questionId, left));
   };
 
   if (!isHydrated || !sortedQuestions.length) return null;
@@ -883,14 +653,7 @@ export default function RuangUjian({
 
             <div className="grid grid-cols-5 gap-2 overflow-y-auto pr-2 custom-scrollbar">
               {sortedQuestions.map((q, i) => {
-                const answer = answers[q.id];
-                let isAnswered = false;
-                if (answer !== undefined) {
-                  if (Array.isArray(answer)) isAnswered = answer.length > 0;
-                  else if (typeof answer === "object")
-                    isAnswered = Object.keys(answer).length > 0;
-                  else isAnswered = answer !== "";
-                }
+                const answered = isAnswered(answers[q.id]);
                 const isActive = currentIndex === i;
 
                 return (
@@ -900,7 +663,7 @@ export default function RuangUjian({
                     className={`h-11 rounded-xl text-xs font-bold transition-colors flex items-center justify-center border-2 ${
                       isActive
                         ? "border-blue-600 bg-blue-600 text-white shadow-lg shadow-blue-200"
-                        : isAnswered
+                        : answered
                           ? "bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-100"
                           : "border-gray-100 text-gray-400 hover:border-gray-300 bg-gray-50"
                     }`}
@@ -914,155 +677,33 @@ export default function RuangUjian({
         </div>
 
         {showMobileNav && (
-          <div
-            className={`fixed inset-x-0 bottom-0 bg-white border-t rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.15)] p-5 z-90 transition-transform duration-300 lg:hidden ${
-              showMobileNav ? "translate-y-0" : "translate-y-full"
-            }`}
-          >
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="font-bold text-sm">Pilih Nomor Soal</h3>
-              <button
-                onClick={() => setShowMobileNav(false)}
-                className="p-2 bg-gray-100 rounded-full hover:bg-gray-200"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <div className="grid grid-cols-6 sm:grid-cols-8 gap-2 max-h-[40vh] overflow-y-auto custom-scrollbar pb-2">
-              {sortedQuestions.map((q, i) => {
-                const answer = answers[q.id];
-                let isAnswered = false;
-                if (answer !== undefined) {
-                  if (Array.isArray(answer)) isAnswered = answer.length > 0;
-                  else if (typeof answer === "object")
-                    isAnswered = Object.keys(answer).length > 0;
-                  else isAnswered = answer !== "";
-                }
-                return (
-                  <button
-                    key={q.id}
-                    onClick={() => {
-                      handleNavigate(i);
-                      setShowMobileNav(false);
-                    }}
-                    className={`aspect-square rounded-lg text-xs font-bold flex items-center justify-center border-2 ${
-                      currentIndex === i
-                        ? "border-blue-600 bg-blue-600 text-white"
-                        : isAnswered
-                          ? "bg-emerald-500 border-emerald-500 text-white"
-                          : "border-gray-200 text-gray-400"
-                    }`}
-                  >
-                    {i + 1}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <MobileNavSheet
+            questions={sortedQuestions}
+            answers={answers}
+            currentIndex={currentIndex}
+            onSelect={handleNavigate}
+            onClose={() => setShowMobileNav(false)}
+          />
         )}
 
         {isSubmitting && (
-          <div className="fixed inset-0 z-150 flex items-center justify-center bg-white/90 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-2xl border border-gray-100">
-              <Loader2
-                size={40}
-                className="mx-auto mb-4 animate-spin text-blue-600"
-              />
-              <h2 className="text-lg font-bold text-gray-900 mb-2">
-                Mengumpulkan jawaban...
-              </h2>
-              <p className="text-sm text-gray-500">
-                {sync.connection === "unstable" || !isOnline
-                  ? "Jaringan sedang tidak stabil. Jawaban Anda aman di HP ini dan akan dikirim ulang otomatis. Jangan tutup halaman ini."
-                  : "Mohon tunggu sebentar."}
-              </p>
-            </div>
-          </div>
+          <SubmittingOverlay unstable={sync.connection === "unstable" || !isOnline} />
         )}
 
         {showConfirmModal && (
-          <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-md animate-in fade-in zoom-in-95 rounded-2xl bg-white p-6 shadow-2xl text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-600 mb-4">
-                <HelpCircle size={32} />
-              </div>
-              <h2 className="text-xl font-bold text-gray-900 mb-2">
-                Kumpulkan Jawaban?
-              </h2>
-              <p className="text-sm text-gray-500 mb-6">
-                Apakah Anda yakin ingin menyelesaikan ujian ini? Anda{" "}
-                <b>tidak bisa</b> mengubah jawaban lagi setelah ini.
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setShowConfirmModal(false)}
-                  className="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors"
-                >
-                  Batal
-                </button>
-                <button
-                  onClick={executeSubmit}
-                  className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors"
-                >
-                  Ya, Kumpulkan
-                </button>
-              </div>
-            </div>
-          </div>
+          <ConfirmSubmitModal
+            onCancel={() => setShowConfirmModal(false)}
+            onConfirm={executeSubmit}
+          />
         )}
 
         {violationData && (
-          <div className="fixed inset-0 z-200 flex items-center justify-center bg-red-950/80 p-4 backdrop-blur-md">
-            <div className="w-full max-w-md animate-in zoom-in rounded-2xl bg-white p-8 shadow-2xl text-center border-4 border-red-500">
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-red-100 text-red-600 mb-4 ring-8 ring-red-50">
-                <AlertTriangle size={40} />
-              </div>
-
-              {violationData.isKicked ? (
-                <>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                    Ujian Dibatalkan!
-                  </h2>
-                  <p className="text-gray-600 font-medium mb-6">
-                    Anda telah melakukan pelanggaran berat sebanyak{" "}
-                    <span className="font-bold text-red-600">
-                      {MAX_VIOLATION} kali
-                    </span>
-                    .
-                  </p>
-                  <button
-                    onClick={() => router.push("/siswa?error=pelanggaran")}
-                    className="w-full py-4 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors shadow-lg shadow-red-200"
-                  >
-                    Kembali ke Dashboard
-                  </button>
-                </>
-              ) : (
-                <>
-                  <h2 className="text-xl font-bold text-gray-900 mb-1">
-                    Peringatan Kecurangan!
-                  </h2>
-                  <p className="text-sm text-red-600 font-bold mb-4">
-                    Pelanggaran ke: {violationData.count} dari {MAX_VIOLATION}
-                  </p>
-                  <div className="bg-gray-50 rounded-xl p-4 mb-6 border border-gray-100 text-left">
-                    <p className="text-xs text-gray-500 font-bold mb-1">
-                      Aktivitas Terdeteksi:
-                    </p>
-                    <p className="text-sm font-semibold text-gray-800">
-                      {violationData.jenis}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setViolationData(null)}
-                    className="w-full py-3.5 bg-gray-900 text-white font-bold rounded-xl hover:bg-black transition-colors"
-                  >
-                    Saya Mengerti & Lanjutkan Ujian
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
+          <ViolationModal
+            data={violationData}
+            max={MAX_VIOLATIONS}
+            onDismiss={() => setViolationData(null)}
+            onLeave={() => router.push("/siswa?error=pelanggaran")}
+          />
         )}
       </div>
     </Guard>
