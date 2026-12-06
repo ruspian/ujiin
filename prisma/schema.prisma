@@ -35,6 +35,8 @@ model Account {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([provider, providerAccountId])
+
+  @@index([userId])
 }
 
 model Session {
@@ -43,6 +45,8 @@ model Session {
   userId       String
   expires      DateTime
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model User {
@@ -132,6 +136,9 @@ model Student {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([classId])
+  @@index([religionId])
 }
 
 model Subject {
@@ -147,6 +154,8 @@ model Subject {
   religion   Religion? @relation(fields: [religionId], references: [id])
 
   assignments SubjectAssignment[]
+
+  @@index([religionId])
 }
 
 model SubjectAssignment {
@@ -160,7 +169,10 @@ model SubjectAssignment {
   teacher   User    @relation(fields: [teacherId], references: [id], onDelete: Cascade)
 
   // 1 Kelas cuma boleh punya 1 Guru untuk 1 Mapel yang sama
-  @@unique([subjectId, classId]) 
+  @@unique([subjectId, classId])
+
+  @@index([teacherId])
+  @@index([classId])
 }
 
 
@@ -209,6 +221,10 @@ model Question {
 
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  @@index([subjectId])
+  @@index([authorId])
+  @@index([examTypeId])
 }
 
 model QuestionToClass {
@@ -219,6 +235,8 @@ model QuestionToClass {
   class      Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
 
   @@id([questionId, classId])
+
+  @@index([classId])
 }
 
 model ExamType {
@@ -282,6 +300,12 @@ model Exam {
 
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
+
+  @@index([subjectId])
+  @@index([authorId])
+  @@index([supervisorId])
+  @@index([academicYearId])
+  @@index([examTypeId])
 }
 
 model Attempt {
@@ -312,7 +336,9 @@ model Attempt {
   examId      String
   exam        Exam      @relation(fields: [examId], references: [id])
 
-  @@unique([studentId, examId]) 
+  @@unique([studentId, examId])
+
+  @@index([examId])
 }
 
 enum AttemptStatus {
