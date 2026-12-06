@@ -35,7 +35,7 @@ export function PengumumanForm({ examId }: { examId: string }) {
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-      <h3 className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-gray-600">
+      <h3 className="mb-3 flex items-center gap-2 text-xs font-bold text-gray-600">
         <Megaphone size={16} className="text-amber-500" /> Pengumuman ke Siswa
       </h3>
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -50,7 +50,7 @@ export function PengumumanForm({ examId }: { examId: string }) {
           type="button"
           onClick={send}
           disabled={busy || !text.trim()}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-black text-white shadow-sm transition-all hover:bg-amber-600 active:scale-95 disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-amber-600 active:scale-95 disabled:opacity-50"
         >
           {busy ? <Loader2 size={16} className="animate-spin" /> : <Megaphone size={16} />}
           Kirim
@@ -62,7 +62,7 @@ export function PengumumanForm({ examId }: { examId: string }) {
             key={m}
             type="button"
             onClick={() => setText(m)}
-            className="rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 text-[11px] font-semibold text-gray-600 hover:bg-gray-100"
+            className="rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-100"
           >
             {m}
           </button>
@@ -107,7 +107,7 @@ export function TambahWaktu({
         value={minutes}
         onChange={(e) => setMinutes(Number(e.target.value))}
         aria-label="Menit tambahan"
-        className={`rounded-lg border-gray-300 bg-white font-bold text-gray-700 focus:border-teal-500 focus:ring-teal-500 ${compact ? "py-1 pl-2 pr-6 text-[11px]" : "py-2 pl-3 pr-8 text-sm"}`}
+        className={`rounded-lg border-gray-300 bg-white font-bold text-gray-700 focus:border-teal-500 focus:ring-teal-500 ${compact ? "py-1 pl-2 pr-6 text-xs" : "py-2 pl-3 pr-8 text-sm"}`}
       >
         {MINUTES.map((m) => (
           <option key={m} value={m}>
@@ -119,7 +119,7 @@ export function TambahWaktu({
         type="button"
         onClick={apply}
         disabled={busy}
-        className={`inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 font-black uppercase tracking-tight text-teal-700 transition-all hover:bg-teal-100 active:scale-95 disabled:opacity-50 ${compact ? "px-2.5 py-1 text-[10px]" : "px-3.5 py-2 text-xs"}`}
+        className={`inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 font-bold tracking-tight text-teal-700 transition-all hover:bg-teal-100 active:scale-95 disabled:opacity-50 ${compact ? "px-2.5 py-1 text-xs" : "px-3.5 py-2 text-xs"}`}
       >
         {busy ? <Loader2 size={13} className="animate-spin" /> : <Timer size={13} />}
         {label ?? "Tambah Waktu"}

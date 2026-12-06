@@ -112,7 +112,7 @@ export default function JenisUjian({
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="bg-gray-50 text-xs text-gray-500">
               <tr>
                 <th className="px-6 py-4 font-semibold">Kode</th>
                 <th className="px-6 py-4 font-semibold">Nama Jenis Ujian</th>
@@ -128,7 +128,7 @@ export default function JenisUjian({
                     className="hover:bg-gray-50/50 transition-colors"
                   >
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center rounded-md bg-indigo-50 px-2 py-1 text-xs font-bold text-indigo-700 ring-1 ring-inset ring-indigo-700/10">
+                      <span className="inline-flex items-center rounded-md bg-teal-50 px-2 py-1 text-xs font-bold text-teal-700 ring-1 ring-inset ring-teal-700/10">
                         {item.code}
                       </span>
                     </td>

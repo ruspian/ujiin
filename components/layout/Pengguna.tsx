@@ -184,7 +184,7 @@ export default function DataPenggunaPage({
       <div className="overflow-hidden rounded-sm border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="bg-gray-50 text-xs text-gray-500">
               <tr>
                 <th className="px-6 py-4 font-semibold">Pengguna</th>
                 <th className="px-6 py-4 font-semibold">Username</th>
@@ -202,7 +202,7 @@ export default function DataPenggunaPage({
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div
-                          className={`flex h-10 w-10 items-center justify-center rounded-full text-white shadow-sm ${user.role === "ADMIN" ? "bg-indigo-500" : "bg-amber-500"}`}
+                          className={`flex h-10 w-10 items-center justify-center rounded-full text-white shadow-sm ${user.role === "ADMIN" ? "bg-teal-500" : "bg-amber-500"}`}
                         >
                           {user.role === "ADMIN" ? (
                             <ShieldCheck size={20} />
@@ -220,7 +220,7 @@ export default function DataPenggunaPage({
                     </td>
                     <td className="px-6 py-4">
                       <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${user.role === "ADMIN" ? "bg-indigo-50 text-indigo-700" : "bg-amber-50 text-amber-700"}`}
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${user.role === "ADMIN" ? "bg-teal-50 text-teal-700" : "bg-amber-50 text-amber-700"}`}
                       >
                         {user.role}
                       </span>
@@ -264,11 +264,11 @@ export default function DataPenggunaPage({
                 <tr>
                   <td colSpan={4} className="p-10 text-center">
                     <div className="flex flex-col items-center justify-center space-y-4">
-                      <div className="w-20 h-20 bg-gray-50 rounded-[2rem] flex items-center justify-center text-gray-400">
+                      <div className="w-20 h-20 bg-gray-50 rounded-2xl flex items-center justify-center text-gray-400">
                         <Search size={32} />
                       </div>
                       <div className="space-y-1">
-                        <p className="text-xl font-black text-gray-900">
+                        <p className="text-xl font-bold text-gray-900">
                           Pengguna tidak ditemukan
                         </p>
                         <p className="text-sm text-gray-500 font-medium">

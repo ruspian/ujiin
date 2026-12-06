@@ -194,9 +194,9 @@ export default function EditJadwalModal({
                 </div>
               </div>
 
-              <div className="space-y-4 rounded-xl border border-orange-100 bg-orange-50/30 p-4">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-gray-800 border-b border-orange-100 pb-2">
-                  <Clock size={16} className="text-orange-500" /> Pengaturan
+              <div className="space-y-4 rounded-xl border border-gray-200 bg-gray-50/60 p-4">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-gray-800 border-b border-gray-200 pb-2">
+                  <Clock size={16} className="text-gray-400" /> Pengaturan
                   Waktu (WITA)
                 </h3>
 
@@ -213,7 +213,7 @@ export default function EditJadwalModal({
                         if (!endDate) setEndDate(e.target.value);
                       }}
                       required
-                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:ring-orange-500"
+                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-teal-600 focus:ring-teal-600"
                     />
                   </div>
                   <div>
@@ -225,7 +225,7 @@ export default function EditJadwalModal({
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
                       required
-                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:ring-orange-500"
+                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-teal-600 focus:ring-teal-600"
                     />
                   </div>
                 </div>
@@ -240,7 +240,7 @@ export default function EditJadwalModal({
                       value={endDate}
                       onChange={(e) => setEndDate(e.target.value)}
                       required
-                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:ring-orange-500"
+                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-teal-600 focus:ring-teal-600"
                     />
                   </div>
                   <div>
@@ -252,7 +252,7 @@ export default function EditJadwalModal({
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
                       required
-                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:ring-orange-500"
+                      className="block w-full rounded-lg border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-teal-600 focus:ring-teal-600"
                     />
                   </div>
                 </div>
@@ -278,9 +278,9 @@ export default function EditJadwalModal({
             </div>
 
             <div className="space-y-6">
-              <div className="flex h-full flex-col rounded-xl border border-indigo-100 bg-indigo-50/30 p-4">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-gray-800 border-b border-indigo-100 pb-2 mb-3">
-                  <Users size={16} className="text-indigo-500" /> Peserta Ujian
+              <div className="flex h-full flex-col rounded-xl border border-teal-100 bg-teal-50/30 p-4">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-gray-800 border-b border-teal-100 pb-2 mb-3">
+                  <Users size={16} className="text-teal-500" /> Peserta Ujian
                 </h3>
                 <p className="text-xs text-gray-500 mb-3">
                   Pilih kelas yang berhak mengikuti ujian ini.
@@ -291,13 +291,13 @@ export default function EditJadwalModal({
                     {classes.map((c) => (
                       <label
                         key={c.id}
-                        className="flex items-center gap-2 text-sm cursor-pointer hover:bg-white p-2 rounded-md transition-colors border border-transparent hover:border-indigo-100"
+                        className="flex items-center gap-2 text-sm cursor-pointer hover:bg-white p-2 rounded-md transition-colors border border-transparent hover:border-teal-100"
                       >
                         <input
                           type="checkbox"
                           checked={selectedClasses.includes(c.id)}
                           onChange={() => handleToggleClass(c.id)}
-                          className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                          className="rounded border-gray-300 text-teal-600 focus:ring-teal-600"
                         />
                         <span className="font-medium text-gray-700">
                           {c.name}
@@ -307,7 +307,7 @@ export default function EditJadwalModal({
                   </div>
                 </div>
 
-                <div className="mt-4 space-y-3 border-t border-indigo-100 pt-4">
+                <div className="mt-4 space-y-3 border-t border-teal-100 pt-4">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-medium text-gray-700">
                       Acak Urutan Soal?
@@ -315,7 +315,7 @@ export default function EditJadwalModal({
                     <select
                       name="randomizeQuestions"
                       defaultValue={itemData.randomizeQuestions.toString()}
-                      className="rounded-lg border-gray-300 text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-indigo-500 focus:ring-indigo-500"
+                      className="rounded-lg border-gray-300 text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-teal-500 focus:ring-teal-500"
                     >
                       <option value="true">Ya</option>
                       <option value="false">Tidak</option>
@@ -328,13 +328,13 @@ export default function EditJadwalModal({
                     <select
                       name="shuffleOptions"
                       defaultValue={(itemData.shuffleOptions ?? false).toString()}
-                      className="rounded-lg border-gray-300 text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-indigo-500 focus:ring-indigo-500"
+                      className="rounded-lg border-gray-300 text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-teal-500 focus:ring-teal-500"
                     >
                       <option value="false">Tidak</option>
                       <option value="true">Ya</option>
                     </select>
                   </div>
-                  <p className="text-[10px] text-gray-400 -mt-1">
+                  <p className="text-xs text-gray-400 -mt-1">
                     Jangan diaktifkan bila ada soal berbunyi &quot;pilihan A dan B
                     benar&quot; atau opsi &quot;semua jawaban benar&quot;.
                   </p>
@@ -345,7 +345,7 @@ export default function EditJadwalModal({
                     <select
                       name="showResult"
                       defaultValue={itemData.showResult.toString()}
-                      className="rounded-lg border-gray-300 text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-indigo-500 focus:ring-indigo-500"
+                      className="rounded-lg border-gray-300 text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-teal-500 focus:ring-teal-500"
                     >
                       <option value="true">Ya</option>
                       <option value="false">Tidak</option>
@@ -358,7 +358,7 @@ export default function EditJadwalModal({
                     <select
                       name="status"
                       defaultValue={itemData.status}
-                      className="rounded-lg border-gray-300 font-semibold text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-indigo-500 focus:ring-indigo-500"
+                      className="rounded-lg border-gray-300 font-semibold text-xs py-1.5 pl-2 pr-8 text-gray-900 focus:border-teal-500 focus:ring-teal-500"
                     >
                       <option value="DRAFT">DRAFT </option>
                       <option value="PUBLISHED">PUBLISHED</option>

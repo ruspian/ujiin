@@ -67,9 +67,6 @@ export default function ManageSessionModal({
       <div className="w-full max-w-md animate-in fade-in zoom-in-95 duration-200 rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-gray-200">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
-              <Dices size={20} />
-            </div>
             <h2 className="text-xl font-bold text-gray-900">
               Atur Sesi & Ruangan
             </h2>
@@ -102,7 +99,7 @@ export default function ManageSessionModal({
             <select
               name="classId"
               required
-              className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500"
+              className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500"
             >
               <option value="">Pilih Kelas</option>
               {classes.map((cls) => (
@@ -124,7 +121,7 @@ export default function ManageSessionModal({
                 min="1"
                 max="5"
                 placeholder="Contoh: 2"
-                className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500"
+                className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500"
               />
             </div>
             <div>
@@ -135,7 +132,7 @@ export default function ManageSessionModal({
                 type="text"
                 name="room"
                 placeholder="Lab Komputer 1"
-                className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500"
+                className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500"
               />
             </div>
           </div>
@@ -145,7 +142,7 @@ export default function ManageSessionModal({
               type="button"
               onClick={handleRandomize}
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-indigo-700 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 disabled:opacity-50"
             >
               <Dices size={18} />
               {isSubmitting ? (

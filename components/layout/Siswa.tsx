@@ -97,32 +97,32 @@ export default function Siswa({
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 [&>button]:grow [&>button]:whitespace-nowrap sm:[&>button]:grow-0">
           <button
             onClick={() => setIsModalSessionOpen(true)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-all active:scale-95"
+            className="btn btn-secondary"
           >
-            <Dices size={18} />
+            <Dices size={16} />
             Atur Sesi
           </button>
 
           <button
             onClick={() => setIsModalCetakOpen(true)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-orange-600 transition-all active:scale-95"
+            className="btn btn-secondary"
           >
-            <Printer size={18} />
+            <Printer size={16} />
             Cetak Kartu
           </button>
 
           <button
             onClick={() => setIsModalImportOpen(true)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 transition-all active:scale-95"
+            className="btn btn-secondary"
           >
-            <FileSpreadsheet size={18} />
+            <FileSpreadsheet size={16} />
             Import Excel
           </button>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 transition-all active:scale-95"
+            className="btn btn-primary"
           >
-            <Plus size={18} />
+            <Plus size={16} />
             Tambah Siswa
           </button>
         </div>
@@ -192,7 +192,7 @@ export default function Siswa({
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="bg-gray-50 text-xs text-gray-500">
               <tr>
                 <th className="px-6 py-4 font-semibold">NISN</th>
                 <th className="px-6 py-4 font-semibold">Nama Lengkap</th>
@@ -215,7 +215,7 @@ export default function Siswa({
                       {student.name}
                     </td>
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
+                      <span className="inline-flex items-center rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-teal-700">
                         {student.className}
                       </span>
                     </td>
@@ -276,11 +276,11 @@ export default function Siswa({
                 <tr>
                   <td colSpan={4} className="p-10 text-center">
                     <div className="flex flex-col items-center justify-center space-y-4">
-                      <div className="flex h-20 w-20 items-center justify-center rounded-[2rem] bg-gray-50 text-gray-400">
+                      <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gray-50 text-gray-400">
                         <Users size={32} />
                       </div>
                       <div className="space-y-1">
-                        <p className="text-xl font-black text-gray-900">
+                        <p className="text-xl font-bold text-gray-900">
                           Siswa tidak ditemukan
                         </p>
                         <p className="text-sm font-medium text-gray-500">

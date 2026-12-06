@@ -1,109 +1,79 @@
 import Link from "next/link";
-import { HelpCircle, ArrowLeft, Mail } from "lucide-react";
 
 const faqs = [
   {
-    id: 1,
     question: "Apa itu Ujiin?",
     answer:
-      "Ujiin adalah platform Computer Based Test (CBT) berbasis web yang dirancang khusus untuk memudahkan sekolah dalam menyelenggarakan ujian secara digital. Sistem ini ringan, cepat, dan dilengkapi fitur anti-kecurangan.",
+      "Aplikasi ujian berbasis komputer (CBT) untuk sekolah. Guru menyusun soal dan jadwal, siswa mengerjakan lewat browser atau aplikasi Android.",
   },
   {
-    id: 2,
-    question: "Apakah Ujiin membutuhkan server khusus yang mahal?",
+    question: "Perlu server mahal?",
     answer:
-      "Tidak wajib. Anda bisa melakukan deploy aplikasi ini di layanan cloud modern seperti Vercel dan menggunakan database serverless (seperti Neon). Namun, Ujiin juga sepenuhnya bisa dipasang di server lokal sekolah (On-Premise) jika dibutuhkan.",
+      "Tidak. Ujiin bisa dipasang di layanan cloud seperti Vercel dengan database serverless, atau di server lokal sekolah.",
   },
   {
-    id: 3,
-    question: "Bagaimana jika koneksi internet siswa terputus di tengah ujian?",
+    question: "Bagaimana kalau internet siswa putus saat ujian?",
     answer:
-      "Jangan panik! Sistem Ujiin otomatis menyimpan setiap jawaban siswa secara real-time ke database. Jika koneksi terputus atau HP mati, siswa cukup memuat ulang halaman (refresh) atau login kembali, dan mereka bisa melanjutkan dari soal terakhir tanpa kehilangan jawaban.",
+      "Setiap jawaban langsung disimpan ke database. Siswa tinggal memuat ulang halaman atau masuk lagi dan melanjutkan tanpa kehilangan jawaban.",
   },
   {
-    id: 4,
-    question: "Apakah siswa bisa menyontek dengan membuka Google?",
+    question: "Apakah siswa bisa membuka Google saat ujian?",
     answer:
-      "Sangat sulit. Ujiin dilengkapi fitur keamanan Anti-Nyontek. Jika siswa mencoba keluar dari mode layar penuh (fullscreen), membuka tab baru, atau berpindah ke aplikasi lain, sistem akan langsung mencatat pelanggaran tersebut dan mengirim notifikasi peringatan ke layar guru pengawas.",
+      "Sulit. Keluar dari layar penuh, membuka tab baru, atau pindah aplikasi langsung tercatat sebagai pelanggaran dan muncul di layar pengawas.",
   },
   {
-    id: 5,
-    question: "Apakah sistem bisa menampilkan soal matematika dan gambar?",
+    question: "Bisakah soal memuat gambar dan tabel?",
     answer:
-      "Tentu saja! Editor Bank Soal kami mendukung format teks kaya (Rich Text). Guru bisa dengan mudah menyisipkan gambar, tabel, hingga menebalkan bagian teks tertentu langsung ke dalam pertanyaan maupun pilihan jawaban.",
+      "Bisa. Editor soal mendukung teks kaya, jadi gambar, tabel, dan format teks bisa dipakai di pertanyaan maupun pilihan jawaban.",
   },
   {
-    id: 6,
-    question: "Apakah nilai ujian langsung keluar otomatis?",
+    question: "Kapan nilai keluar?",
     answer:
-      "Untuk tipe soal objektif seperti Pilihan Ganda dan Menjodohkan, sistem akan langsung menghitung nilai segera setelah siswa mengumpulkan ujian. Untuk soal tipe Esai, guru disediakan halaman khusus untuk membaca jawaban dan memberikan poin secara manual.",
+      "Pilihan ganda dan menjodohkan dinilai begitu siswa mengumpulkan. Esai dinilai guru lewat halaman Penilaian.",
   },
 ];
 
 export default function FAQPage() {
   return (
-    <div className="bg-gray-50 min-h-screen pb-24">
-      <div className="bg-white border-b border-gray-200 pt-16 pb-12 px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-4xl font-black tracking-tight text-gray-900 sm:text-5xl mb-4">
-            Tanya Jawab <span className="text-teal-600">(FAQ)</span>
-          </h1>
-          <p className="text-lg leading-8 text-gray-600 max-w-2xl mx-auto font-medium">
-            Temukan jawaban cepat untuk pertanyaan yang paling sering diajukan
-            seputar penggunaan platform ujian digital Ujiin.
-          </p>
-        </div>
-      </div>
+    <div className="min-h-screen bg-white pb-24">
+      <div className="mx-auto max-w-3xl px-6 pt-16 lg:px-8">
+        <h1 className="text-center text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl">
+          Pertanyaan umum
+        </h1>
 
-      <div className="mx-auto max-w-4xl px-6 lg:px-8 mt-12">
-        <div className="space-y-6">
+        <div className="mt-10 divide-y divide-gray-200 border-y border-gray-200">
           {faqs.map((faq) => (
-            <div
-              key={faq.id}
-              className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100 flex gap-4 sm:gap-6 hover:shadow-md transition-shadow"
-            >
-              <div className="shrink-0 mt-1 hidden sm:block">
-                <HelpCircle className="h-8 w-8 text-teal-500 opacity-80" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-start gap-2">
-                  <span className="sm:hidden text-teal-500 mt-0.5">
-                    <HelpCircle size={20} />
-                  </span>
+            <details key={faq.question} className="group py-4">
+              <summary className="cursor-pointer list-none font-medium text-gray-900 marker:hidden focus-visible:outline-2 focus-visible:outline-teal-700">
+                <span className="flex items-center justify-between gap-4">
                   {faq.question}
-                </h2>
-                <p className="text-gray-600 font-medium leading-relaxed text-sm sm:text-base">
-                  {faq.answer}
-                </p>
-              </div>
-            </div>
+                  <span
+                    aria-hidden
+                    className="text-gray-400 transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </span>
+              </summary>
+              <p className="mt-3 leading-7 text-gray-600">{faq.answer}</p>
+            </details>
           ))}
         </div>
 
-        <div className="mt-16 flex flex-col sm:flex-row items-center justify-between bg-teal-900 rounded-[2rem] p-8 shadow-xl shadow-teal-900/10">
-          <div className="text-center sm:text-left mb-6 sm:mb-0">
-            <h3 className="text-xl font-bold text-white mb-2">
-              Masih Punya Pertanyaan Lain?
-            </h3>
-            <p className="text-teal-100 text-sm">
-              Jangan ragu untuk menghubungi tim bantuan Ujiin.
-            </p>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-            <Link
-              href="/"
-              className="flex items-center justify-center gap-2 px-6 py-3 bg-teal-800 hover:bg-teal-700 text-teal-50 rounded-xl text-sm font-bold transition-colors w-full sm:w-auto"
-            >
-              <ArrowLeft size={16} /> Beranda
-            </Link>
-            <a
-              href="mailto:support@ujiin.com"
-              className="flex items-center justify-center gap-2 px-6 py-3 bg-white hover:bg-teal-50 text-teal-900 rounded-xl text-sm font-bold transition-colors w-full sm:w-auto shadow-sm"
-            >
-              <Mail size={16} /> Hubungi Kami
-            </a>
-          </div>
-        </div>
+        <p className="mt-10 text-sm text-gray-600">
+          Pertanyaan lain? Kirim ke{" "}
+          <a
+            href="mailto:support@ujiin.com"
+            className="font-medium text-teal-700 underline underline-offset-2"
+          >
+            support@ujiin.com
+          </a>
+          , atau kembali ke{" "}
+          <Link href="/" className="font-medium text-teal-700 underline underline-offset-2">
+            beranda
+          </Link>
+          .
+        </p>
       </div>
     </div>
   );

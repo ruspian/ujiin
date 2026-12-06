@@ -69,7 +69,7 @@ export default function LoginForm({
               required
               disabled={isLoadingButton}
               autoComplete="username"
-              className="block w-full rounded-lg py-3 pl-10 text-gray-900 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 border ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:bg-white transition-colors"
+              className="block w-full rounded-lg py-3 pl-10 text-gray-900 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:bg-white transition-colors"
               placeholder="Username"
             />
           </div>
@@ -87,7 +87,7 @@ export default function LoginForm({
               required
               disabled={isLoadingButton}
               autoComplete="current-password"
-              className="block w-full rounded-lg py-3 pl-10 text-gray-900 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 border ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:bg-white transition-colors"
+              className="block w-full rounded-lg py-3 pl-10 text-gray-900 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:bg-white transition-colors"
               placeholder="Password"
             />
           </div>
@@ -98,7 +98,7 @@ export default function LoginForm({
         type="submit"
         disabled={isLoadingButton}
         aria-busy={isLoadingButton}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-700  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50 transition-all"
+        className="btn btn-primary w-full py-3"
       >
         {isLoadingButton && <Loader2 size={18} className="animate-spin" />}
         {redirecting

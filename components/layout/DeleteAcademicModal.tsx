@@ -62,7 +62,7 @@ export default function DeleteAcademicModal({
 
         {itemData.active && (
           <div className="mb-6 rounded-xl bg-red-50 p-3 text-left text-red-700 border border-red-100">
-            <p className="text-xs font-bold uppercase mb-1">Peringatan:</p>
+            <p className="text-xs font-bold mb-1">Peringatan:</p>
             <p className="text-xs">
               Tahun ajaran ini sedang <strong>AKTIF</strong>. Anda harus
               mengaktifkan tahun ajaran lain terlebih dahulu sebelum bisa

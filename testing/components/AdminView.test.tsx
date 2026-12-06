@@ -61,7 +61,7 @@ describe("Pengujian Komponen Server (RSC) - AdminView Dashboard", () => {
     const { getByText } = render(RSC_UI);
 
     // 4. Verifikasi Render Banner & Angka Statistik
-    expect(getByText("Selamat Datang, Admin! 👋")).toBeInTheDocument();
+    expect(getByText("Dashboard")).toBeInTheDocument();
     expect(getByText("1204")).toBeInTheDocument();
     expect(getByText("45")).toBeInTheDocument();
     expect(getByText("18")).toBeInTheDocument();

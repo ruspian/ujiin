@@ -122,7 +122,7 @@ export default async function DaftarSoalPage({
                 Kelas {classNamesString}
               </span>
               <span className="text-gray-400">•</span>
-              <span className="bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-md">
+              <span className="bg-teal-100 text-teal-700 px-2.5 py-0.5 rounded-md">
                 {examType.name}
               </span>
             </div>

@@ -119,7 +119,7 @@ export default function MataPelajaran({
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="bg-gray-50 text-xs text-gray-500">
               <tr>
                 <th className="px-6 py-4 font-semibold">Mata Pelajaran</th>
                 <th className="px-6 py-4 font-semibold">Guru Pengampu</th>
@@ -138,7 +138,7 @@ export default function MataPelajaran({
                   >
                     <td className="px-6 py-4 font-medium text-gray-900">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
                           <BookOpen size={16} />
                         </div>
                         {subject.name}
@@ -208,11 +208,11 @@ export default function MataPelajaran({
                 <tr>
                   <td colSpan={4} className="p-10 text-center">
                     <div className="flex flex-col items-center justify-center space-y-4">
-                      <div className="flex h-20 w-20 items-center justify-center rounded-[2rem] bg-gray-50 text-gray-400">
+                      <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gray-50 text-gray-400">
                         <BookOpen size={32} />
                       </div>
                       <div className="space-y-1">
-                        <p className="text-xl font-black text-gray-900">
+                        <p className="text-xl font-bold text-gray-900">
                           Mata Pelajaran tidak ditemukan
                         </p>
                         <p className="text-sm font-medium text-gray-500">

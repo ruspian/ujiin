@@ -120,7 +120,7 @@ export default async function KoreksiDetailSiswaPage({
               <User size={28} />
             </div>
             <div>
-              <h1 className="text-xl font-black text-gray-900 leading-tight">
+              <h1 className="text-xl font-bold text-gray-900 leading-tight">
                 {attempt.student.name}
               </h1>
               <p className="text-gray-500 text-sm font-medium">
@@ -131,10 +131,10 @@ export default async function KoreksiDetailSiswaPage({
 
           <div className="flex items-center gap-6 text-right">
             <div className="pr-6 border-r border-gray-200 hidden sm:block">
-              <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">
+              <p className="text-xs font-bold text-gray-500 mb-1">
                 Poin Otomatis (Non-Esai)
               </p>
-              <div className="text-2xl font-black text-blue-600">
+              <div className="text-2xl font-bold text-blue-600">
                 {Number.isInteger(currentAutoScore)
                   ? currentAutoScore
                   : currentAutoScore.toFixed(1)}{" "}
@@ -143,10 +143,10 @@ export default async function KoreksiDetailSiswaPage({
             </div>
 
             <div>
-              <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">
+              <p className="text-xs font-bold text-gray-500 mb-1">
                 Total Nilai Akhir
               </p>
-              <div className="text-3xl font-black text-emerald-600">
+              <div className="text-3xl font-bold text-emerald-600">
                 {attempt.score !== null
                   ? Number.isInteger(attempt.score)
                     ? attempt.score
@@ -216,7 +216,7 @@ export default async function KoreksiDetailSiswaPage({
                   className="p-5 rounded-xl border border-gray-200 bg-white shadow-sm relative"
                 >
                   <div className="flex justify-between items-start mb-3">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-100 text-orange-800 font-bold text-xs rounded-lg uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-100 text-orange-800 font-bold text-xs rounded-lg">
                       <HelpCircle size={14} /> Esai {index + 1}
                     </span>
                     <span className="text-xs font-bold text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-200">
@@ -231,7 +231,7 @@ export default async function KoreksiDetailSiswaPage({
                   />
 
                   <div className="mt-4 p-4 rounded-xl bg-blue-50/50 border border-blue-100">
-                    <p className="text-xs font-bold text-blue-800 mb-3 uppercase tracking-wide">
+                    <p className="text-xs font-bold text-blue-800 mb-3">
                       Jawaban Siswa:
                     </p>
 
@@ -255,7 +255,7 @@ export default async function KoreksiDetailSiswaPage({
                           min="0"
                           max={q.score}
                           step="0.1"
-                          className="w-28 px-4 py-2.5 bg-white border-2 border-emerald-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/20 rounded-xl text-center font-black text-emerald-700 text-lg transition-all"
+                          className="w-28 px-4 py-2.5 bg-white border-2 border-emerald-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/20 rounded-xl text-center font-bold text-emerald-700 text-lg transition-all"
                           required
                         />
                       </div>
@@ -270,7 +270,7 @@ export default async function KoreksiDetailSiswaPage({
         <div className="sticky bottom-6 flex justify-end">
           <button
             type="submit"
-            className="flex items-center gap-2 px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black shadow-xl shadow-emerald-600/20 hover:shadow-emerald-600/40 transition-all hover:-translate-y-1"
+            className="flex items-center gap-2 px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-xl hover:shadow-emerald-600/40 transition-all"
           >
             <Save size={20} />
             Simpan & Konfirmasi Nilai Akhir

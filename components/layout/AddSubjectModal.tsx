@@ -121,10 +121,7 @@ export default function AddSubjectModal({
 
             <div className="space-y-1">
               <label className="block text-sm font-medium text-gray-700">
-                Singkatan{" "}
-                <span className="text-xs text-gray-400 font-normal">
-                  (Opsional, untuk judul jadwal)
-                </span>
+                Singkatan
               </label>
               <input
                 type="text"
@@ -137,7 +134,7 @@ export default function AddSubjectModal({
 
             <div className="space-y-1">
               <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
-                <BookHeart size={16} className="text-orange-500" />
+                <BookHeart size={16} className="text-gray-400" />
                 Kategori Agama{" "}
                 <span className="text-xs text-gray-400 font-normal">
                   (Opsional)
@@ -145,7 +142,7 @@ export default function AddSubjectModal({
               </label>
               <select
                 name="religionId"
-                className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition-colors focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500 appearance-none"
+                className="block w-full rounded-xl border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition-colors focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600 appearance-none"
               >
                 <option value="">Umum</option>
                 {religions && religions.length > 0 ? (
@@ -185,7 +182,7 @@ export default function AddSubjectModal({
                 >
                   <div className="relative flex-1">
                     <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5">
-                      <School size={14} className="text-indigo-500" />
+                      <School size={14} className="text-teal-500" />
                     </div>
                     <select
                       required
@@ -197,7 +194,7 @@ export default function AddSubjectModal({
                           e.target.value,
                         )
                       }
-                      className="block w-full appearance-none rounded-lg border-gray-200 bg-gray-50 py-2 pl-8 pr-8 text-xs text-gray-700 transition-colors focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500"
+                      className="block w-full appearance-none rounded-lg border-gray-200 bg-gray-50 py-2 pl-8 pr-8 text-xs text-gray-700 transition-colors focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500"
                     >
                       <option value="" disabled>
                         Pilih Kelas...

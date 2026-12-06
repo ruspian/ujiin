@@ -1,7 +1,7 @@
 "use client";
 
 import { createReligion } from "@/actions/religion";
-import { X, BookHeart } from "lucide-react";
+import { X } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 import { AddAgamaModalProps } from "@/types/religion";
@@ -34,9 +34,6 @@ export default function AddAgamaModal({ setIsModalOpen }: AddAgamaModalProps) {
       <div className="w-full max-w-md animate-in fade-in zoom-in-95 duration-200 rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-gray-200">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-100 text-teal-600">
-              <BookHeart size={20} />
-            </div>
             <h2 className="text-xl font-bold text-gray-900">Tambah Agama</h2>
           </div>
           <button

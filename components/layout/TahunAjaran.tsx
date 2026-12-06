@@ -128,7 +128,7 @@ export default function TahunAjaran({
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="bg-gray-50 text-xs text-gray-500">
               <tr>
                 <th className="px-6 py-4 font-semibold">Tahun Ajaran</th>
                 <th className="px-6 py-4 font-semibold">Semester</th>
@@ -157,7 +157,7 @@ export default function TahunAjaran({
                     </td>
                     <td className="px-6 py-4">
                       <span
-                        className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ${item.semester === "GANJIL" ? "bg-blue-100 text-blue-700" : "bg-purple-100 text-purple-700"}`}
+                        className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ${item.semester === "GANJIL" ? "bg-blue-100 text-blue-700" : "bg-teal-100 text-teal-700"}`}
                       >
                         {item.semester}
                       </span>
@@ -182,7 +182,7 @@ export default function TahunAjaran({
                               setIsModalActivateOpen(true);
                             }}
                             title="Jadikan Tahun Ajaran Aktif"
-                            className="p-2 text-gray-400 hover:text-indigo-600 transition-colors"
+                            className="p-2 text-gray-400 hover:text-teal-600 transition-colors"
                           >
                             <Power size={16} />
                           </button>

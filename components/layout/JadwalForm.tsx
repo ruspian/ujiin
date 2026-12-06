@@ -230,7 +230,7 @@ export default function JadwalForm({
         {step === 1 && (
           <div className="space-y-6 animate-in fade-in zoom-in-95 duration-200">
             <div className="space-y-1.5">
-              <label className="text-sm font-bold text-teal-800 bg-teal-50 px-3 py-1.5 rounded-lg inline-block border border-teal-100">
+              <label className="text-sm font-semibold text-gray-800">
                 Judul Ujian <span className="text-red-500">*</span>
               </label>
               <input
@@ -258,7 +258,7 @@ export default function JadwalForm({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="space-y-1.5">
-                <label className="text-sm font-bold text-blue-800 bg-blue-50 px-3 py-1.5 rounded-lg inline-block border border-blue-100">
+                <label className="text-sm font-semibold text-gray-800 inline-block">
                   Mata Pelajaran <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -278,7 +278,7 @@ export default function JadwalForm({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-bold text-purple-800 bg-purple-50 px-3 py-1.5 rounded-lg inline-block border border-purple-100">
+                <label className="text-sm font-semibold text-gray-800">
                   Kategori Ujian <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -286,7 +286,7 @@ export default function JadwalForm({
                   onChange={(e) =>
                     setFormData({ ...formData, examTypeId: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:bg-white focus:ring-purple-500 focus:border-purple-500 transition-colors appearance-none"
+                  className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:bg-white focus:ring-teal-500 focus:border-teal-500 transition-colors appearance-none"
                 >
                   <option value="">Pilih Kategori</option>
                   {examTypes.map((t) => (
@@ -298,7 +298,7 @@ export default function JadwalForm({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-bold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 border border-emerald-100">
+                <label className="text-sm font-semibold text-gray-800 inline-flex items-center gap-1.5">
                   <UserCheck size={14} /> Guru Pengawas (Opsional)
                 </label>
                 <select
@@ -325,7 +325,7 @@ export default function JadwalForm({
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="md:col-span-2 space-y-1.5">
-                  <label className="text-xs font-bold text-gray-600 uppercase tracking-wide">
+                  <label className="text-xs font-bold text-gray-600">
                     Tanggal Pelaksanaan <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -339,7 +339,7 @@ export default function JadwalForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-600 uppercase tracking-wide">
+                  <label className="text-xs font-bold text-gray-600">
                     Jam Mulai <span className="text-red-500">*</span>
                   </label>
                   <div className="flex items-center gap-1.5">
@@ -386,7 +386,7 @@ export default function JadwalForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-600 uppercase tracking-wide">
+                  <label className="text-xs font-bold text-gray-600">
                     Jam Selesai <span className="text-red-500">*</span>
                   </label>
                   <div className="flex items-center gap-1.5">
@@ -435,10 +435,10 @@ export default function JadwalForm({
 
               <div className="mt-4 pt-4 border-t border-gray-200">
                 <div className="w-1/3 min-w-37.5 space-y-1.5">
-                  <label className="text-xs font-bold text-gray-600 uppercase tracking-wide flex items-center gap-1.5">
+                  <label className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
                     Durasi Pengerjaan
                     {formData.startTime && formData.endTime && (
-                      <span className="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-bold">
+                      <span className="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-bold">
                         Auto
                       </span>
                     )}
@@ -463,7 +463,7 @@ export default function JadwalForm({
               </div>
             </div>
 
-            <div className="p-4 bg-orange-50 rounded-xl border border-orange-100 flex flex-wrap gap-6 mt-4">
+            <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 flex flex-wrap gap-6 mt-4">
               <label className="flex items-center gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
@@ -474,9 +474,9 @@ export default function JadwalForm({
                       randomizeQuestions: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 text-orange-600 bg-white border-gray-300 rounded focus:ring-orange-500"
+                  className="w-4 h-4 text-teal-600 bg-white border-gray-300 rounded focus:ring-teal-500"
                 />
-                <span className="text-sm font-bold text-orange-800">
+                <span className="text-sm font-semibold text-gray-800">
                   Acak Urutan Soal
                 </span>
               </label>
@@ -493,9 +493,9 @@ export default function JadwalForm({
                       shuffleOptions: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 text-orange-600 bg-white border-gray-300 rounded focus:ring-orange-500"
+                  className="w-4 h-4 text-teal-600 bg-white border-gray-300 rounded focus:ring-teal-500"
                 />
-                <span className="text-sm font-bold text-orange-800">
+                <span className="text-sm font-semibold text-gray-800">
                   Acak Urutan Pilihan Jawaban
                 </span>
               </label>
@@ -506,9 +506,9 @@ export default function JadwalForm({
                   onChange={(e) =>
                     setFormData({ ...formData, showResult: e.target.checked })
                   }
-                  className="w-4 h-4 text-orange-600 bg-white border-gray-300 rounded focus:ring-orange-500"
+                  className="w-4 h-4 text-teal-600 bg-white border-gray-300 rounded focus:ring-teal-500"
                 />
-                <span className="text-sm font-bold text-orange-800">
+                <span className="text-sm font-semibold text-gray-800">
                   Tampilkan Nilai Selesai Ujian
                 </span>
               </label>

@@ -62,9 +62,6 @@ export default async function EditSoalPage({
         </Link>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Edit Soal</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Perbarui konten atau kunci jawaban soal ini.
-          </p>
         </div>
       </div>
 

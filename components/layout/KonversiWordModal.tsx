@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileText, Loader2, UploadCloud, X, Download, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Loader2, UploadCloud, X, Download, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { buildSoalSheets, plainPreview } from "@/lib/word-soal-excel";
 import type { SoalRow } from "@/lib/word-soal";
@@ -68,9 +68,6 @@ export default function KonversiWordModal({ onClose }: { onClose: () => void }) 
         </button>
 
         <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100 text-blue-600">
-            <FileText size={22} />
-          </div>
           <div>
             <h2 className="text-lg font-bold text-gray-900">Konversi Soal dari Word</h2>
             <p className="text-xs text-gray-500">

@@ -8,7 +8,7 @@ export default function GuruDashboard() {
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-100 text-teal-600">
               <FileText size={24} />
             </div>
             <div>
