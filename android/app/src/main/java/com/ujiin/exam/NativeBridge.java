@@ -80,7 +80,7 @@ final class NativeBridge {
             String type = (mime == null || mime.isEmpty()) ? "application/octet-stream" : mime;
             String where = write(safeName, type, data);
             toast("Tersimpan di " + where + ": " + safeName);
-        } catch (Exception e) {
+        } catch (Throwable e) { // termasuk OutOfMemoryError pada file besar
             toast("Gagal menyimpan file");
         }
     }

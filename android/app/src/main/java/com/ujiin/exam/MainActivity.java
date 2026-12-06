@@ -17,6 +17,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -53,13 +54,24 @@ public class MainActivity extends Activity {
 
         baseHost = Uri.parse(BuildConfig.BASE_URL).getHost();
 
+        guard = new ExamGuard(this);
+        guard.restoreNotifications(); // sisa dari ujian yang terputus (app dimatikan paksa)
+
+        setupWebView();
+        webView.loadUrl(BuildConfig.BASE_URL + START_PATH);
+    }
+
+    /**
+     * Membuat WebView baru. Dipakai saat onCreate dan saat proses render WebView
+     * mati (crash / dimatikan sistem karena RAM habis): WebView lama tidak bisa
+     * dipakai lagi dan harus diganti.
+     */
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    private void setupWebView() {
         webView = new WebView(this);
         webView.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(webView);
-
-        guard = new ExamGuard(this, webView);
-        guard.restoreNotifications(); // sisa dari ujian yang terputus (app dimatikan paksa)
 
         // Tidak bisa diinspeksi lewat chrome://inspect
         WebView.setWebContentsDebuggingEnabled(false);
@@ -91,8 +103,7 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new UjiinChrome());
         webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, length) ->
                 handleDownload(url, mimeType));
-
-        webView.loadUrl(BuildConfig.BASE_URL + START_PATH);
+        guard.attachWebView(webView);
     }
 
     // ------------------------------------------------------------ navigasi
@@ -134,6 +145,11 @@ public class MainActivity extends Activity {
         if (url != null && url.startsWith("https://") && isOurHost(Uri.parse(url))) {
             lastOnlineUrl = url;
         }
+        // Halaman "tidak bisa terhubung" saat ujian: kunci layar jangan dilepas,
+        // kalau tidak dialog kunci muncul lagi dan siswa bisa keluar saat sinyal putus.
+        if (url != null && url.startsWith(OFFLINE_URL) && guard.isActive()) {
+            return;
+        }
         if (isExamPath(url)) {
             if (!guard.isActive() && !guard.enter()) {
                 // perangkat tidak memenuhi syarat: kembali ke dashboard siswa
@@ -142,6 +158,14 @@ public class MainActivity extends Activity {
         } else {
             guard.exit();
         }
+    }
+
+    private void replaceWebView(WebView dead) {
+        ViewGroup parent = (ViewGroup) dead.getParent();
+        if (parent != null) parent.removeView(dead);
+        dead.destroy();
+        setupWebView();
+        webView.loadUrl(lastOnlineUrl);
     }
 
     void retryLoad() {
@@ -196,9 +220,22 @@ public class MainActivity extends Activity {
         }
 
         @Override
+        public void onReceivedHttpError(WebView view, WebResourceRequest request,
+                                        WebResourceResponse errorResponse) {
+            // Server sedang bermasalah (502/503 dst): tampilkan halaman dengan tombol
+            // "Coba Lagi" daripada halaman error mentah tanpa jalan keluar.
+            if (request.isForMainFrame() && errorResponse.getStatusCode() >= 500) {
+                view.loadUrl(OFFLINE_URL);
+            }
+        }
+
+        @Override
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-            // WebView crash / dimatikan sistem: muat ulang, jawaban sudah tersimpan di server
-            retryLoad();
+            // WebView lama tidak bisa dipakai lagi: ganti dengan yang baru lalu muat
+            // ulang. Jawaban sudah tersimpan di HP dan server.
+            Toast.makeText(MainActivity.this,
+                    "Halaman dimuat ulang. Jawaban Anda aman.", Toast.LENGTH_SHORT).show();
+            replaceWebView(view);
             return true;
         }
     }

@@ -19,5 +19,15 @@
     <p>Pastikan HP terhubung ke WiFi atau data seluler, lalu coba lagi. Jawaban ujian yang sudah dikerjakan tetap aman.</p>
     <button onclick="if(window.UjiinNative){UjiinNative.retry()}else{history.back()}">Coba Lagi</button>
   </div>
+<script>
+  // Coba lagi otomatis saat sinyal kembali dan tiap 8 detik, supaya siswa tidak
+  // harus menekan tombol terus-menerus di tengah ujian.
+  (function () {
+    if (!window.UjiinNative) return;
+    function retry() { UjiinNative.retry(); }
+    window.addEventListener('online', retry);
+    setInterval(function () { if (navigator.onLine) retry(); }, 8000);
+  })();
+</script>
 </body>
 </html>
