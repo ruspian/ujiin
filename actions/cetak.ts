@@ -19,11 +19,7 @@ const STATUS: Record<string, string> = {
   ONGOING: "Mengerjakan",
 };
 
-/**
- * Dokumen hasil pekerjaan SEMUA siswa satu kelas pada satu ujian:
- * halaman pertama daftar nilai, lalu hasil tiap siswa (satu siswa per halaman).
- * Diambil saat tombol ditekan agar halaman daftar peserta tetap ringan.
- */
+
 export async function getHasilKelasDokumen(
   examId: string,
   classId: string,
@@ -119,7 +115,7 @@ export async function getHasilKelasDokumen(
         const raw = typeof a.answers === "string" ? JSON.parse(a.answers) : a.answers;
         if (raw && typeof raw === "object") answers = raw as Record<string, AnswerValue>;
       } catch {
-        // jawaban rusak: dicetak sebagai tidak dijawab
+        // jawaban rusak
       }
 
       blocks.push({ kind: "pagebreak" });

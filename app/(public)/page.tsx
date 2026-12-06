@@ -5,16 +5,16 @@ import DownloadAplikasi from "@/components/layout/DownloadAplikasi";
 
 const keunggulan = [
   {
-    judul: "Ringan saat ramai",
-    isi: "Ribuan siswa bisa ujian bersamaan tanpa lemot.",
+    judul: "Performa Stabil",
+    isi: "Mendukung ribuan peserta ujian secara bersamaan dengan respons cepat dan minim hambatan.",
   },
   {
-    judul: "Pelanggaran tercatat",
-    isi: "Pindah tab atau keluar dari ujian langsung masuk log.",
+    judul: "Deteksi & Pencatatan Pelanggaran",
+    isi: "Aktivitas berisiko seperti berpindah tab atau meninggalkan sesi ujian terekam otomatis sebagai pelanggaran.",
   },
   {
-    judul: "Data milik sekolah",
-    isi: "Dipasang di server sekolah, tidak tercampur sekolah lain.",
+    judul: "Kepemilikan Data Penuh",
+    isi: "Infrastruktur dapat dipasang pada server internal sekolah untuk menjaga privasi dan kemandirian data.",
   },
 ];
 
@@ -28,7 +28,7 @@ export default async function LandingPage() {
           Platform ujian berbasis komputer untuk sekolah dan madrasah.
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-lg leading-8 text-gray-600">
-          Guru menyusun soal dan jadwal, pengawas memantau langsung, siswa mengerjakan dari komputer atau HP.
+          Susun soal dan atur jadwal lebih efisien, pantau sesi ujian secara langsung, dan hadirkan pengalaman mengerjakan yang lancar bagi siswa.
         </p>
 
         {!session?.user && (

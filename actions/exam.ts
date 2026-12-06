@@ -10,13 +10,13 @@ export async function getQuestionsForExam(
   subjectId: string,
   examTypeId: string,
 ) {
-  // Hasil berisi kunci jawaban: hanya staf yang boleh melihat.
+  // Hasil kunci jawaban
   const user = await requireRole("ADMIN", "GURU");
   if (!user) {
     return { success: false, data: [] };
   }
 
-  // Guru hanya boleh membaca soal (dan kunci jawabannya) pada mapel yang ia ampu.
+  // Guru hanya boleh membaca soal pada mapel yang ia ampu.
   if (user.role === "GURU") {
     const mengampu = await prisma.subjectAssignment.findFirst({
       where: { subjectId, teacherId: user.id },
@@ -53,7 +53,7 @@ export async function getQuestionsForExam(
   }
 }
 
-/** Soal yang otomatis masuk ke jadwal: cocok mapel, jenis ujian, dan salah satu kelas. */
+
 async function findQuestionsForExam(
   subjectId: string,
   examTypeId: string,
@@ -71,7 +71,6 @@ async function findQuestionsForExam(
 
 export async function createExam(data: ExamSchema) {
   const session = await auth();
-  // Jadwal ujian hanya dibuat admin (sama seperti ubah/hapus). Sebelumnya semua
   // akun yang login bisa memanggil action ini langsung.
   if (!session || !session.user.id || session.user.role !== "ADMIN")
     return { success: false, message: "Akses ditolak!" };
@@ -175,7 +174,7 @@ export async function updateExam(data: ExamSchema & { id: string }) {
     showResult,
     status,
     classes,
-    supervisorId, // 🔥 Tarik supervisorId dari data validasi
+    supervisorId, //  Tarik supervisorId dari data validasi
   } = validation.data;
 
   if (!(new Date(endTime) > new Date(startTime))) {
@@ -290,11 +289,7 @@ export async function deleteExam(formData: FormData) {
   }
 }
 
-/**
- * Admin menghapus SEMUA hasil kerja siswa pada satu jadwal. Dipakai saat
- * jadwal salah dibuat (mis. judul tidak sesuai mapel) dan sudah dikerjakan,
- * sehingga mapel/jenis ujian terkunci. Jadwal itu sendiri tidak dihapus.
- */
+
 export async function hapusHasilUjian(examId: string) {
   const session = await auth();
   if (!session || session.user.role !== "ADMIN")

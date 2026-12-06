@@ -18,8 +18,6 @@ import {
   resetRateLimit,
 } from "@/lib/rate-limit";
 
-// Hash palsu: NISN yang tidak terdaftar tetap menjalani bcrypt.compare sehingga
-// waktu respons sama dan keberadaan NISN tidak bisa ditebak dari kecepatannya.
 let dummyHash: string | null = null;
 function getDummyHash(): string {
   if (dummyHash === null) {
@@ -33,7 +31,7 @@ function getDummyHash(): string {
 }
 
 const GENERIC_FAIL = "NISN atau Password salah!";
-const IP_MAX_FAILURES = 100; // jaringan sekolah berbagi satu IP, jadi longgar
+const IP_MAX_FAILURES = 100; 
 
 async function getClientIp(): Promise<string> {
   try {
@@ -87,7 +85,7 @@ export async function loginSiswaAction(nisn: string, passwordInput: string) {
       return { success: false, message: GENERIC_FAIL };
     }
 
-    // Status dicek SETELAH password benar: status akun tidak bocor ke orang lain.
+    // Status dicek SETELAH password benar
     if (student.status !== "ACTIVE") {
       return {
         success: false,
