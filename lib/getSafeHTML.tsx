@@ -48,8 +48,33 @@ const WHITELIST: Record<string, string[]> = {
   a: ["href", "title", ...COMMON_ATTRS],
 };
 
+// Hanya properti tampilan yang aman. Tanpa position/z-index/opacity dsb., jadi
+// soal tidak bisa menutupi atau menimpa bagian lain halaman.
+const CSS_WHITELIST = {
+  "text-align": true,
+  "font-weight": true,
+  "font-style": true,
+  "text-decoration": true,
+  "vertical-align": true,
+  width: true,
+  height: true,
+  color: true,
+  "background-color": true,
+};
+
+// Gambar hanya dari https (mis. Cloudinary) atau data gambar raster. Alamat
+// lain (http, ftp, dll) dibuang supaya tidak dipakai melacak siswa.
+const SAFE_IMG_SRC = /^(https:\/\/|data:image\/(png|jpe?g|gif|webp);base64,)/i;
+
 const filter = new FilterXSS({
   whiteList: WHITELIST,
+  css: { whiteList: CSS_WHITELIST },
+  onTagAttr: (tag, name, value) => {
+    if (tag === "img" && name === "src" && !SAFE_IMG_SRC.test(value.trim())) {
+      return "";
+    }
+    return undefined;
+  },
   // tag di luar daftar dibuang (isi teksnya tetap), kecuali tag berbahaya yang
   // dibuang beserta isinya
   stripIgnoreTag: true,
