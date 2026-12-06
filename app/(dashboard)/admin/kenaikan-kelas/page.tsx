@@ -39,13 +39,9 @@ export default async function KenaikanKelasPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-gray-900 tracking-tight">
+        <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
           Kelola Kenaikan Kelas & Kelulusan
         </h1>
-        <p className="text-gray-500 text-sm font-medium">
-          Proses transisi massal siswa antar tingkat kelas atau kelulusan
-          alumni.
-        </p>
       </div>
 
       <ArsipCard

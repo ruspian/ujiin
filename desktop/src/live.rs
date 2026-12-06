@@ -25,7 +25,7 @@ fn tone_color(t: &str) -> Color32 {
     match t {
         "good" => GREEN,
         "warn" => AMBER,
-        _ => theme::BLUE,
+        _ => TEAL,
     }
 }
 
@@ -170,7 +170,7 @@ pub fn beranda(app: &mut App, ui: &mut egui::Ui) {
                         } else {
                             1.0
                         },
-                        GREEN,
+                        TEAL,
                         &format!("{esai_done}/{esai_total}"),
                         "Esai dinilai",
                     );
@@ -188,7 +188,7 @@ pub fn beranda(app: &mut App, ui: &mut egui::Ui) {
                     ring(
                         ui,
                         (i64_of(&prog, "soalBaru") as f32 / 20.0).min(1.0),
-                        theme::BLUE,
+                        TEAL,
                         &format!("{}", i64_of(&prog, "soalBaru")),
                         "Soal baru (pekan ini)",
                     );
@@ -254,7 +254,7 @@ pub fn beranda(app: &mut App, ui: &mut egui::Ui) {
                 let r = egui::Frame::new()
                     .fill(theme::CARD)
                     .stroke(Stroke::new(1.0, BORDER))
-                    .corner_radius(egui::CornerRadius::same(10))
+                    .corner_radius(egui::CornerRadius::same(8))
                     .inner_margin(egui::Margin {
                         left: 18,
                         right: 14,
@@ -270,7 +270,7 @@ pub fn beranda(app: &mut App, ui: &mut egui::Ui) {
                                 "sistem" => "Sistem",
                                 _ => "Siswa",
                             };
-                            theme::pill(ui, sc, color);
+                            theme::pill(ui, sc, GRAY);
                         });
                         ui.label(RichText::new(text(k, "text")).color(GRAY));
                     });
@@ -297,7 +297,7 @@ pub fn beranda(app: &mut App, ui: &mut egui::Ui) {
                 ui.add_space(6.0);
             }
             if arr(d.get("kabar").unwrap_or(&Value::Null)).is_empty() {
-                ui.label(RichText::new("Belum ada kabar. Tenang dulu hari ini.").color(GRAY));
+                ui.label(RichText::new("Belum ada kabar.").color(GRAY));
             }
 
             // ujian yang saya awasi

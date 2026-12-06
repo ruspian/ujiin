@@ -50,7 +50,7 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
 
   if (exams.length === 0) {
     return (
-      <div className="py-20 text-center bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
+      <div className="py-20 text-center bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
         <Monitor size={48} className="mx-auto text-gray-300 mb-4" />
         <p className="text-gray-500 font-bold text-lg">
           Anda tidak memiliki tugas pengawasan.
@@ -67,18 +67,15 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
       {exams.map((exam) => (
         <div
           key={exam.id}
-          className="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 shadow-sm hover:shadow-md transition-all"
+          className="bg-white border border-gray-200 rounded-xl p-5 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6"
         >
           <div className="flex items-start gap-4 w-full xl:w-auto">
-            <div className="p-4 bg-emerald-50 text-emerald-600 rounded-2xl shrink-0">
-              <Monitor size={32} />
-            </div>
             <div className="space-y-2 w-full">
               <div>
-                <span className="px-2 py-0.5 bg-gray-100 text-gray-500 rounded text-[10px] font-black uppercase tracking-wider">
+                <span className="px-2 py-0.5 bg-gray-100 text-gray-500 rounded text-xs font-bold">
                   {`${exam.examType.name} -  ${exam.academicYear.semester} ${exam.academicYear.year}`}
                 </span>
-                <h3 className="text-xl font-black text-gray-900 leading-tight mt-1">
+                <h3 className="text-xl font-bold text-gray-900 leading-tight mt-1">
                   {exam.title}
                 </h3>
                 <p className="text-sm font-bold text-teal-600">
@@ -96,7 +93,7 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
                   {formatDayMonth(exam.startTime as Date)}
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Clock size={14} className="text-orange-500" />
+                  <Clock size={14} className="text-gray-400" />
                   {formatTimeWithOutSeconds(exam.startTime as string)} -{" "}
                   {formatTimeWithOutSeconds(exam.endTime as string)}
                 </div>
@@ -105,7 +102,7 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
                   {exam.classes.map((c) => c.name).join(", ")}
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Users size={14} className="text-purple-500" />
+                  <Users size={14} className="text-teal-500" />
                   {exam._count.attempts} Siswa Aktif
                 </div>
               </div>
@@ -114,12 +111,12 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
 
           <div className="flex flex-col sm:flex-row items-center gap-4 w-full xl:w-auto bg-gray-50 p-4 rounded-xl border border-gray-100 xl:bg-transparent xl:border-none xl:p-0">
             <div className="flex-1 sm:flex-none w-full sm:w-auto">
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">
+              <p className="text-xs font-bold text-gray-400 mb-1">
                 Token Ruangan
               </p>
               {exam.token ? (
                 <div className="flex items-center gap-2">
-                  <code className="bg-teal-50 text-teal-700 font-black tracking-[0.2em] px-4 py-2.5 rounded-xl text-lg border border-teal-200 shadow-inner">
+                  <code className="bg-teal-50 text-teal-700 font-bold tracking-[0.2em] px-4 py-2.5 rounded-xl text-lg border border-teal-200 shadow-inner">
                     {exam.token}
                   </code>
                   <div className="flex flex-col gap-1">
@@ -170,7 +167,7 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
             <div className="w-full sm:w-auto h-full border-t sm:border-t-0 sm:border-l border-gray-200 pt-4 sm:pt-0 sm:pl-4">
               <Link
                 href={`/guru/monitoring/${exam.id}`}
-                className="flex items-center justify-center w-full px-6 py-4 bg-teal-600 text-white rounded-xl font-black hover:bg-teal-700 transition-all shadow-md hover:shadow-lg active:scale-95 whitespace-nowrap"
+                className="flex items-center justify-center w-full px-6 py-4 bg-teal-600 text-white rounded-xl font-bold hover:bg-teal-700 transition-all shadow-md hover:shadow-lg active:scale-95 whitespace-nowrap"
               >
                 Mulai Monitoring
               </Link>

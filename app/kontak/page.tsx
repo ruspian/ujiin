@@ -41,19 +41,19 @@ export default function KontakPengembangPage() {
     <div className="bg-gray-50 min-h-screen pb-24">
       <div className="bg-white border-b border-gray-200 pt-16 pb-12 px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-4xl font-black tracking-tight text-gray-900 sm:text-5xl mb-4">
-            Kontak <span className="text-teal-600">Pengembang</span>
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl mb-4">
+            Kontak pengembang
           </h1>
           <p className="text-lg leading-8 text-gray-600 max-w-2xl mx-auto font-medium">
-            Tertarik berkolaborasi, mau pasang Ujiin di server sekolah kamu,
-            atau sekadar mau kenalan? Drop pesan kamu di bawah ya!
+            Untuk kerja sama, bantuan pemasangan di server sekolah, atau
+            pertanyaan lain, kirim pesan melalui formulir ini.
           </p>
         </div>
       </div>
 
       <div className="mx-auto max-w-4xl px-6 lg:px-8 mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-1 space-y-4">
-          <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm text-center md:text-left space-y-4">
+          <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm text-center md:text-left space-y-4">
             <div className="w-20 h-20 bg-teal-100 text-teal-600 rounded-2xl flex items-center justify-center mx-auto md:mx-0">
               <User size={40} strokeWidth={1.5} />
             </div>
@@ -82,7 +82,7 @@ export default function KontakPengembangPage() {
 
         <div className="md:col-span-2">
           {isSubmitted ? (
-            <div className="bg-white rounded-3xl p-8 border border-emerald-100 shadow-xl shadow-emerald-500/5 text-center space-y-6 animate-pop-in">
+            <div className="bg-white rounded-2xl p-8 border border-emerald-100 shadow-xl text-center space-y-6 animate-pop-in">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                 <CheckCircle size={36} />
               </div>
@@ -104,7 +104,7 @@ export default function KontakPengembangPage() {
                 </button>
                 <Link
                   href="/"
-                  className="flex-1 px-5 py-3 bg-linear-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-bold rounded-xl text-sm text-center transition-colors shadow-lg shadow-teal-600/20"
+                  className="flex-1 px-5 py-3 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-sm text-center transition-colors"
                 >
                   Beranda
                 </Link>
@@ -113,7 +113,7 @@ export default function KontakPengembangPage() {
           ) : (
             <form
               onSubmit={handleSubmit}
-              className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100 space-y-5"
+              className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100 space-y-5"
             >
               <div className="space-y-2">
                 <label className="text-sm font-bold text-gray-700">
@@ -187,7 +187,7 @@ export default function KontakPengembangPage() {
                 </Link>
                 <button
                   type="submit"
-                  className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-linear-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-extrabold rounded-xl text-sm transition-all shadow-xl shadow-teal-600/10"
+                  className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-sm transition-all"
                 >
                   <Send size={16} /> Kirim
                 </button>

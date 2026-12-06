@@ -48,7 +48,7 @@ export default function ActivateAcademicModal({
           </button>
         </div>
 
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-teal-100 text-teal-600">
           <Power size={32} />
         </div>
 
@@ -85,7 +85,7 @@ export default function ActivateAcademicModal({
           <button
             onClick={handleActivate}
             disabled={isSubmitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-indigo-700 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 disabled:opacity-50"
           >
             <Power size={18} />
             {isSubmitting ? (

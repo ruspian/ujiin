@@ -140,7 +140,7 @@ export default function KenaikanKelasClient({
           </h3>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-gray-500 uppercase">
+            <label className="text-xs font-bold text-gray-500">
               Kelas Asal
             </label>
             <select
@@ -158,7 +158,7 @@ export default function KenaikanKelasClient({
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-bold text-gray-500 uppercase block">
+            <label className="text-xs font-bold text-gray-500 block">
               Aksi Transisi
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -189,7 +189,7 @@ export default function KenaikanKelasClient({
 
           {actionType === "NAIK_KELAS" && (
             <div className="space-y-1 animate-in fade-in duration-200">
-              <label className="text-xs font-bold text-gray-500 uppercase">
+              <label className="text-xs font-bold text-gray-500">
                 Kelas Tujuan
               </label>
               <select
@@ -207,7 +207,7 @@ export default function KenaikanKelasClient({
                   ))}
               </select>
               {tujuanActiveCount > 0 && (
-                <p className="mt-1.5 flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 p-2 text-[11px] font-medium text-amber-800">
+                <p className="mt-1.5 flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs font-medium text-amber-800">
                   <AlertTriangle size={14} className="mt-0.5 shrink-0" />
                   Kelas tujuan masih berisi {tujuanActiveCount} siswa aktif.
                   Pastikan kelas tertinggi sudah diluluskan lebih dulu agar
@@ -218,7 +218,7 @@ export default function KenaikanKelasClient({
           )}
 
           {isFinalLevel && (
-            <p className="flex items-start gap-1.5 rounded-lg border border-rose-200 bg-rose-50 p-2 text-[11px] font-medium text-rose-800">
+            <p className="flex items-start gap-1.5 rounded-lg border border-rose-200 bg-rose-50 p-2 text-xs font-medium text-rose-800">
               <GraduationCap size={14} className="mt-0.5 shrink-0" />
               Ini kelas tingkat akhir. Siswa yang diluluskan tidak dihapus:
               data dan riwayat nilainya tetap tersimpan, hanya tidak bisa login
@@ -295,13 +295,13 @@ export default function KenaikanKelasClient({
           ) : (
             <div className="overflow-x-auto max-h-120 overflow-y-auto">
               <table className="w-full min-w-[560px] text-left text-xs border-collapse">
-                <thead className="bg-gray-50 text-gray-500 uppercase font-bold sticky top-0 z-10 shadow-[0_1px_0_0_#e5e7eb]">
+                <thead className="bg-gray-50 text-gray-500 font-bold sticky top-0 z-10 shadow-[0_1px_0_0_#e5e7eb]">
                   <tr>
                     <th className="p-4 w-12 text-center">
                       <button
                         type="button"
                         onClick={handleSelectAll}
-                        className="text-teal-600 hover:scale-105 transition-transform"
+                        className="text-teal-600 transition-transform"
                       >
                         {selectedIds.length === filteredStudents.length &&
                         filteredStudents.length > 0 ? (
@@ -358,7 +358,7 @@ export default function KenaikanKelasClient({
 
       {isConfirmModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md animate-in zoom-in-95 duration-200 rounded-3xl bg-white p-6 shadow-2xl ring-1 ring-gray-200">
+          <div className="w-full max-w-md animate-in zoom-in-95 duration-200 rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-gray-200">
             <div className="mb-4 flex items-start justify-between">
               <div
                 className={`flex h-14 w-14 items-center justify-center rounded-full ${
@@ -378,7 +378,7 @@ export default function KenaikanKelasClient({
               </button>
             </div>
 
-            <h2 className="text-xl font-black text-gray-900 mb-2">
+            <h2 className="text-xl font-bold text-gray-900 mb-2">
               Konfirmasi{" "}
               {actionType === "NAIK_KELAS" ? "Kenaikan Kelas" : "Kelulusan"}
             </h2>

@@ -60,13 +60,9 @@ export default async function TeacherBankSoalPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Soal Saya</h1>
-          <p className="text-sm font-medium text-gray-500 mt-1">
-            Kelola kumpulan pertanyaan untuk ujian berdasarkan mata pelajaran
-            yang Anda ampu.
-          </p>
         </div>
       </div>
 

@@ -30,7 +30,7 @@ export default function AdminDashboard() {
 
         <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-100 text-teal-600">
               <School size={24} />
             </div>
             <div>

@@ -110,7 +110,7 @@ export default function Kelas({
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+            <thead className="bg-gray-50 text-xs text-gray-500">
               <tr>
                 <th className="px-6 py-4 font-semibold">Tingkat</th>
                 <th className="px-6 py-4 font-semibold">Nama Kelas</th>
@@ -126,7 +126,7 @@ export default function Kelas({
                     className="hover:bg-gray-50/50 transition-colors"
                   >
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
+                      <span className="inline-flex items-center rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-teal-700">
                         Kelas {cls.level}
                       </span>
                     </td>
@@ -167,11 +167,11 @@ export default function Kelas({
                 <tr>
                   <td colSpan={4} className="p-10 text-center">
                     <div className="flex flex-col items-center justify-center space-y-4">
-                      <div className="flex h-20 w-20 items-center justify-center rounded-[2rem] bg-gray-50 text-gray-400">
+                      <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gray-50 text-gray-400">
                         <School size={32} />
                       </div>
                       <div className="space-y-1">
-                        <p className="text-xl font-black text-gray-900">
+                        <p className="text-xl font-bold text-gray-900">
                           Kelas tidak ditemukan
                         </p>
                         <p className="text-sm font-medium text-gray-500">

@@ -45,7 +45,7 @@ export default function SchoolProfileForm({
     <form action={clientAction} className="space-y-6">
       <div className="grid grid-cols-1 gap-6">
         <div className="space-y-4">
-          <h3 className="text-sm font-semibold text-teal-600 uppercase tracking-wider">
+          <h3 className="text-sm font-semibold text-teal-600">
             Informasi Lembaga
           </h3>
           <div>

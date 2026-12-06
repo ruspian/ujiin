@@ -32,7 +32,7 @@ export default function FilterRekap({
   return (
     <div className="flex flex-col md:flex-row items-end gap-4">
       <div className="w-full">
-        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+        <label className="block text-xs font-bold text-gray-700 mb-2">
           Tahun Ajaran
         </label>
         <select
@@ -52,7 +52,7 @@ export default function FilterRekap({
       </div>
 
       <div className="w-full">
-        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+        <label className="block text-xs font-bold text-gray-700 mb-2">
           Mata Pelajaran
         </label>
         <select
@@ -72,7 +72,7 @@ export default function FilterRekap({
       </div>
 
       <div className="w-full">
-        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+        <label className="block text-xs font-bold text-gray-700 mb-2">
           Kelas
         </label>
         <select

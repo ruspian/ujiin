@@ -77,7 +77,7 @@ export default function ResetPasswordModal({
             </p>
 
             <div className="mb-6 flex items-center justify-between rounded-xl border-2 border-dashed border-emerald-500 bg-emerald-50 p-4">
-              <span className="text-2xl font-black tracking-widest text-emerald-700">
+              <span className="text-2xl font-bold text-emerald-700">
                 {newPassword}
               </span>
               <button

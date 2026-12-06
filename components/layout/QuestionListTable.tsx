@@ -65,7 +65,7 @@ export default function QuestionListTable({
       {selectedIds.length > 0 && (
         <div className="p-3 bg-red-50 border-b border-red-100 flex justify-between items-center animate-in slide-in-from-top duration-300">
           <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white">
               {selectedIds.length}
             </span>
             <span className="text-sm font-bold text-red-700">
@@ -121,7 +121,7 @@ export default function QuestionListTable({
             <div className="flex-1 min-w-0">
               <RichTextReadOnly content={q.text} />
 
-              <span className="text-blue-600 text-[10px] font-bold bg-blue-50 px-2 py-1 rounded-md uppercase tracking-wider border border-blue-100">
+              <span className="text-blue-600 text-xs font-bold bg-blue-50 px-2 py-1 rounded-md border border-blue-100">
                 {q.type === "MULTIPLE_CHOICE" && "Pilihan Ganda"}
                 {q.type === "MULTIPLE_CHOICE_COMPLEX" &&
                   "Pilihan Ganda Kompleks"}
@@ -130,7 +130,7 @@ export default function QuestionListTable({
                 {q.type === "TRUE_FALSE" && "Benar / Salah"}
               </span>
 
-              <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px]">
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
                 <div className="flex items-start gap-2 w-full">
                   <span className="text-gray-500 font-medium mt-1 shrink-0">
                     Jawaban:
@@ -162,7 +162,7 @@ export default function QuestionListTable({
                                   <RichTextReadOnly content={p.right} />
                                 </div>
 
-                                <span className="text-[10px] font-bold bg-green-100 text-green-800 px-2 py-0.5 rounded-md shrink-0 mt-2">
+                                <span className="text-xs font-bold bg-green-100 text-green-800 px-2 py-0.5 rounded-md shrink-0 mt-2">
                                   +{p.point}
                                 </span>
                               </div>

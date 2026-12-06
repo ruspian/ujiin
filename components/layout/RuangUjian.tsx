@@ -14,6 +14,7 @@ import {
   HelpCircle,
   Wifi,
   WifiOff,
+  Megaphone,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -479,9 +480,9 @@ export default function RuangUjian({
             role="alert"
             className="shrink-0 z-20 flex items-start gap-3 bg-amber-500 px-4 py-3 text-white shadow-md"
           >
-            <span className="mt-0.5 text-lg leading-none">📢</span>
+            <Megaphone size={18} className="mt-0.5 shrink-0" />
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-black uppercase tracking-widest opacity-90">
+              <p className="text-xs font-bold opacity-90">
                 Pengumuman Pengawas
               </p>
               <p className="text-sm font-bold wrap-break-words">
@@ -491,7 +492,7 @@ export default function RuangUjian({
             <button
               type="button"
               onClick={() => setAnnouncement(null)}
-              className="shrink-0 rounded-lg bg-white/20 px-3 py-1 text-xs font-black hover:bg-white/30"
+              className="shrink-0 rounded-lg bg-white/20 px-3 py-1 text-xs font-bold hover:bg-white/30"
             >
               Tutup
             </button>
@@ -506,7 +507,7 @@ export default function RuangUjian({
               <h2 className="text-sm font-bold text-gray-900 leading-none line-clamp-1">
                 {subjectName}
               </h2>
-              <p className="text-[10px] text-gray-500 mt-1 uppercase font-bold tracking-wider flex items-center gap-2">
+              <p className="text-xs text-gray-500 mt-1 font-bold flex items-center gap-2">
                 {examName}
                 {sync.syncState === "saving" && (
                   <span className="text-blue-500 animate-pulse">
@@ -524,7 +525,7 @@ export default function RuangUjian({
 
           <div className="flex items-center gap-4">
             <div
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs tracking-wide transition-colors shadow-sm ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-colors shadow-sm ${
                 !isOnline
                   ? "bg-red-100 text-red-600 border border-red-200 animate-pulse"
                   : sync.connection === "unstable"
@@ -554,7 +555,7 @@ export default function RuangUjian({
             </div>
 
             <div
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl font-bold font-mono tracking-wider transition-colors ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl font-bold font-mono transition-colors ${
                 isTimeCritical
                   ? "bg-red-100 text-red-600 animate-pulse"
                   : "bg-gray-100 text-gray-700"
@@ -590,10 +591,10 @@ export default function RuangUjian({
               <div className="max-w-3xl mx-auto">
                 <div className="flex justify-between items-center mb-6 sm:mb-8">
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="px-3 py-1 bg-gray-900 text-white rounded-lg text-xs font-bold uppercase tracking-widest">
+                    <div className="px-3 py-1 bg-gray-900 text-white rounded-lg text-xs font-bold">
                       No. {currentIndex + 1}
                     </div>
-                    <div className="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-[10px] font-bold uppercase">
+                    <div className="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-xs font-bold">
                       {currentQuestion.type === "MULTIPLE_CHOICE" &&
                         "Pilihan Ganda"}
                       {currentQuestion.type === "MULTIPLE_CHOICE_COMPLEX" &&
@@ -689,9 +690,9 @@ export default function RuangUjian({
                         >) || {};
 
                       return (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 bg-gray-50 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-gray-200">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 bg-gray-50 p-4 sm:p-6 rounded-2xl sm:rounded-2xl border border-gray-200">
                           <div className="space-y-2 sm:space-y-3">
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest sm:mb-2">
+                            <p className="text-xs font-bold text-gray-400 sm:mb-2">
                               1. Pilih Kiri
                             </p>
                             {matchOpts.left.map((l, i) => {
@@ -726,7 +727,7 @@ export default function RuangUjian({
 
                                   {isAnswered && (
                                     <div className="mt-2 pt-2 border-t border-emerald-200/50 flex flex-col gap-1.5">
-                                      <div className="flex items-start gap-2 text-emerald-700 font-bold bg-emerald-100/50 p-2 rounded text-[10px] sm:text-xs">
+                                      <div className="flex items-start gap-2 text-emerald-700 font-bold bg-emerald-100/50 p-2 rounded text-xs sm:text-xs">
                                         <span className="shrink-0 mt-0.5">
                                           ➔
                                         </span>
@@ -753,7 +754,7 @@ export default function RuangUjian({
                           </div>
 
                           <div className="space-y-2 sm:space-y-3 mt-4 sm:mt-0">
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest sm:mb-2">
+                            <p className="text-xs font-bold text-gray-400 sm:mb-2">
                               2. Pasangkan Kanan
                             </p>
                             {matchOpts.right.map((r, i) => {
@@ -795,7 +796,7 @@ export default function RuangUjian({
 
                   {currentQuestion.type === "ESSAY" && (
                     <textarea
-                      className="w-full p-4 sm:p-6 bg-gray-50 border-2 border-gray-100 rounded-2xl sm:rounded-3xl text-sm focus:bg-white focus:border-blue-500 transition-all outline-none min-h-37.5 sm:min-h-50"
+                      className="w-full p-4 sm:p-6 bg-gray-50 border-2 border-gray-100 rounded-2xl sm:rounded-2xl text-sm focus:bg-white focus:border-blue-500 transition-all outline-none min-h-37.5 sm:min-h-50"
                       placeholder="Ketik jawaban Anda..."
                       onPaste={(e) => e.preventDefault()}
                       onDrop={(e) => e.preventDefault()}
@@ -876,7 +877,7 @@ export default function RuangUjian({
           </div>
 
           <div className="w-80 bg-white border-l border-gray-200 p-6 hidden lg:flex flex-col h-full shrink-0 shadow-lg z-10">
-            <h3 className="text-sm font-black text-gray-900 uppercase tracking-tighter mb-6 flex items-center gap-2">
+            <h3 className="text-sm font-bold text-gray-900 tracking-tighter mb-6 flex items-center gap-2">
               <LayoutGrid size={18} className="text-blue-600" /> Daftar Soal
             </h3>
 
@@ -896,7 +897,7 @@ export default function RuangUjian({
                   <button
                     key={q.id}
                     onClick={() => handleNavigate(i)}
-                    className={`h-11 rounded-xl text-xs font-black transition-all flex items-center justify-center border-2 ${
+                    className={`h-11 rounded-xl text-xs font-bold transition-all flex items-center justify-center border-2 ${
                       isActive
                         ? "border-blue-600 bg-blue-600 text-white shadow-lg shadow-blue-200"
                         : isAnswered
@@ -944,7 +945,7 @@ export default function RuangUjian({
                       handleNavigate(i);
                       setShowMobileNav(false);
                     }}
-                    className={`aspect-square rounded-lg text-xs font-black flex items-center justify-center border-2 ${
+                    className={`aspect-square rounded-lg text-xs font-bold flex items-center justify-center border-2 ${
                       currentIndex === i
                         ? "border-blue-600 bg-blue-600 text-white"
                         : isAnswered
@@ -962,7 +963,7 @@ export default function RuangUjian({
 
         {isSubmitting && (
           <div className="fixed inset-0 z-150 flex items-center justify-center bg-white/90 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-sm rounded-3xl bg-white p-8 text-center shadow-2xl border border-gray-100">
+            <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-2xl border border-gray-100">
               <Loader2
                 size={40}
                 className="mx-auto mb-4 animate-spin text-blue-600"
@@ -981,7 +982,7 @@ export default function RuangUjian({
 
         {showConfirmModal && (
           <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-md animate-in fade-in zoom-in-95 rounded-3xl bg-white p-6 shadow-2xl text-center">
+            <div className="w-full max-w-md animate-in fade-in zoom-in-95 rounded-2xl bg-white p-6 shadow-2xl text-center">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-600 mb-4">
                 <HelpCircle size={32} />
               </div>
@@ -1012,14 +1013,14 @@ export default function RuangUjian({
 
         {violationData && (
           <div className="fixed inset-0 z-200 flex items-center justify-center bg-red-950/80 p-4 backdrop-blur-md">
-            <div className="w-full max-w-md animate-in zoom-in rounded-3xl bg-white p-8 shadow-2xl text-center border-4 border-red-500">
+            <div className="w-full max-w-md animate-in zoom-in rounded-2xl bg-white p-8 shadow-2xl text-center border-4 border-red-500">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-red-100 text-red-600 mb-4 ring-8 ring-red-50">
                 <AlertTriangle size={40} />
               </div>
 
               {violationData.isKicked ? (
                 <>
-                  <h2 className="text-2xl font-black text-gray-900 mb-2 uppercase">
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">
                     Ujian Dibatalkan!
                   </h2>
                   <p className="text-gray-600 font-medium mb-6">
@@ -1038,14 +1039,14 @@ export default function RuangUjian({
                 </>
               ) : (
                 <>
-                  <h2 className="text-xl font-black text-gray-900 mb-1 uppercase">
+                  <h2 className="text-xl font-bold text-gray-900 mb-1">
                     Peringatan Kecurangan!
                   </h2>
                   <p className="text-sm text-red-600 font-bold mb-4">
                     Pelanggaran ke: {violationData.count} dari {MAX_VIOLATION}
                   </p>
                   <div className="bg-gray-50 rounded-xl p-4 mb-6 border border-gray-100 text-left">
-                    <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-1">
+                    <p className="text-xs text-gray-500 font-bold mb-1">
                       Aktivitas Terdeteksi:
                     </p>
                     <p className="text-sm font-semibold text-gray-800">

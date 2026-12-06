@@ -164,9 +164,9 @@ export default function JadwalUjian({
 
         <button
           onClick={() => router.push("/admin/jadwal/buat")}
-          className="flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 transition-all active:scale-95"
+          className="btn btn-primary"
         >
-          <Plus size={18} /> Buat Jadwal
+          <Plus size={16} /> Buat Jadwal
         </button>
       </div>
 
@@ -179,8 +179,8 @@ export default function JadwalUjian({
 
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+          <table className="block w-full text-left text-sm md:table md:min-w-[760px]">
+            <thead className="hidden bg-gray-50 text-xs text-gray-500 md:table-header-group">
               <tr>
                 <th className="px-6 py-4 font-semibold w-[35%]">
                   Informasi Ujian
@@ -190,19 +190,19 @@ export default function JadwalUjian({
                 <th className="px-6 py-4 font-semibold text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="block divide-y divide-gray-200 md:table-row-group md:divide-gray-100">
               {exams.length > 0 ? (
                 exams.map((item) => (
                   <tr
                     key={item.id}
-                    className="hover:bg-gray-50/50 transition-colors"
+                    className="block hover:bg-gray-50/50 md:table-row"
                   >
-                    <td className="px-6 py-4">
+                    <td className="block px-4 py-3 md:table-cell md:px-6 md:py-4">
                       <div className="font-bold text-gray-900 mb-1 text-base">
                         {item.title}
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                        <span className="inline-flex items-center rounded bg-indigo-50 px-1.5 py-0.5 font-medium text-indigo-700">
+                        <span className="badge badge-teal">
                           {item.examType.code}
                         </span>
                         <span>•</span>
@@ -212,12 +212,12 @@ export default function JadwalUjian({
                       </div>
 
                       <div className="mt-3 flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                        <span className="text-xs font-bold text-gray-400">
                           Token:
                         </span>
                         {item.token ? (
                           <div className="flex items-center gap-1.5">
-                            <code className="bg-teal-50 text-teal-700 font-black tracking-[0.15em] px-2 py-0.5 rounded text-xs border border-teal-100">
+                            <code className="bg-teal-50 text-teal-700 font-bold tracking-[0.15em] px-2 py-0.5 rounded text-xs border border-teal-100">
                               {item.token}
                             </code>
                             <button
@@ -256,7 +256,7 @@ export default function JadwalUjian({
                           <button
                             onClick={() => handleGenerateToken(item.id)}
                             disabled={loadingTokenId === item.id}
-                            className="flex items-center gap-1 text-[10px] bg-gray-100 hover:bg-gray-200 text-gray-600 px-2 py-0.5 rounded font-bold transition-colors disabled:opacity-50"
+                            className="flex items-center gap-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-2 py-0.5 rounded font-bold transition-colors disabled:opacity-50"
                           >
                             {loadingTokenId === item.id ? (
                               <Loader2 size={12} className="animate-spin" />
@@ -269,16 +269,16 @@ export default function JadwalUjian({
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 text-gray-600 align-top">
+                    <td className="block px-4 py-3 md:table-cell md:px-6 md:py-4 text-gray-600 align-top">
                       <div className="flex flex-col gap-2 mt-1">
                         <div className="flex items-center gap-1.5 text-xs font-medium">
                           <CalendarClock
                             size={14}
-                            className="text-teal-600 shrink-0"
+                            className="text-gray-400 shrink-0"
                           />
                           <span>{formatDateTime(item.startTime)}</span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs font-medium text-red-500">
+                        <div className="flex items-center gap-1.5 text-xs font-medium">
                           <Clock size={14} className="shrink-0" />
                           <span>Batas: {formatDateTime(item.endTime)}</span>
                         </div>
@@ -293,19 +293,19 @@ export default function JadwalUjian({
                               {item.supervisor.name}
                             </span>
                           ) : (
-                            <span className="font-medium italic text-orange-500">
+                            <span className="badge badge-amber">
                               Belum Ditugaskan
                             </span>
                           )}
                         </div>
 
-                        <div className="inline-flex items-center justify-center rounded-lg bg-gray-100 px-2 py-1 text-xs font-bold text-gray-700 w-max mt-1 border border-gray-200">
+                        <div className="badge mt-1 w-max">
                           Durasi: {item.duration} Menit
                         </div>
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 align-top">
+                    <td className="block px-4 py-3 md:table-cell md:px-6 md:py-4 align-top">
                       <div className="flex flex-col gap-3 mt-1">
                         <div className="flex items-start gap-1.5 text-xs text-gray-600">
                           <Users
@@ -316,7 +316,7 @@ export default function JadwalUjian({
                             {item.classes.map((c) => (
                               <span
                                 key={c.id}
-                                className="bg-gray-100 px-1.5 py-0.5 rounded text-[10px] font-bold text-gray-600 border border-gray-200"
+                                className="badge"
                               >
                                 {c.name}
                               </span>
@@ -325,29 +325,29 @@ export default function JadwalUjian({
                         </div>
                         <div>
                           {item.status === "DRAFT" && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-xs font-bold text-orange-700 border border-orange-100">
-                              <Edit2 size={10} /> DRAFT
+                            <span className="badge badge-amber">
+                              <Edit2 size={10} /> Draf
                             </span>
                           )}
                           {item.status === "PUBLISHED" && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-700 border border-teal-100">
-                              <CheckCircle2 size={10} /> PUBLISHED
+                            <span className="badge badge-teal">
+                              <CheckCircle2 size={10} /> Terbit
                             </span>
                           )}
                           {item.status === "COMPLETED" && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 border border-blue-100">
-                              <CheckCircle2 size={10} /> SELESAI
+                            <span className="badge">
+                              <CheckCircle2 size={10} /> Selesai
                             </span>
                           )}
                         </div>
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 text-right align-top">
+                    <td className="block px-4 py-3 md:table-cell md:px-6 md:py-4 text-left align-top md:text-right">
                       <div className="flex justify-end gap-2 mt-1">
                         <button
                           title="Input Soal"
-                          className="rounded-lg border-2 border-teal-100 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-700 hover:bg-teal-100 transition-colors"
+                          className="btn btn-secondary px-2.5 py-1 text-xs"
                         >
                           {item._count.questions} Soal
                         </button>
@@ -376,7 +376,7 @@ export default function JadwalUjian({
                 ))
               ) : (
                 <tr>
-                  <td colSpan={4} className="p-16 text-center">
+                  <td colSpan={4} className="block p-8 text-center md:table-cell md:p-16">
                     <div className="flex flex-col items-center justify-center">
                       <CalendarClock size={40} className="text-gray-300 mb-3" />
                       <p className="text-gray-500 font-medium">
