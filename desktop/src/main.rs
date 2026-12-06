@@ -7,6 +7,7 @@ mod api;
 mod app;
 mod brand;
 mod cache;
+mod crash;
 mod export;
 mod forms;
 mod imports;
@@ -29,6 +30,7 @@ fn window_icon() -> eframe::egui::IconData {
 }
 
 fn main() -> eframe::Result {
+    crash::pasang();
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_title("Ujiin Guru")
