@@ -7,11 +7,17 @@ export default async function DaftarMonitoringPage() {
   const session = await auth();
   if (!session?.user || session.user.role !== "GURU") redirect("/login");
 
+  // Hanya jadwal yang sedang berlangsung; yang sudah lewat / belum mulai
+  // disembunyikan supaya pengawas tidak bingung.
+  const now = new Date();
+
   const supervisedExams = await prisma.exam.findMany({
     where: {
       supervisorId: session.user.id,
       status: { not: "COMPLETED" },
       academicYear: { active: true },
+      startTime: { lte: now },
+      endTime: { gte: now },
     },
     include: {
       subject: true,

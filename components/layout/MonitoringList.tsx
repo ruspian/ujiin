@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   Monitor,
@@ -20,7 +21,15 @@ import { MonitoringListProps } from "@/types/monitoring";
 import { formatDayMonth, formatTimeWithOutSeconds } from "@/lib/formatDateTime";
 
 export default function MonitoringList({ exams }: MonitoringListProps) {
+  const router = useRouter();
   const [loadingTokenId, setLoadingTokenId] = useState<string | null>(null);
+
+  // Daftar hanya memuat jadwal yang sedang berjalan, jadi segarkan tiap menit
+  // agar jadwal baru muncul / yang selesai hilang tanpa reload manual.
+  useEffect(() => {
+    const timer = setInterval(() => router.refresh(), 60_000);
+    return () => clearInterval(timer);
+  }, [router]);
   const [copiedTokenId, setCopiedTokenId] = useState<string | null>(null);
 
   const handleGenerateToken = async (examId: string) => {
@@ -53,10 +62,10 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
       <div className="py-20 text-center bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
         <Monitor size={48} className="mx-auto text-gray-300 mb-4" />
         <p className="text-gray-500 font-bold text-lg">
-          Anda tidak memiliki tugas pengawasan.
+          Tidak ada jadwal pengawasan yang sedang berlangsung.
         </p>
         <p className="text-gray-400 text-sm mt-1">
-          Silakan hubungi Admin jika terdapat kesalahan jadwal.
+          Jadwal yang sudah lewat atau belum dimulai tidak ditampilkan.
         </p>
       </div>
     );

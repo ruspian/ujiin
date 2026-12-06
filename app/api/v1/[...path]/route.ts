@@ -63,10 +63,14 @@ async function dashboard({ user }: Ctx) {
 }
 
 async function monitoringList({ user }: Ctx) {
+  const now = new Date();
   const exams = await prisma.exam.findMany({
     where: {
       status: { not: "COMPLETED" },
       academicYear: { active: true },
+      // hanya jadwal yang sedang berlangsung
+      startTime: { lte: now },
+      endTime: { gte: now },
       ...(user.role === "ADMIN" ? {} : { supervisorId: user.id }),
     },
     include: {
