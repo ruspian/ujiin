@@ -58,7 +58,7 @@ const STEPS: Record<Exclude<Role, "template">, { title: string; body: React.Reac
     },
     {
       title: "Simpan dokumen",
-      body: <>Klik <b>Simpan PDF</b> pada daftar hadir dan berita acara. <b>Unduh Word</b> tersedia bila perlu diedit.</>,
+      body: <>Paling mudah: klik <b>Simpan PDF Gabungan</b> untuk satu file berisi berita acara dan daftar hadir. Tombol <b>Simpan PDF</b> dan <b>Unduh Word</b> per dokumen tetap ada.</>,
     },
   ],
   siswa: [

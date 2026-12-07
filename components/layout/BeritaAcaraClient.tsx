@@ -138,6 +138,28 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
     }
   };
 
+  /** Berita acara + daftar hadir dijadikan satu file PDF (berita acara dulu, daftar hadir sebagai lampiran). */
+  const makeCombined = async () => {
+    setBusy("GABUNGAN-pdf");
+    try {
+      const saved = await saveBeritaAcaraData(examId, values);
+      if (!saved.success) return toast.error(saved.message);
+      const [report, roster] = await Promise.all([
+        buildExamDocument(examId, "BERITA_ACARA"),
+        buildExamDocument(examId, "ABSENSI"),
+      ]);
+      if (!report.success) return toast.error(report.message);
+      if (!roster.success) return toast.error(roster.message);
+      await downloadPdfFromDocx([report.base64, roster.base64], `${report.fileName}-lengkap`);
+      toast.success("PDF gabungan tersimpan.");
+    } catch (error) {
+      console.error(error);
+      toast.error("Gagal membuat dokumen. Coba lagi.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* PENGAWAS */}
@@ -353,6 +375,25 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
                 Simpan isian
               </button>
               <DocButtons kind="BERITA_ACARA" enabled busy={busy} onMake={makeDocument} />
+            </div>
+            <div className="rounded-xl border border-teal-100 bg-teal-50 p-3">
+              <button
+                type="button"
+                disabled={!form?.hasAbsensiTemplate || busy !== null}
+                onClick={makeCombined}
+                className="btn btn-primary"
+              >
+                {busy === "GABUNGAN-pdf" ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <FileText size={16} />
+                )}
+                Simpan PDF Gabungan (Berita Acara + Daftar Hadir)
+              </button>
+              <p className="mt-2 text-xs text-teal-900">
+                Satu file untuk dicetak: berita acara lalu daftar hadir.
+                {!form?.hasAbsensiTemplate && " Aktifkan template daftar hadir di menu admin dulu."}
+              </p>
             </div>
           </div>
         )}

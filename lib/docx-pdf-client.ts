@@ -63,83 +63,89 @@ export const downloadDocx = (base64: string, fileName: string) =>
     `${fileName}.docx`,
   );
 
-export async function downloadPdfFromDocx(base64: string, fileName: string) {
+/**
+ * Satu atau beberapa .docx (base64) dijadikan SATU file PDF; berkas disusun
+ * berurutan (mis. daftar hadir lalu berita acara).
+ */
+export async function downloadPdfFromDocx(sources: string | string[], fileName: string) {
+  const list = Array.isArray(sources) ? sources : [sources];
   const [{ renderAsync }, { default: html2canvas }, { jsPDF }] = await Promise.all([
     import("docx-preview"),
     import("html2canvas"),
     import("jspdf"),
   ]);
 
-  const host = document.createElement("div");
-  host.style.cssText = "position:fixed;left:-10000px;top:0;background:#fff;";
-  document.body.appendChild(host);
+  const doc: { pdf: InstanceType<typeof jsPDF> | null } = { pdf: null };
+  const addSlice = (
+    canvas: HTMLCanvasElement,
+    scale: number,
+    fromY: number,
+    toY: number,
+    width: number,
+    pageHeight: number,
+  ) => {
+    const slice = document.createElement("canvas");
+    slice.width = canvas.width;
+    slice.height = Math.round(pageHeight * scale);
+    const ctx = slice.getContext("2d");
+    if (!ctx) throw new Error("Kanvas tidak tersedia");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, slice.width, slice.height);
+    const srcY = Math.round(fromY * scale);
+    const srcH = Math.min(Math.round((toY - fromY) * scale), canvas.height - srcY);
+    ctx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
 
-  try {
-    await renderAsync(base64ToBuffer(base64), host, undefined, {
-      inWrapper: false,
-      breakPages: true,
-      ignoreLastRenderedPageBreak: false,
-    });
-
-    const pages = Array.from(host.querySelectorAll<HTMLElement>("section.docx"));
-    if (pages.length === 0) throw new Error("Dokumen kosong");
-
-    const doc: { pdf: InstanceType<typeof jsPDF> | null } = { pdf: null };
-    const addSlice = (
-      canvas: HTMLCanvasElement,
-      scale: number,
-      fromY: number,
-      toY: number,
-      width: number,
-      pageHeight: number,
-    ) => {
-      const slice = document.createElement("canvas");
-      slice.width = canvas.width;
-      slice.height = Math.round(pageHeight * scale);
-      const ctx = slice.getContext("2d");
-      if (!ctx) throw new Error("Kanvas tidak tersedia");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, slice.width, slice.height);
-      const srcY = Math.round(fromY * scale);
-      const srcH = Math.min(Math.round((toY - fromY) * scale), canvas.height - srcY);
-      ctx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
-
-      if (!doc.pdf) {
-        doc.pdf = new jsPDF({
-          unit: "px",
-          format: [width, pageHeight],
-          orientation: width > pageHeight ? "landscape" : "portrait",
-          hotfixes: ["px_scaling"],
-          compress: true,
-        });
-      } else {
-        doc.pdf.addPage([width, pageHeight], width > pageHeight ? "landscape" : "portrait");
-      }
-      doc.pdf.addImage(slice.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, width, pageHeight);
-    };
-
-    for (const page of pages) {
-      const width = page.offsetWidth;
-      const height = page.offsetHeight;
-      const pageHeight = pageHeightOf(page, width);
-      const canvas = await html2canvas(page, {
-        scale: RENDER_SCALE,
-        backgroundColor: "#ffffff",
-        useCORS: true,
-        logging: false,
+    if (!doc.pdf) {
+      doc.pdf = new jsPDF({
+        unit: "px",
+        format: [width, pageHeight],
+        orientation: width > pageHeight ? "landscape" : "portrait",
+        hotfixes: ["px_scaling"],
+        compress: true,
       });
-      const breaks = breakPoints(page);
-      let from = 0;
-      while (from < height - 1) {
-        const limit = from + pageHeight;
-        const to = limit >= height ? height : pickBreak(breaks, from, limit);
-        addSlice(canvas, RENDER_SCALE, from, to, width, pageHeight);
-        from = to;
-      }
+    } else {
+      doc.pdf.addPage([width, pageHeight], width > pageHeight ? "landscape" : "portrait");
     }
-    if (!doc.pdf) throw new Error("Dokumen kosong");
-    triggerDownload(doc.pdf.output("blob"), `${fileName}.pdf`);
-  } finally {
-    host.remove();
+    doc.pdf.addImage(slice.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, width, pageHeight);
+  };
+
+  for (const base64 of list) {
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;background:#fff;";
+    document.body.appendChild(host);
+    try {
+      await renderAsync(base64ToBuffer(base64), host, undefined, {
+        inWrapper: false,
+        breakPages: true,
+        ignoreLastRenderedPageBreak: false,
+      });
+
+      const pages = Array.from(host.querySelectorAll<HTMLElement>("section.docx"));
+      if (pages.length === 0) throw new Error("Dokumen kosong");
+
+      for (const page of pages) {
+        const width = page.offsetWidth;
+        const height = page.offsetHeight;
+        const pageHeight = pageHeightOf(page, width);
+        const canvas = await html2canvas(page, {
+          scale: RENDER_SCALE,
+          backgroundColor: "#ffffff",
+          useCORS: true,
+          logging: false,
+        });
+        const breaks = breakPoints(page);
+        let from = 0;
+        while (from < height - 1) {
+          const limit = from + pageHeight;
+          const to = limit >= height ? height : pickBreak(breaks, from, limit);
+          addSlice(canvas, RENDER_SCALE, from, to, width, pageHeight);
+          from = to;
+        }
+      }
+    } finally {
+      host.remove();
+    }
   }
+  if (!doc.pdf) throw new Error("Dokumen kosong");
+  triggerDownload(doc.pdf.output("blob"), `${fileName}.pdf`);
 }
