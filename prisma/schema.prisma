@@ -132,6 +132,7 @@ model Student {
 
   // Token login lewat QR di kartu ujian (diganti tiap kartu dicetak ulang)
   qrToken       String?   @unique
+  attendances   Attendance[]
   
   classId   String
   class     Class    @relation(fields: [classId], references: [id])
@@ -287,6 +288,11 @@ model Exam {
   announcement       String?
   announcedAt        DateTime?
 
+  // Kode absen (QR + kode manual) yang ditampilkan pengawas
+  attendanceCode     String?       @unique
+  attendances        Attendance[]
+  beritaAcara        BeritaAcara?
+
   authorId        String
   author          User         @relation("ExamAuthor", fields: [authorId], references: [id])
   
@@ -361,4 +367,52 @@ model RateLimit {
   key     String   @id
   count   Int      @default(0)
   resetAt DateTime
+}
+
+
+enum DocTemplateType {
+  ABSENSI
+  BERITA_ACARA
+}
+
+// Template Word (.docx) daftar hadir / berita acara yang diatur admin.
+// Penanda {{NAMA}} dst. diisi otomatis dari data server saat dibuat.
+model DocTemplate {
+  id        String          @id @default(cuid())
+  type      DocTemplateType
+  name      String
+  fileName  String
+  data      Bytes
+  // Penanda yang terdeteksi di template: [{ name, kind: "value" | "loop" | "image" }]
+  tags      Json
+  active    Boolean         @default(false)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([type])
+}
+
+// Tanda tangan absen siswa per ujian (gambar PNG data URL)
+model Attendance {
+  id        String   @id @default(cuid())
+  examId    String
+  exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  signature String
+  signedAt  DateTime @default(now())
+
+  @@unique([examId, studentId])
+  @@index([examId])
+  @@index([studentId])
+}
+
+// Isian berita acara per ujian (kolom sesuai penanda di template)
+model BeritaAcara {
+  id        String   @id @default(cuid())
+  examId    String   @unique
+  exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  data      Json
+  filledBy  String?
+  updatedAt DateTime @updatedAt
 }

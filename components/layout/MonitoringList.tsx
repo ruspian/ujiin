@@ -180,6 +180,12 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
               >
                 Mulai Monitoring
               </Link>
+              <Link
+                href={`/guru/monitoring/${exam.id}/berita-acara`}
+                className="mt-2 flex items-center justify-center w-full px-6 py-3 border-2 border-teal-600 text-teal-700 rounded-xl font-bold hover:bg-teal-50 transition-all active:scale-95 whitespace-nowrap"
+              >
+                Berita Acara & Absen
+              </Link>
             </div>
           </div>
         </div>
