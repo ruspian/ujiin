@@ -8,6 +8,8 @@ type SignaturePadProps = {
   onSubmit: (dataUrl: string) => void;
   onCancel?: () => void;
   submitting?: boolean;
+  /** Teks tombol kirim (bawaan "Kirim"). */
+  submitLabel?: string;
 };
 
 const EXPORT_WIDTH = 480;
@@ -15,7 +17,7 @@ const EXPORT_HEIGHT = 180;
 const MIN_INK_POINTS = 25; // coretan terlalu pendek dianggap belum tanda tangan
 
 /** Kanvas tanda tangan (sentuh / mouse) dengan tombol hapus dan kirim. */
-export default function SignaturePad({ onSubmit, onCancel, submitting = false }: SignaturePadProps) {
+export default function SignaturePad({ onSubmit, onCancel, submitting = false, submitLabel = "Kirim" }: SignaturePadProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const last = useRef<{ x: number; y: number } | null>(null);
@@ -140,7 +142,7 @@ export default function SignaturePad({ onSubmit, onCancel, submitting = false }:
           disabled={!hasInk || submitting}
           className="flex-1 rounded-xl bg-teal-600 px-4 py-3 text-sm font-bold text-white hover:bg-teal-700 disabled:opacity-50"
         >
-          {submitting ? "Mengirim..." : "Kirim"}
+          {submitting ? "Mengirim..." : submitLabel}
         </button>
       </div>
     </div>

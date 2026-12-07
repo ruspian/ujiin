@@ -91,7 +91,7 @@ export async function proxy(request: NextRequest) {
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set(
     "Permissions-Policy",
-    "camera=(), microphone=(), geolocation=(), payment=()",
+    "camera=(self), microphone=(), geolocation=(), payment=()",
   );
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   // CSP ringan (tidak membatasi script/style agar editor soal & KaTeX tetap jalan):

@@ -18,8 +18,9 @@ import {
   saveBeritaAcaraData,
 } from "@/actions/berita-acara";
 import { downloadDocx, downloadPdfFromDocx } from "@/lib/docx-pdf-client";
-import { REPLACEMENT_KEY, humanizeField, isLongField } from "@/lib/doc-fields";
+import { REPLACEMENT_KEY, SIGNATURE_KEY, humanizeField, isLongField } from "@/lib/doc-fields";
 import QrImage from "./QrImage";
+import SignaturePad from "./SignaturePad";
 
 type AttendanceState = Extract<Awaited<ReturnType<typeof getAttendanceState>>, { success: true }>;
 type FormState = Extract<Awaited<ReturnType<typeof getBeritaAcaraForm>>, { success: true }>;
@@ -70,6 +71,7 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
   const [form, setForm] = useState<FormState | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [signing, setSigning] = useState(false);
   const [replaced, setReplaced] = useState(false);
 
   const refreshAttendance = useCallback(async () => {
@@ -176,6 +178,49 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
               </span>
             </label>
           )}
+          <div className="mt-4">
+            <span className="mb-1 block text-sm font-semibold text-gray-700">
+              Tanda tangan pengawas
+            </span>
+            {values[SIGNATURE_KEY] && !signing ? (
+              <div className="flex flex-wrap items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={values[SIGNATURE_KEY]}
+                  alt="Tanda tangan pengawas"
+                  className="h-20 rounded-lg border border-gray-200 bg-white"
+                />
+                <button type="button" onClick={() => setSigning(true)} className="btn btn-secondary">
+                  Ganti
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setValues({ ...values, [SIGNATURE_KEY]: "" })}
+                  className="btn btn-secondary"
+                >
+                  Hapus
+                </button>
+              </div>
+            ) : signing ? (
+              <div className="md:max-w-md">
+                <SignaturePad
+                  submitLabel="Pakai tanda tangan ini"
+                  onCancel={() => setSigning(false)}
+                  onSubmit={(png) => {
+                    setValues({ ...values, [SIGNATURE_KEY]: png });
+                    setSigning(false);
+                  }}
+                />
+              </div>
+            ) : (
+              <button type="button" onClick={() => setSigning(true)} className="btn btn-secondary">
+                Tanda tangan
+              </button>
+            )}
+            <span className="mt-1 block text-xs text-gray-400">
+              Muncul di berita acara dan daftar hadir bila templatenya memakai {"{{%TTD_PENGAWAS}}"}. Klik Simpan setelah menandatangani.
+            </span>
+          </div>
           <button
             type="button"
             onClick={saveForm}

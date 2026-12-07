@@ -213,7 +213,7 @@ const signBlock = new Table({
         }),
         new TableCell({
           borders: NO_BORDERS,
-          children: [line("Banuroja, {{TANGGAL_LENGKAP}}"), line("Pengawas Bilik"), line(""), line(""), line(""), line("{{PENGAWAS}}", { bold: true }), line("NIP. {{NIP_PENGAWAS}}")],
+          children: [line("Banuroja, {{TANGGAL_LENGKAP}}"), line("Pengawas Bilik"), line("{{%TTD_PENGAWAS}}"), line(""), line(""), line("{{PENGAWAS}}", { bold: true }), line("NIP. {{NIP_PENGAWAS}}")],
         }),
       ],
     }),
