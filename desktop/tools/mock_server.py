@@ -28,7 +28,7 @@ def monitoring_detail():
         rows.append({"studentId": f"s{i}", "nisn": f"{100+i}", "name": n, "className": "X RPL 1" if i < 12 else "X RPL 2",
                      "status": st, "violationCount": viol, "score": score, "extraSeconds": STATE["extra"] if i == 0 else 0,
                      "offline": off, "silentSeconds": 90 if off else (3 if st == "ONGOING" else None),
-                     "startedAt": None, "finishedAt": None})
+                     "startedAt": None, "finishedAt": None, "multiLogin": i == 4})
         if st != "NOT_STARTED":
             events.append({"at": iso(now - 1100 + i * 20), "kind": "mulai", "studentId": f"s{i}", "name": n, "detail": "Mulai mengerjakan"})
         if st == "SUBMITTED":

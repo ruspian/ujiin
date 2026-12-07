@@ -577,6 +577,11 @@ pub fn pantau(app: &mut App, ui: &mut egui::Ui, id: &str) {
                 if !token.is_empty() && ui.button("Salin").clicked() {
                     ui.ctx().copy_text(token);
                 }
+                if ui.button("Berita Acara & Absen").clicked() {
+                    if let Some(n) = &app.net {
+                        n.open_web(&format!("/guru/monitoring/{id}/berita-acara"));
+                    }
+                }
             });
             ui.horizontal_wrapped(|ui| {
                 let f = app.form.entry("mon.text".into()).or_default();
@@ -784,6 +789,14 @@ fn siswa_panel(app: &mut App, ui: &mut egui::Ui, id: &str, key: &str, r: &Value,
                 _ => String::new(),
             }
         ));
+        if bool_of(r, "multiLogin") {
+            ui.label(
+                RichText::new("Login ganda terdeteksi")
+                    .size(12.0)
+                    .strong()
+                    .color(Color32::from_rgb(126, 34, 206)),
+            );
+        }
         ui.horizontal(|ui| {
             if status == "ONGOING"
                 && ui
@@ -793,6 +806,12 @@ fn siswa_panel(app: &mut App, ui: &mut egui::Ui, id: &str, key: &str, r: &Value,
                 app.send_rpc(
                     &[key],
                     json!({"action":"tambahWaktuUjian","args":[id, app.minutes, sid.clone()]}),
+                );
+            }
+            if bool_of(r, "multiLogin") && theme::row_button(ui, "Bebaskan login", false) {
+                app.send_rpc(
+                    &[key],
+                    json!({"action":"bebaskanLoginSiswa","form":{"examId":id,"studentId":sid.clone()}}),
                 );
             }
             if status != "NOT_STARTED" && theme::row_button(ui, "Reset sesi", true) {
