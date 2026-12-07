@@ -29,7 +29,7 @@ vi.mock("@/lib/rate-limit", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 const signature = "data:image/png;base64,iVBORw0KGgo" + "A".repeat(2000);
-const soon = new Date(Date.now() + 30 * 60_000);
+const soon = new Date(Date.now() - 10 * 60_000); // jadwal sudah mulai
 const later = new Date(Date.now() + 90 * 60_000);
 
 const examRow = (over: Record<string, unknown> = {}) => ({
@@ -91,9 +91,14 @@ describe("absen siswa", () => {
     expect((await cekKodeAbsen("ABCD23")).success).toBe(false);
   });
 
-  test("di luar waktu absen ditolak", async () => {
+  test("sebelum jadwal mulai atau sesudah selesai ditolak", async () => {
     vi.mocked(prisma.exam.findUnique).mockResolvedValue(
-      examRow({ startTime: new Date(Date.now() + 5 * 3600_000), endTime: new Date(Date.now() + 6 * 3600_000) }) as never,
+      examRow({ startTime: new Date(Date.now() + 5 * 60_000), endTime: new Date(Date.now() + 60 * 60_000) }) as never,
+    );
+    expect((await cekKodeAbsen("ABCD23")).success).toBe(false);
+
+    vi.mocked(prisma.exam.findUnique).mockResolvedValue(
+      examRow({ startTime: new Date(Date.now() - 120 * 60_000), endTime: new Date(Date.now() - 5 * 60_000) }) as never,
     );
     expect((await cekKodeAbsen("ABCD23")).success).toBe(false);
   });

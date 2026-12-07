@@ -32,8 +32,6 @@ import {
 const TYPES = new Set<string>(Object.values(DocTemplateType));
 const MAX_CUSTOM_VALUE = 5000;
 const ABSEN_MAX_FAILURES = 10;
-/** Siswa boleh absen mulai sekian menit sebelum ujian dimulai. */
-const ABSEN_EARLY_MS = 2 * 60 * 60 * 1000;
 
 // ---------------------------------------------------------------- admin: template
 
@@ -362,7 +360,7 @@ async function findEligibleExam(code: string, studentId: string, classId: string
   const now = Date.now();
   if (
     exam.status !== "PUBLISHED" ||
-    now < exam.startTime.getTime() - ABSEN_EARLY_MS ||
+    now < exam.startTime.getTime() ||
     now > exam.endTime.getTime()
   ) {
     return { error: "Absen untuk jadwal ini belum dibuka atau sudah ditutup." };
