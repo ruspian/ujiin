@@ -25,10 +25,10 @@ export default async function LandingPage() {
     <div className="py-20 sm:py-28">
       <div className="mx-auto max-w-5xl px-6 text-center lg:px-8">
         <h1 className="mx-auto max-w-2xl text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
-          Platform ujian berbasis komputer untuk sekolah dan madrasah.
+          Inovasi Digital untuk Ujian yang Lebih Baik.
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-lg leading-8 text-gray-600">
-          Susun soal dan jadwal lebih cepat, pantau ujian real-time, dan beri siswa pengalaman mengerjakan yang lancar.
+          Satu platform untuk ujian dengan lebih mudah, cepat, dan efisien.
         </p>
 
         {!session?.user && (

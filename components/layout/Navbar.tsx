@@ -20,6 +20,50 @@ interface NavbarProps {
   isPublic?: boolean;
 }
 
+type NavLink = { href: string; label: string };
+
+const ADMIN_LINKS: NavLink[] = [
+  { href: "/admin/pengguna", label: "Data Pengguna" },
+  { href: "/admin/master/kelas", label: "Data Master" },
+  { href: "/admin/jadwal", label: "Jadwal Ujian" },
+  { href: "/admin/kenaikan-kelas", label: "Kenaikan Kelas" },
+  { href: "/admin/berita-acara", label: "Berita Acara & Absen" },
+  { href: "/admin/pengaturan", label: "Pengaturan" },
+];
+
+const GURU_LINKS: NavLink[] = [
+  { href: "/guru/soal", label: "Soal" },
+  { href: "/guru/penilaian", label: "Penilaian" },
+  { href: "/guru/rekap-nilai", label: "Rekap Nilai" },
+  { href: "/guru/monitoring", label: "Monitoring" },
+];
+
+function MobileSection({
+  title,
+  links,
+  onNavigate,
+}: {
+  title: string;
+  links: NavLink[];
+  onNavigate: () => void;
+}) {
+  return (
+    <div className="flex flex-col space-y-4">
+      <p className="text-xs font-bold text-teal-600">{title}</p>
+      {links.map((l) => (
+        <Link
+          key={l.href}
+          href={l.href}
+          onClick={onNavigate}
+          className="pl-2 text-sm font-bold text-gray-600"
+        >
+          {l.label}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export default function Navbar({ isPublic = false }: NavbarProps) {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -27,6 +71,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
   const [isGuruMenuOpen, setIsGuruMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const guruDropdownRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const { data: session } = useSession();
 
   const currentRole = session?.user?.role as UserRole;
@@ -34,7 +79,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
 
   // Klik di luar buat nutup dropdown
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    function handleClickOutside(event: MouseEvent | TouchEvent) {
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
@@ -47,13 +92,23 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
       ) {
         setIsGuruMenuOpen(false);
       }
+      // menu hamburger (HP): tutup bila menyentuh di luar bilah navigasi
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setIsMobileMenuOpen(false);
+      }
     }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
   }, []);
 
+  const closeMobile = () => setIsMobileMenuOpen(false);
+
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/80 backdrop-blur-md">
+    <nav ref={navRef} className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-white shadow-sm">
@@ -263,62 +318,12 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
 
             {/* MOBILE MENU ADMIN */}
             {currentRole === "ADMIN" && (
-              <div className="flex flex-col space-y-4">
-                <p className="text-xs font-bold text-teal-600">
-                  Admin Panel
-                </p>
-                <Link
-                  href="/admin/pengguna"
-                  className="text-sm font-bold text-gray-600 pl-2"
-                >
-                  Data Pengguna
-                </Link>
-                <Link
-                  href="/admin/master/kelas"
-                  className="text-sm font-bold text-gray-600 pl-2"
-                >
-                  Data Master
-                </Link>
-                <Link
-                  href="/admin/jadwal"
-                  className="text-sm font-bold text-gray-600 pl-2"
-                >
-                  Jadwal Ujian
-                </Link>
-              </div>
+              <MobileSection title="Admin Panel" links={ADMIN_LINKS} onNavigate={closeMobile} />
             )}
 
             {/* MOBILE MENU GURU */}
             {currentRole === "GURU" && (
-              <div className="flex flex-col space-y-4">
-                <p className="text-xs font-bold text-teal-600">
-                  Guru Panel
-                </p>
-                <Link
-                  href="/guru/soal"
-                  className="text-sm font-bold text-gray-600 pl-2"
-                >
-                  Soal
-                </Link>
-                <Link
-                  href="/guru/penilaian"
-                  className="text-sm font-bold text-gray-600 pl-2"
-                >
-                  Penilaian
-                </Link>
-                <Link
-                  href="/guru/rekap-nilai"
-                  className="text-sm font-bold text-gray-600 pl-2"
-                >
-                  Rekap Nilai
-                </Link>
-                <Link
-                  href="/guru/monitoring"
-                  className="text-sm font-bold text-gray-700 pl-2"
-                >
-                  Monitoring
-                </Link>
-              </div>
+              <MobileSection title="Guru Panel" links={GURU_LINKS} onNavigate={closeMobile} />
             )}
 
             <hr className="border-gray-100" />

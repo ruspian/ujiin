@@ -8,6 +8,7 @@ import {
   deleteDocTemplate,
   getAttendanceState,
   kirimAbsen,
+  saveBeritaAcaraData,
   uploadDocTemplate,
 } from "@/actions/berita-acara";
 
@@ -15,7 +16,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     exam: { findUnique: vi.fn(), update: vi.fn() },
     attendance: { create: vi.fn() },
-    docTemplate: { delete: vi.fn(), count: vi.fn(), create: vi.fn() },
+    docTemplate: { delete: vi.fn(), count: vi.fn(), create: vi.fn(), findFirst: vi.fn() },
+    beritaAcara: { upsert: vi.fn() },
   },
 }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
@@ -69,6 +71,25 @@ describe("hak akses admin", () => {
     vi.mocked(auth).mockResolvedValue({ user: { id: "g2", role: "GURU" } } as never);
     vi.mocked(prisma.exam.findUnique).mockResolvedValue({ supervisorId: "g1", authorId: "g1" } as never);
     expect((await getAttendanceState("e1")).success).toBe(false);
+  });
+});
+
+describe("tanda tangan pengawas", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(auth).mockResolvedValue({ user: { id: "a1", role: "ADMIN" } } as never);
+    vi.mocked(prisma.docTemplate.findFirst).mockResolvedValue({ tags: [] } as never);
+  });
+
+  test("PNG valid disimpan, bukan PNG dibuang", async () => {
+    await saveBeritaAcaraData("e1", { TTD_PENGAWAS: signature });
+    expect(vi.mocked(prisma.beritaAcara.upsert).mock.calls[0][0].create.data).toEqual({
+      TTD_PENGAWAS: signature,
+    });
+
+    vi.mocked(prisma.beritaAcara.upsert).mockClear();
+    await saveBeritaAcaraData("e1", { TTD_PENGAWAS: "data:text/html;base64,xxxx" });
+    expect(vi.mocked(prisma.beritaAcara.upsert).mock.calls[0][0].create.data).toEqual({});
   });
 });
 

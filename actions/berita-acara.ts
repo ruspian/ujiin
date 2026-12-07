@@ -14,7 +14,7 @@ import {
   renderTemplate,
   type TemplateTag,
 } from "@/lib/doc-template";
-import { REPLACEMENT_KEY, customFieldsOf } from "@/lib/doc-fields";
+import { REPLACEMENT_KEY, SIGNATURE_KEY, customFieldsOf } from "@/lib/doc-fields";
 import { buildExamDocData, loadAttendanceRows } from "@/lib/doc-data";
 import {
   generateAttendanceCode,
@@ -265,6 +265,7 @@ export async function saveBeritaAcaraData(
     // nama pengawas pengganti selalu boleh disimpan (dipakai juga di daftar hadir)
     const allowed = new Set<string>([
       REPLACEMENT_KEY,
+      SIGNATURE_KEY,
       ...(template
         ? customFieldsOf(template.tags as unknown as TemplateTag[]).map((t) => t.name)
         : []),
@@ -274,8 +275,14 @@ export async function saveBeritaAcaraData(
     for (const [key, raw] of Object.entries(values ?? {})) {
       const name = key.toUpperCase();
       if (!allowed.has(name)) continue; // hanya kolom yang ada di template
+      const text = String(raw ?? "");
+      if (name === SIGNATURE_KEY) {
+        // tanda tangan pengawas: hanya PNG valid; kosong = dihapus
+        if (isValidSignature(text)) clean[name] = text;
+        continue;
+      }
       const limit = name === REPLACEMENT_KEY ? 100 : MAX_CUSTOM_VALUE;
-      clean[name] = String(raw ?? "").slice(0, limit);
+      clean[name] = text.slice(0, limit);
     }
 
     await prisma.beritaAcara.upsert({

@@ -25,6 +25,7 @@ export const SERVER_FIELDS: { name: string; label: string }[] = [
   { name: "DURASI", label: "Durasi (menit)" },
   { name: "PENGAWAS", label: "Nama pengawas yang bertugas (pengganti bila ada)" },
   { name: "PENGAWAS_UTAMA", label: "Nama pengawas utama (sesuai jadwal)" },
+  { name: "TTD_PENGAWAS", label: "Tanda tangan pengawas (gambar, tulis {{%TTD_PENGAWAS}})" },
   { name: "JUMLAH_PESERTA", label: "Jumlah peserta" },
   { name: "JUMLAH_HADIR", label: "Jumlah hadir" },
   { name: "JUMLAH_TIDAK_HADIR", label: "Jumlah tidak hadir" },
@@ -51,6 +52,9 @@ export const STUDENT_FIELDS: { name: string; label: string }[] = [
 
 /** Kunci isian pengawas (bukan kolom template): nama pengawas pengganti. */
 export const REPLACEMENT_KEY = "PENGAWAS_PENGGANTI";
+
+/** Kunci tanda tangan pengawas (PNG data URL) yang disimpan bersama isian berita acara. */
+export const SIGNATURE_KEY = "TTD_PENGAWAS";
 
 /** Pengawas pengganti login memakai akun pengawas utama: namanya dipakai di dokumen bila diisi. */
 export const resolveSupervisorName = (main: string | null | undefined, replacement: unknown): string => {

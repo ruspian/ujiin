@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { BLANK_SIGNATURE, type TemplateData } from "@/lib/doc-template";
+import { isValidSignature } from "@/lib/attendance-code";
 import {
   REPLACEMENT_KEY,
+  SIGNATURE_KEY,
   STUDENT_LOOP_NAME,
   resolveSupervisorName,
 } from "@/lib/doc-fields";
@@ -141,6 +143,7 @@ export async function buildExamDocData(examId: string): Promise<TemplateData | n
     DURASI: String(exam.duration),
     PENGAWAS: resolveSupervisorName(exam.supervisor?.name, custom[REPLACEMENT_KEY]),
     PENGAWAS_UTAMA: exam.supervisor?.name ?? "",
+    TTD_PENGAWAS: isValidSignature(custom[SIGNATURE_KEY]) ? custom[SIGNATURE_KEY] : BLANK_SIGNATURE,
     JUMLAH_PESERTA: String(students.length),
     JUMLAH_HADIR: String(hadir.length),
     JUMLAH_TIDAK_HADIR: String(absen.length),
