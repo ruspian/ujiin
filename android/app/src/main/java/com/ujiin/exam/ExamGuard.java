@@ -49,6 +49,7 @@ final class ExamGuard {
     private static final long DEDUPE_MS = 1500;
     private static final long PIN_POLL_MS = 1000;
     private static final long PIN_RETRY_MS = 6000;
+    private static final long PIN_SETTLE_MS = 4000;
     private static final long PIN_NEVER_WARN_MS = 35000;
     // siswa butuh waktu membaca dan mengetuk dialog kunci layar: belum dihitung pelanggaran
     private static final long PIN_DIALOG_GRACE_MS = 30000;
@@ -393,6 +394,11 @@ final class ExamGuard {
         long now = SystemClock.elapsedRealtime();
         if (now < wifiUntil) return; // sedang memilih WiFi
         if (isPinned()) {
+            if (!everPinned) {
+                // baru terkunci: sistem menampilkan pesan "layar disematkan" yang
+                // sesaat mengambil fokus, itu bukan pelanggaran
+                graceUntil = Math.max(graceUntil, now + PIN_SETTLE_MS);
+            }
             everPinned = true;
             return;
         }
