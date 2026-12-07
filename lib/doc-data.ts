@@ -1,6 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { BLANK_SIGNATURE, type TemplateData } from "@/lib/doc-template";
-import { STUDENT_LOOP_NAME } from "@/lib/doc-fields";
+import {
+  REPLACEMENT_KEY,
+  STUDENT_LOOP_NAME,
+  resolveSupervisorName,
+} from "@/lib/doc-fields";
 
 const TIME_ZONE = "Asia/Makassar";
 
@@ -135,7 +139,8 @@ export async function buildExamDocData(examId: string): Promise<TemplateData | n
     WAKTU_MULAI: fmt(exam.startTime, { hour: "2-digit", minute: "2-digit" }),
     WAKTU_SELESAI: fmt(exam.endTime, { hour: "2-digit", minute: "2-digit" }),
     DURASI: String(exam.duration),
-    PENGAWAS: exam.supervisor?.name ?? "",
+    PENGAWAS: resolveSupervisorName(exam.supervisor?.name, custom[REPLACEMENT_KEY]),
+    PENGAWAS_UTAMA: exam.supervisor?.name ?? "",
     JUMLAH_PESERTA: String(students.length),
     JUMLAH_HADIR: String(hadir.length),
     JUMLAH_TIDAK_HADIR: String(absen.length),

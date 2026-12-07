@@ -14,7 +14,7 @@ import {
   renderTemplate,
   type TemplateTag,
 } from "@/lib/doc-template";
-import { customFieldsOf } from "@/lib/doc-fields";
+import { REPLACEMENT_KEY, customFieldsOf } from "@/lib/doc-fields";
 import { buildExamDocData, loadAttendanceRows } from "@/lib/doc-data";
 import {
   generateAttendanceCode,
@@ -237,8 +237,13 @@ export async function getBeritaAcaraForm(examId: string) {
   const absensi = await prisma.docTemplate.count({
     where: { type: "ABSENSI", active: true },
   });
+  const exam = await prisma.exam.findUnique({
+    where: { id: examId },
+    select: { supervisor: { select: { name: true } } },
+  });
   return {
     success: true as const,
+    supervisorName: exam?.supervisor?.name ?? "",
     hasBeritaAcaraTemplate: !!template,
     hasAbsensiTemplate: absensi > 0,
     templateName: template?.name ?? null,
@@ -259,16 +264,20 @@ export async function saveBeritaAcaraData(
       where: { type: "BERITA_ACARA", active: true },
       select: { tags: true },
     });
-    if (!template) {
-      return { success: false, message: "Admin belum mengaktifkan template berita acara." };
-    }
-    const allowed = new Set(customFieldsOf(template.tags as unknown as TemplateTag[]).map((t) => t.name));
+    // nama pengawas pengganti selalu boleh disimpan (dipakai juga di daftar hadir)
+    const allowed = new Set<string>([
+      REPLACEMENT_KEY,
+      ...(template
+        ? customFieldsOf(template.tags as unknown as TemplateTag[]).map((t) => t.name)
+        : []),
+    ]);
 
     const clean: Record<string, string> = {};
     for (const [key, raw] of Object.entries(values ?? {})) {
       const name = key.toUpperCase();
       if (!allowed.has(name)) continue; // hanya kolom yang ada di template
-      clean[name] = String(raw ?? "").slice(0, MAX_CUSTOM_VALUE);
+      const limit = name === REPLACEMENT_KEY ? 100 : MAX_CUSTOM_VALUE;
+      clean[name] = String(raw ?? "").slice(0, limit);
     }
 
     await prisma.beritaAcara.upsert({

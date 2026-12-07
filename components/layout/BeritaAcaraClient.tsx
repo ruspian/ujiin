@@ -18,7 +18,7 @@ import {
   saveBeritaAcaraData,
 } from "@/actions/berita-acara";
 import { downloadDocx, downloadPdfFromDocx } from "@/lib/docx-pdf-client";
-import { humanizeField, isLongField } from "@/lib/doc-fields";
+import { REPLACEMENT_KEY, humanizeField, isLongField } from "@/lib/doc-fields";
 import QrImage from "./QrImage";
 
 type AttendanceState = Extract<Awaited<ReturnType<typeof getAttendanceState>>, { success: true }>;
@@ -70,6 +70,7 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
   const [form, setForm] = useState<FormState | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [replaced, setReplaced] = useState(false);
 
   const refreshAttendance = useCallback(async () => {
     const res = await getAttendanceState(examId);
@@ -91,6 +92,7 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
       if (!res.success) return;
       setForm(res);
       setValues(res.values);
+      setReplaced(!!res.values[REPLACEMENT_KEY]);
     });
   }, [examId]);
 
@@ -108,10 +110,8 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
     setBusy(key);
     try {
       // simpan isian terbaru dulu supaya PDF memuat yang sedang diketik
-      if (kind === "BERITA_ACARA") {
-        const saved = await saveBeritaAcaraData(examId, values);
-        if (!saved.success) return toast.error(saved.message);
-      }
+      const saved = await saveBeritaAcaraData(examId, values);
+      if (!saved.success) return toast.error(saved.message);
       const doc = await buildExamDocument(examId, kind);
       if (!doc.success) return toast.error(doc.message);
       if (format === "pdf") await downloadPdfFromDocx(doc.base64, doc.fileName);
@@ -138,6 +138,56 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
 
   return (
     <div className="space-y-6">
+      {/* PENGAWAS */}
+      {form && (
+        <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <h2 className="text-lg font-bold text-gray-900">Pengawas</h2>
+          <p className="mt-2 text-sm text-gray-600">
+            Pengawas utama:{" "}
+            <span className="font-bold text-gray-900">{form.supervisorName || "-"}</span>
+          </p>
+          <label className="mt-3 flex items-center gap-2 text-sm font-semibold text-gray-700">
+            <input
+              type="checkbox"
+              checked={replaced}
+              onChange={(e) => {
+                setReplaced(e.target.checked);
+                if (!e.target.checked) setValues({ ...values, [REPLACEMENT_KEY]: "" });
+              }}
+              className="h-4 w-4 accent-teal-600"
+            />
+            Pengawas utama berhalangan, digantikan pengawas pengganti
+          </label>
+          {replaced && (
+            <label className="mt-3 block">
+              <span className="mb-1 block text-sm font-semibold text-gray-700">
+                Nama pengawas pengganti
+              </span>
+              <input
+                value={values[REPLACEMENT_KEY] ?? ""}
+                onChange={(e) => setValues({ ...values, [REPLACEMENT_KEY]: e.target.value })}
+                maxLength={100}
+                placeholder="Nama lengkap beserta gelar"
+                className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-teal-600 md:max-w-md"
+              />
+              <span className="mt-1 block text-xs text-gray-400">
+                Nama ini dipakai di berita acara dan daftar hadir. Jangan lupa isi NIP pengganti
+                di kolom NIP.
+              </span>
+            </label>
+          )}
+          <button
+            type="button"
+            onClick={saveForm}
+            disabled={busy !== null}
+            className="btn btn-secondary mt-4"
+          >
+            {busy === "save" ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+            Simpan
+          </button>
+        </section>
+      )}
+
       {/* ABSEN */}
       <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h2 className="text-lg font-bold text-gray-900">Absen Siswa</h2>

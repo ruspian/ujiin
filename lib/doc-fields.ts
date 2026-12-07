@@ -23,7 +23,8 @@ export const SERVER_FIELDS: { name: string; label: string }[] = [
   { name: "WAKTU_MULAI", label: "Jam mulai" },
   { name: "WAKTU_SELESAI", label: "Jam selesai" },
   { name: "DURASI", label: "Durasi (menit)" },
-  { name: "PENGAWAS", label: "Nama pengawas" },
+  { name: "PENGAWAS", label: "Nama pengawas yang bertugas (pengganti bila ada)" },
+  { name: "PENGAWAS_UTAMA", label: "Nama pengawas utama (sesuai jadwal)" },
   { name: "JUMLAH_PESERTA", label: "Jumlah peserta" },
   { name: "JUMLAH_HADIR", label: "Jumlah hadir" },
   { name: "JUMLAH_TIDAK_HADIR", label: "Jumlah tidak hadir" },
@@ -48,7 +49,17 @@ export const STUDENT_FIELDS: { name: string; label: string }[] = [
   { name: "TTD_GENAP", label: "Tanda tangan urutan genap (kolom kanan, {{%TTD_GENAP}})" },
 ];
 
+/** Kunci isian pengawas (bukan kolom template): nama pengawas pengganti. */
+export const REPLACEMENT_KEY = "PENGAWAS_PENGGANTI";
+
+/** Pengawas pengganti login memakai akun pengawas utama: namanya dipakai di dokumen bila diisi. */
+export const resolveSupervisorName = (main: string | null | undefined, replacement: unknown): string => {
+  const sub = typeof replacement === "string" ? replacement.trim() : "";
+  return sub || (main ?? "");
+};
+
 const KNOWN = new Set([
+  REPLACEMENT_KEY,
   ...SERVER_FIELDS.map((f) => f.name),
   ...STUDENT_FIELDS.map((f) => f.name),
   STUDENT_LOOP_NAME,

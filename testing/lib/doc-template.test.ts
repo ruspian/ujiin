@@ -16,7 +16,7 @@ import {
   looksLikeDocx,
   renderTemplate,
 } from "@/lib/doc-template";
-import { customFieldsOf } from "@/lib/doc-fields";
+import { REPLACEMENT_KEY, customFieldsOf, resolveSupervisorName } from "@/lib/doc-fields";
 import {
   generateAttendanceCode,
   isValidSignature,
@@ -154,5 +154,24 @@ describe("template contoh (public/templates)", () => {
     expect(xml).toContain("Siswa 3");
     expect(xml).not.toContain("{{");
     expect(xml.match(/<w:drawing>/g)?.length).toBe(6);
+  });
+});
+
+describe("pengawas pengganti", () => {
+  test("pengganti dipakai bila diisi, selain itu pengawas utama", () => {
+    expect(resolveSupervisorName("Budi", "")).toBe("Budi");
+    expect(resolveSupervisorName("Budi", "   ")).toBe("Budi");
+    expect(resolveSupervisorName("Budi", undefined)).toBe("Budi");
+    expect(resolveSupervisorName("Budi", " Siti, S.Pd ")).toBe("Siti, S.Pd");
+    expect(resolveSupervisorName(null, "")).toBe("");
+  });
+
+  test("kunci pengganti bukan kolom isian template", async () => {
+    const tags = inspectTemplate(
+      await Packer.toBuffer(
+        new Document({ sections: [{ children: [new Paragraph(`{{${REPLACEMENT_KEY}}} {{CATATAN}}`)] }] }),
+      ),
+    );
+    expect(customFieldsOf(tags).map((t) => t.name)).toEqual(["CATATAN"]);
   });
 });
