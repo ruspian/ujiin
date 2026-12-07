@@ -8,6 +8,7 @@ import {
   TableRow,
   TextRun,
 } from "docx";
+import fs from "node:fs";
 import PizZip from "pizzip";
 import {
   BLANK_SIGNATURE,
@@ -118,5 +119,40 @@ describe("kode absen & tanda tangan", () => {
     expect(isValidSignature("data:image/png;base64,<script>")).toBe(false);
     expect(isValidSignature("data:image/png;base64,iVBORw0KGgo" + "A".repeat(500_000))).toBe(false);
     expect(isValidSignature(42)).toBe(false);
+  });
+});
+
+describe("template contoh (public/templates)", () => {
+  const read = (name: string) => fs.readFileSync(`public/templates/${name}.docx`);
+
+  test("berita acara: kolom isian pengawas terdeteksi, data server tidak", () => {
+    const custom = customFieldsOf(inspectTemplate(read("contoh-berita-acara"))).map((t) => t.name);
+    expect(custom.sort()).toEqual(
+      ["CATATAN", "JUMLAH_BLANKO_ABSEN", "JUMLAH_BLANKO_BA", "NIP_PENGAWAS"].sort(),
+    );
+  });
+
+  test("daftar hadir: format zig-zag, semua penanda dikenal sistem", () => {
+    const tags = inspectTemplate(read("contoh-daftar-hadir"));
+    const names = tags.map((t) => t.name);
+    expect(names).toEqual(expect.arrayContaining(["SISWA", "TTD_GANJIL", "TTD_GENAP", "NO_GANJIL", "NO_GENAP"]));
+    // NIP_PENGAWAS diisi dari isian berita acara; selain itu tidak ada penanda asing
+    expect(customFieldsOf(tags).map((t) => t.name)).toEqual(["NIP_PENGAWAS"]);
+  });
+
+  test("daftar hadir terisi: ganjil/genap, tanpa sisa penanda", () => {
+    const blank = BLANK_SIGNATURE;
+    const rows = [1, 2, 3].map((n) => ({
+      NO: n,
+      NAMA: `Siswa ${n}`,
+      NO_GANJIL: n % 2 ? String(n) : "",
+      NO_GENAP: n % 2 ? "" : String(n),
+      TTD_GANJIL: blank,
+      TTD_GENAP: blank,
+    }));
+    const xml = documentXml(renderTemplate(read("contoh-daftar-hadir"), { SISWA: rows }));
+    expect(xml).toContain("Siswa 3");
+    expect(xml).not.toContain("{{");
+    expect(xml.match(/<w:drawing>/g)?.length).toBe(6);
   });
 });

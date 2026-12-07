@@ -99,6 +99,11 @@ export async function buildExamDocData(examId: string): Promise<TemplateData | n
       STATUS: att ? "Hadir" : "Tidak hadir",
       JAM_HADIR: att ? fmt(att.signedAt, { hour: "2-digit", minute: "2-digit" }) : "",
       TTD: att?.signature || BLANK_SIGNATURE,
+      // format zig-zag: tanda tangan ganjil di kolom kiri, genap di kolom kanan
+      NO_GANJIL: (i + 1) % 2 === 1 ? String(i + 1) : "",
+      NO_GENAP: (i + 1) % 2 === 0 ? String(i + 1) : "",
+      TTD_GANJIL: (i + 1) % 2 === 1 && att ? att.signature || BLANK_SIGNATURE : BLANK_SIGNATURE,
+      TTD_GENAP: (i + 1) % 2 === 0 && att ? att.signature || BLANK_SIGNATURE : BLANK_SIGNATURE,
     };
   });
 
@@ -124,6 +129,9 @@ export async function buildExamDocData(examId: string): Promise<TemplateData | n
     HARI: fmt(exam.startTime, { weekday: "long" }),
     TANGGAL: fmt(exam.startTime, { day: "2-digit", month: "2-digit", year: "numeric" }),
     TANGGAL_LENGKAP: fmt(exam.startTime, { day: "numeric", month: "long", year: "numeric" }),
+    TGL: fmt(exam.startTime, { day: "numeric" }),
+    BULAN: fmt(exam.startTime, { month: "long" }),
+    TAHUN: fmt(exam.startTime, { year: "numeric" }),
     WAKTU_MULAI: fmt(exam.startTime, { hour: "2-digit", minute: "2-digit" }),
     WAKTU_SELESAI: fmt(exam.endTime, { hour: "2-digit", minute: "2-digit" }),
     DURASI: String(exam.duration),

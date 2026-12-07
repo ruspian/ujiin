@@ -17,6 +17,9 @@ export const SERVER_FIELDS: { name: string; label: string }[] = [
   { name: "HARI", label: "Hari pelaksanaan" },
   { name: "TANGGAL", label: "Tanggal pelaksanaan (01/12/2026)" },
   { name: "TANGGAL_LENGKAP", label: "Tanggal lengkap (1 Desember 2026)" },
+  { name: "TGL", label: "Tanggal saja (1)" },
+  { name: "BULAN", label: "Nama bulan (Desember)" },
+  { name: "TAHUN", label: "Tahun (2026)" },
   { name: "WAKTU_MULAI", label: "Jam mulai" },
   { name: "WAKTU_SELESAI", label: "Jam selesai" },
   { name: "DURASI", label: "Durasi (menit)" },
@@ -39,6 +42,10 @@ export const STUDENT_FIELDS: { name: string; label: string }[] = [
   { name: "STATUS", label: "Hadir / Tidak hadir" },
   { name: "JAM_HADIR", label: "Jam absen" },
   { name: "TTD", label: "Tanda tangan (gambar, tulis {{%TTD}})" },
+  { name: "NO_GANJIL", label: "Nomor, hanya terisi untuk urutan ganjil" },
+  { name: "NO_GENAP", label: "Nomor, hanya terisi untuk urutan genap" },
+  { name: "TTD_GANJIL", label: "Tanda tangan urutan ganjil (kolom kiri, {{%TTD_GANJIL}})" },
+  { name: "TTD_GENAP", label: "Tanda tangan urutan genap (kolom kanan, {{%TTD_GENAP}})" },
 ];
 
 const KNOWN = new Set([

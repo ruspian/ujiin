@@ -1,3 +1,4 @@
+import { crc32, deflateSync } from "node:zlib";
 import PizZip from "pizzip";
 import Docxtemplater from "docxtemplater";
 import ImageModule from "docxtemplater-image-module-free";
@@ -8,9 +9,32 @@ const TAG_PATTERN = /\{\{\s*([#/%^]?)\s*([A-Za-z0-9_]+)\s*\}\}/g;
 
 export const MAX_TEMPLATE_BYTES = 3 * 1024 * 1024;
 
-/** PNG 1x1 transparan: pengganti tanda tangan siswa yang belum absen. */
-export const BLANK_SIGNATURE =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+const pngChunk = (type: string, data: Buffer): Buffer => {
+  const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, crc]);
+};
+
+/** PNG 1x1 benar-benar transparan (RGBA): pengganti tanda tangan siswa yang belum absen. */
+const makeBlankPng = (): string => {
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(1, 0); // lebar
+  header.writeUInt32BE(1, 4); // tinggi
+  header[8] = 8; // kedalaman bit
+  header[9] = 6; // RGBA
+  const png = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk("IHDR", header),
+    pngChunk("IDAT", deflateSync(Buffer.from([0, 0, 0, 0, 0]))), // filter + 1 piksel RGBA
+    pngChunk("IEND", Buffer.alloc(0)),
+  ]);
+  return `data:image/png;base64,${png.toString("base64")}`;
+};
+
+export const BLANK_SIGNATURE = makeBlankPng();
 
 export type TemplateTagKind = "value" | "loop" | "image";
 export type TemplateTag = { name: string; kind: TemplateTagKind };
@@ -28,7 +52,7 @@ const createEngine = (buffer: Buffer) => {
   const images = new ImageModule({
     centered: false,
     getImage: dataUrlToBuffer,
-    getSize: () => [96, 40],
+    getSize: () => [80, 26],
   });
   return new Docxtemplater(zip, {
     modules: [images],

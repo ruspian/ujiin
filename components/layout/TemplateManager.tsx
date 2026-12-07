@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { CheckCircle2, FileText, Loader2, Trash2, Upload } from "lucide-react";
+import { CheckCircle2, Download, FileText, Loader2, Trash2, Upload } from "lucide-react";
 import {
   deleteDocTemplate,
   setActiveDocTemplate,
@@ -26,15 +26,22 @@ export type TemplateRow = {
   createdAt: string;
 };
 
-const SECTIONS: { type: TemplateRow["type"]; title: string; hint: string }[] = [
+const SECTIONS: {
+  type: TemplateRow["type"];
+  title: string;
+  hint: string;
+  sampleHref: string;
+}[] = [
   {
     type: "ABSENSI",
     title: "Template Daftar Hadir",
-    hint: "Buat tabel dengan satu baris berisi {{#SISWA}}{{NO}} | {{NAMA}} | {{%TTD}}{{/SISWA}}. Baris itu diulang untuk setiap siswa.",
+    sampleHref: "/templates/contoh-daftar-hadir.docx",
+    hint: "Buat tabel dengan satu baris berisi {{#SISWA}}{{NO}} | {{NAMA}} | {{%TTD}}{{/SISWA}}. Baris itu diulang untuk setiap siswa. Untuk format tanda tangan zig-zag (ganjil kiri, genap kanan) pakai {{%TTD_GANJIL}} dan {{%TTD_GENAP}}.",
   },
   {
     type: "BERITA_ACARA",
     title: "Template Berita Acara",
+    sampleHref: "/templates/contoh-berita-acara.docx",
     hint: "Penanda yang tidak dikenal (mis. {{KEJADIAN}}) otomatis jadi kolom isian untuk pengawas.",
   },
 ];
@@ -43,11 +50,13 @@ function TemplateSection({
   type,
   title,
   hint,
+  sampleHref,
   items,
 }: {
   type: TemplateRow["type"];
   title: string;
   hint: string;
+  sampleHref: string;
   items: TemplateRow[];
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -91,6 +100,13 @@ function TemplateSection({
     <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
       <h2 className="text-lg font-bold text-gray-900">{title}</h2>
       <p className="mt-1 text-sm text-gray-500">{hint}</p>
+      <a
+        href={sampleHref}
+        download
+        className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline"
+      >
+        <Download size={14} /> Unduh contoh template (Word)
+      </a>
 
       <form onSubmit={upload} className="mt-4 flex flex-col gap-2 sm:flex-row">
         <input
@@ -208,7 +224,7 @@ function FieldReference() {
             {STUDENT_FIELDS.map((f) => (
               <li key={f.name} className="flex justify-between gap-3">
                 <span className="font-mono text-teal-700">
-                  {f.name === "TTD" ? "{{%TTD}}" : `{{${f.name}}}`}
+                  {f.name.startsWith("TTD") ? `{{%${f.name}}}` : `{{${f.name}}}`}
                 </span>
                 <span className="text-right text-gray-500">{f.label}</span>
               </li>
@@ -229,6 +245,7 @@ export default function TemplateManager({ templates }: { templates: TemplateRow[
           type={s.type}
           title={s.title}
           hint={s.hint}
+          sampleHref={s.sampleHref}
           items={templates.filter((t) => t.type === s.type)}
         />
       ))}
