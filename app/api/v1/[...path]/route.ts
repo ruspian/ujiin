@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { monitoringWindow } from "@/lib/monitoring-window";
 import { canTeacherAccessAttempt } from "@/lib/teacher-access";
 import { prisma } from "@/lib/prisma";
 import { finalizeExpiredAttempts } from "@/lib/finalize-attempts";
@@ -68,9 +69,8 @@ async function monitoringList({ user }: Ctx) {
     where: {
       status: { not: "COMPLETED" },
       academicYear: { active: true },
-      // hanya jadwal yang sedang berlangsung
-      startTime: { lte: now },
-      endTime: { gte: now },
+      // hanya jadwal yang sedang berlangsung (termasuk yang diperpanjang)
+      ...monitoringWindow(now),
       ...(user.role === "ADMIN" ? {} : { supervisorId: user.id }),
     },
     include: {

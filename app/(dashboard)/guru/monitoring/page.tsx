@@ -1,3 +1,4 @@
+import { monitoringWindow } from "@/lib/monitoring-window";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -16,8 +17,7 @@ export default async function DaftarMonitoringPage() {
       supervisorId: session.user.id,
       status: { not: "COMPLETED" },
       academicYear: { active: true },
-      startTime: { lte: now },
-      endTime: { gte: now },
+      ...monitoringWindow(now),
     },
     include: {
       subject: true,
