@@ -13,7 +13,7 @@ Isi environment server (Vercel) setiap selesai merilis:
 | Variabel | Isi |
 |---|---|
 | `APK_LATEST_VERSION_CODE` | nomor yang tertulis di ringkasan workflow *Build APK Ujiin* (= nomor run) |
-| `APK_DOWNLOAD_URL` | link APK di GitHub Releases (`.../releases/latest/download/ujiin-siswa.apk`) |
+| `APK_DOWNLOAD_URL` | opsional; bawaannya sudah link rilis terbaru GitHub (sama dengan tombol unduh di landing page) |
 | `PLAY_STORE_URL` | link Play Store, bila sudah terbit |
 
 HP yang terpasang dari Play Store dibawa ke Play Store, yang lain ke link APK.

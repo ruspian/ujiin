@@ -1,7 +1,9 @@
+import { DOWNLOAD_LINKS } from "@/lib/download-links";
+
 /**
  * Info versi aplikasi Android. Diisi lewat environment server:
  *  APK_LATEST_VERSION_CODE  nomor build terbaru (angka, = nomor run workflow / versionCode)
- *  APK_DOWNLOAD_URL         link APK (GitHub Releases) untuk pemasangan manual
+ *  APK_DOWNLOAD_URL         (opsional) link APK; bawaannya link rilis terbaru GitHub yang juga dipakai landing page
  *  PLAY_STORE_URL           link Play Store (dipakai bila aplikasi terpasang dari Play)
  */
 export type AppUpdateInfo = {
@@ -25,7 +27,7 @@ export const readAppUpdateInfo = (
   const code = Number.parseInt(env.APK_LATEST_VERSION_CODE ?? "", 10);
   return {
     latestVersionCode: Number.isFinite(code) && code > 0 ? code : 0,
-    downloadUrl: httpsOrNull(env.APK_DOWNLOAD_URL),
+    downloadUrl: httpsOrNull(env.APK_DOWNLOAD_URL) ?? DOWNLOAD_LINKS.android,
     playStoreUrl: httpsOrNull(env.PLAY_STORE_URL),
   };
 };

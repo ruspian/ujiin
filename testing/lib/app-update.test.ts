@@ -12,6 +12,7 @@ describe("app-update", () => {
     ).toEqual({ latestVersionCode: 12, downloadUrl: "https://x.id/a.apk", playStoreUrl: null });
     expect(readAppUpdateInfo({ APK_LATEST_VERSION_CODE: "abc" }).latestVersionCode).toBe(0);
     expect(readAppUpdateInfo({}).latestVersionCode).toBe(0);
+    expect(readAppUpdateInfo({}).downloadUrl).toMatch(/ujiin-siswa\.apk$/);
   });
 
   it("pembaruan hanya bila versi server lebih besar", () => {
