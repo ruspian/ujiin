@@ -136,7 +136,13 @@ export default async function DetailMonitoringPage({
             <span>{exam.classes.map((c) => c.name).join(", ")}</span>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/guru/monitoring/${exam.id}/berita-acara`}
+            className="px-5 py-2.5 bg-white text-teal-700 rounded-xl border-2 border-teal-600 text-sm font-bold hover:bg-teal-50 transition-colors"
+          >
+            Berita Acara & Absen
+          </Link>
           <div className="px-5 py-2.5 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-100 flex items-center gap-2 shadow-sm">
             <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-ping absolute" />
             <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full relative" />

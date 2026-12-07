@@ -5,6 +5,7 @@ import { AttemptStatus } from "@prisma/client";
 import { getStudentAuth } from "@/lib/getStudentAuth";
 import ApkUpdateBanner from "@/components/layout/ApkUpdateBanner";
 import ClientFormToken from "@/components/layout/ClientFormToken";
+import AbsenSiswa from "@/components/layout/AbsenSiswa";
 
 const PESAN_ERROR: Record<string, string> = {
   pelanggaran:
@@ -67,6 +68,9 @@ export default async function StudentPortal({
             </span>
             .
           </p>
+          <div className="mt-6 w-full">
+            <AbsenSiswa />
+          </div>
         </div>
       </div>
     );
@@ -138,6 +142,10 @@ export default async function StudentPortal({
           {pesanError}
         </div>
       )}
+
+      <div className="w-full max-w-md mb-4">
+        <AbsenSiswa />
+      </div>
 
       <ClientFormToken
         examId={activeExam.id}

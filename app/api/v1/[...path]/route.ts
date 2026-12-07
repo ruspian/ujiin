@@ -101,6 +101,15 @@ async function monitoringList({ user }: Ctx) {
   );
 }
 
+/** Sama dengan penanda di halaman web: log 'login ganda' pada percobaan siswa. */
+const hasMultiLoginLog = (logs: unknown) =>
+  Array.isArray(logs) &&
+  logs.some(
+    (l) =>
+      typeof (l as { jenis?: unknown })?.jenis === "string" &&
+      ((l as { jenis: string }).jenis).includes("login ganda"),
+  );
+
 async function monitoringDetail({ user, segs }: Ctx) {
   const id = segs[1];
   await finalizeExpiredAttempts({ examIds: [id] });
@@ -152,6 +161,7 @@ async function monitoringDetail({ user, segs }: Ctx) {
             : null,
         startedAt: a?.startTime ?? null,
         finishedAt: a && a.status !== "ONGOING" ? (a.endTime ?? null) : null,
+        multiLogin: hasMultiLoginLog(a?.violationLogs),
       };
     });
   const events = buildEvents(

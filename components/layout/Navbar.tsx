@@ -148,6 +148,13 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
                         >
                           Kenaikan Kelas
                         </Link>
+                        <Link
+                          href="/admin/berita-acara"
+                          onClick={() => setIsDataMenuOpen(false)}
+                          className="block rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 transition-colors"
+                        >
+                          Berita Acara &amp; Absen
+                        </Link>
                         <div className="my-1 border-t border-gray-100" />
                       </div>
                     )}

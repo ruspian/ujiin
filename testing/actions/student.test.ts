@@ -84,6 +84,7 @@ describe("Pengujian Server Action - Manajemen Data Siswa & Sesi", () => {
       room: null,
       sessionId: null,
       sessionSeenAt: null,
+      qrToken: null,
       status: "ACTIVE",
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -253,8 +254,10 @@ describe("Pengujian Server Action - Manajemen Data Siswa & Sesi", () => {
         data: {
           password: "$2a$10$hashedpinbaruwow",
           cardPrintedAt: expect.any(Date),
+          qrToken: expect.stringMatching(/^[A-Za-z0-9_-]{24}$/),
         },
       });
+      expect(hasil.data?.[0]?.qr).toMatch(/^UJIIN1:[A-Za-z0-9_-]{24}$/);
 
       expect(hasil.data?.[0]).toEqual(
         expect.objectContaining({

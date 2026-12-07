@@ -1,5 +1,6 @@
 "use server";
 
+import { generateQrToken, makeQrLoginPayload } from "@/lib/qr-login";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ACCESS_DENIED } from "@/lib/require-role";
 import { revalidatePath } from "next/cache";
@@ -324,6 +325,7 @@ type CardRow = {
   nisn: string;
   className: string;
   password: string;
+  qr: string;
   session: string;
   room: string;
 };
@@ -340,10 +342,12 @@ type CardStudent = {
 async function issueCard(student: CardStudent): Promise<CardRow> {
   const rawPassword = generateRandomPassword(6);
   const hashedPassword = await bcryptjs.hash(rawPassword, 10);
+  // QR ikut diganti: kartu lama (password + QR) tidak berlaku lagi
+  const qrToken = generateQrToken();
 
   await prisma.student.update({
     where: { id: student.id },
-    data: { password: hashedPassword, cardPrintedAt: new Date() },
+    data: { password: hashedPassword, cardPrintedAt: new Date(), qrToken },
   });
 
   return {
@@ -351,6 +355,7 @@ async function issueCard(student: CardStudent): Promise<CardRow> {
     nisn: student.nisn,
     className: student.class.name,
     password: rawPassword,
+    qr: makeQrLoginPayload(qrToken),
     session: student.session || "-",
     room: student.room || "-",
   };
@@ -453,7 +458,12 @@ export async function resetStudentPassword(formData: FormData) {
 
     await prisma.student.update({
       where: { id },
-      data: { password: hashedPassword, cardPrintedAt: new Date() },
+      // reset password = kartu lama dianggap bocor: QR lama dinonaktifkan
+      data: {
+        password: hashedPassword,
+        cardPrintedAt: new Date(),
+        qrToken: null,
+      },
     });
 
     revalidatePath("/admin/master/siswa");
