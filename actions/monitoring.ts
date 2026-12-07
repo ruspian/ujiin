@@ -78,6 +78,26 @@ export async function resetSesiSiswa(formData: FormData) {
 }
 
 /**
+ * Pengawas membebaskan akun siswa yang "terkunci" oleh sesi login lama (mis.
+ * HP error / baterai habis) supaya siswa bisa login lagi di perangkat lain.
+ */
+export async function bebaskanLoginSiswa(formData: FormData) {
+  const examId = String(formData.get("examId") ?? "");
+  const studentId = String(formData.get("studentId") ?? "");
+  if (!studentId || !(await authorizeExamManager(examId))) return;
+
+  try {
+    await prisma.student.update({
+      where: { id: studentId },
+      data: { sessionId: null, sessionSeenAt: null },
+    });
+    revalidatePath(`/guru/monitoring/${examId}`);
+  } catch (error) {
+    console.error("Error membebaskan login siswa:", error);
+  }
+}
+
+/**
  * Pengawas/pembuat ujian (atau admin) boleh mengelola ujian ini.
  * @returns id pengguna bila diizinkan, selain itu null.
  */

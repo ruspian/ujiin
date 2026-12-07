@@ -10,7 +10,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import AutoRefresh from "@/components/layout/AutoRefresh";
-import { resetSesiSiswa } from "@/actions/monitoring";
+import { bebaskanLoginSiswa, resetSesiSiswa } from "@/actions/monitoring";
 import { PengumumanForm, TambahWaktu } from "@/components/layout/MonitoringTools";
 
 const currentTimeMs = () => Date.now();
@@ -237,6 +237,9 @@ export default async function DetailMonitoringPage({
                       action?: string;
                     }[])
                   : [];
+                const hasMultiLogin = logs.some((l) =>
+                  (l.jenis ?? "").includes("login ganda"),
+                );
                 const lastEntry = logs[logs.length - 1];
                 const lastLog = lastEntry?.jenis ?? lastEntry?.action ?? "";
                 return (
@@ -254,6 +257,11 @@ export default async function DetailMonitoringPage({
                     <p className="text-xs text-gray-400 font-medium mt-0.5">
                       {row.student.nisn}
                     </p>
+                    {hasMultiLogin && (
+                      <span className="mt-1 inline-flex items-center gap-1 rounded bg-purple-50 px-2 py-0.5 text-[11px] font-bold text-purple-700">
+                        Login ganda terdeteksi
+                      </span>
+                    )}
                   </td>
 
                   <td className="px-6 py-4 text-xs text-gray-600 font-bold">
@@ -343,6 +351,23 @@ export default async function DetailMonitoringPage({
                           compact
                         />
                       </div>
+                    )}
+                    {hasMultiLogin && (
+                      <form action={bebaskanLoginSiswa} className="mb-2">
+                        <input type="hidden" name="examId" value={id} />
+                        <input
+                          type="hidden"
+                          name="studentId"
+                          value={row.student.id}
+                        />
+                        <button
+                          type="submit"
+                          title="Lepas sesi login lama supaya siswa bisa login di perangkat lain"
+                          className="text-xs font-bold text-purple-700 hover:bg-purple-50 px-3 py-2 rounded-xl border border-purple-100 transition-all active:scale-95 tracking-tighter"
+                        >
+                          Bebaskan Login
+                        </button>
+                      </form>
                     )}
                     {row.attempt ? (
                       <form action={resetSesiSiswa}>

@@ -124,6 +124,11 @@ model Student {
   
   session   String? 
   room      String?
+
+  // Sesi login aktif (anti login ganda). Login kedua ditolak selama sesi ini
+  // masih "hidup" (ada aktivitas dalam beberapa menit terakhir).
+  sessionId     String?
+  sessionSeenAt DateTime?
   
   classId   String
   class     Class    @relation(fields: [classId], references: [id])

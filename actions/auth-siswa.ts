@@ -7,8 +7,9 @@ import bcryptjs from "bcryptjs";
 import {
   STUDENT_COOKIE,
   STUDENT_SESSION_MAX_AGE,
-  signStudentSession,
+  readStudentSession,
 } from "@/lib/student-session";
+import { startStudentSession } from "@/lib/student-login-session";
 import {
   LOGIN_MAX_FAILURES,
   LOGIN_WINDOW_MS,
@@ -95,8 +96,13 @@ export async function loginSiswaAction(nisn: string, passwordInput: string) {
 
     await resetRateLimit(nisnKey);
 
+    const started = await startStudentSession(student.id);
+    if (!started.ok) {
+      return { success: false, message: started.message };
+    }
+
     const cookieStore = await cookies();
-    cookieStore.set(STUDENT_COOKIE, await signStudentSession(student.id), {
+    cookieStore.set(STUDENT_COOKIE, started.token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
@@ -113,6 +119,20 @@ export async function loginSiswaAction(nisn: string, passwordInput: string) {
 
 export async function logoutSiswaAction() {
   const cookieStore = await cookies();
+  // lepaskan sesi aktif supaya siswa bisa langsung login lagi di perangkat lain
+  const info = await readStudentSession(
+    cookieStore.get(STUDENT_COOKIE)?.value,
+  );
+  if (info?.sid) {
+    // hanya bila ini memang sesi terbaru (logout dari perangkat lama tidak
+    // boleh melepas sesi perangkat yang sedang dipakai)
+    await prisma.student
+      .updateMany({
+        where: { id: info.studentId, sessionId: info.sid },
+        data: { sessionId: null, sessionSeenAt: null },
+      })
+      .catch(() => undefined);
+  }
   cookieStore.delete(STUDENT_COOKIE);
   return { success: true, message: "Berhasil keluar" };
 }
