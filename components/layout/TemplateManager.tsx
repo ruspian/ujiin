@@ -29,33 +29,28 @@ export type TemplateRow = {
 const SECTIONS: {
   type: TemplateRow["type"];
   title: string;
-  hint: string;
   sampleHref: string;
 }[] = [
   {
     type: "ABSENSI",
     title: "Template Daftar Hadir",
     sampleHref: "/templates/contoh-daftar-hadir.docx",
-    hint: "Buat tabel dengan satu baris berisi {{#SISWA}}{{NO}} | {{NAMA}} | {{%TTD}}{{/SISWA}}. Baris itu diulang untuk setiap siswa. Untuk format tanda tangan zig-zag (ganjil kiri, genap kanan) pakai {{%TTD_GANJIL}} dan {{%TTD_GENAP}}.",
   },
   {
     type: "BERITA_ACARA",
     title: "Template Berita Acara",
     sampleHref: "/templates/contoh-berita-acara.docx",
-    hint: "Penanda yang tidak dikenal (mis. {{KEJADIAN}}) otomatis jadi kolom isian untuk pengawas.",
   },
 ];
 
 function TemplateSection({
   type,
   title,
-  hint,
   sampleHref,
   items,
 }: {
   type: TemplateRow["type"];
   title: string;
-  hint: string;
   sampleHref: string;
   items: TemplateRow[];
 }) {
@@ -99,7 +94,6 @@ function TemplateSection({
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
       <h2 className="text-lg font-bold text-gray-900">{title}</h2>
-      <p className="mt-1 text-sm text-gray-500">{hint}</p>
       <a
         href={sampleHref}
         download
@@ -196,14 +190,48 @@ function TemplateSection({
   );
 }
 
+function UsageGuide() {
+  return (
+    <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-bold text-gray-900">Cara pemakaian</h2>
+      <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-gray-600">
+        <li>
+          Unduh contoh template, ubah di Word sesuai kebutuhan, lalu unggah
+          kembali. Atau buat sendiri dari dokumen Word biasa.
+        </li>
+        <li>
+          Tulis penanda di dokumen dengan kurung kurawal ganda dan huruf besar,
+          contoh <span className="font-mono">{"{{MAPEL}}"}</span>. Saat
+          pengawas membuat dokumen, penanda diganti data dari server.
+        </li>
+        <li>
+          <b>Daftar hadir:</b> buat tabel dengan satu baris berisi{" "}
+          <span className="font-mono">
+            {"{{#SISWA}}{{NO}}"} | {"{{NAMA}}"} | {"{{%TTD}}{{/SISWA}}"}
+          </span>
+          . Baris itu diulang otomatis untuk setiap siswa. Untuk tanda tangan
+          zig-zag (ganjil kiri, genap kanan) pakai{" "}
+          <span className="font-mono">{"{{%TTD_GANJIL}}"}</span> dan{" "}
+          <span className="font-mono">{"{{%TTD_GENAP}}"}</span>.
+        </li>
+        <li>
+          <b>Berita acara:</b> penanda di luar daftar di bawah, misalnya{" "}
+          <span className="font-mono">{"{{CATATAN}}"}</span>, otomatis menjadi
+          kolom isian untuk pengawas.
+        </li>
+        <li>
+          Setelah diunggah, klik <b>Pakai template ini</b>. Hanya satu template
+          per jenis yang aktif.
+        </li>
+      </ol>
+    </section>
+  );
+}
+
 function FieldReference() {
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
       <h2 className="text-lg font-bold text-gray-900">Daftar penanda yang tersedia</h2>
-      <p className="mt-1 text-sm text-gray-500">
-        Tulis persis di dokumen Word, huruf besar, contoh{" "}
-        <span className="font-mono">{"{{MAPEL}}"}</span>.
-      </p>
       <div className="mt-4 grid gap-6 md:grid-cols-2">
         <div>
           <h3 className="mb-2 text-sm font-bold text-gray-700">Umum</h3>
@@ -244,11 +272,11 @@ export default function TemplateManager({ templates }: { templates: TemplateRow[
           key={s.type}
           type={s.type}
           title={s.title}
-          hint={s.hint}
           sampleHref={s.sampleHref}
           items={templates.filter((t) => t.type === s.type)}
         />
       ))}
+      <UsageGuide />
       <FieldReference />
     </div>
   );

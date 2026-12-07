@@ -37,10 +37,7 @@ export default async function BeritaAcaraAdminPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Berita Acara & Absen</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Unggah template Word (.docx). Penanda seperti {"{{NAMA}}"} diisi
-          otomatis dari data server saat pengawas membuat dokumen.
-        </p>
+        <p className="mt-1 text-sm text-gray-500">Kelola template Word untuk daftar hadir dan berita acara.</p>
       </div>
       <TemplateManager templates={templates} />
     </div>
