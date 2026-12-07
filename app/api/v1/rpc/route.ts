@@ -58,6 +58,8 @@ const ACTIONS: Record<string, Entry> = {
   tambahWaktuUjian: args(monitoring.tambahWaktuUjian),
   kirimPengumumanUjian: args(monitoring.kirimPengumumanUjian),
   resetSesiSiswa: form(monitoring.resetSesiSiswa),
+  bebaskanLoginSiswa: form(monitoring.bebaskanLoginSiswa),
+  hapusHasilUjian: args(exam.hapusHasilUjian),
   generateExamToken: args(ujian.generateExamToken),
   deleteQuestion: args(question.deleteQuestion),
   deleteManyQuestions: args(question.deleteManyQuestions),

@@ -4,14 +4,15 @@ Aplikasi desktop ringan untuk **guru & admin** Ujiin, ditulis dengan Rust ([egui
 Windows: satu berkas `.exe` (±5 MB), tanpa instalasi, tanpa WebView. Linux: satu biner (±9 MB) dalam `.tar.gz`. Berkas `.exe` sudah memakai logo Ujiin (ikon buku teal) di File Explorer dan taskbar.
 
 ## Fitur
-**Guru & admin:** beranda, monitoring ujian (status siswa, pelanggaran, tambah waktu, pengumuman, token, reset sesi, notifikasi desktop),
+**Guru & admin:** beranda, monitoring ujian (status siswa, pelanggaran, tambah waktu, pengumuman, token, reset sesi, **bebaskan login** untuk siswa yang terdeteksi login ganda, tombol **Berita Acara & Absen** yang membuka halaman web, notifikasi desktop),
 penilaian & rekap (simpan Excel/CSV), Soal Saya, **editor soal** (semua jenis: pilihan ganda, PG kompleks, benar/salah,
 menjodohkan, esai; teks tebal/miring/garis bawah/sub/sup; unggah gambar ke Cloudinary lewat tombol atau seret-lepas berkas),
 **impor soal dari Excel** (templat 5 lembar, guru) dan **konversi soal dari file Word (.docx)** (stimulus, kunci, bobot dibagi 100; pratinjau lalu impor atau simpan jadi Excel), **indikator total bobot** (maksimal 100), **koreksi esai** (guru).
 **Admin:** **form jadwal ujian**, **mapel + pengampu per kelas**, **impor siswa dan pengguna dari Excel** (dengan unduh templat),
-**kenaikan kelas / kelulusan**, siswa, kelas, jenis ujian, agama, tahun ajaran, pengguna, arsip CSV.
+**hapus hasil siswa per jadwal**, tombol **Berita Acara & Absen** (template, buka di web), **kenaikan kelas / kelulusan**, siswa, kelas, jenis ujian, agama, tahun ajaran, pengguna, arsip CSV.
 Daftar tersimpan di komputer sehingga tetap terlihat saat internet putus (mode offline, hanya baca).
 
+Catatan: berita acara, daftar hadir (tanda tangan siswa), dan kartu QR siswa tetap dibuat di web karena PDF dan tanda tangan dikerjakan di browser; desktop hanya membukanya.
 Catatan: editor teks kaya memakai tombol tag dengan pratinjau (bukan WYSIWYG); gambar tampil sebagai `[gambar]` di editor.
 Dialog pilih berkas: Windows asli, Linux lewat xdg-desktop-portal (GNOME/KDE sudah punya); jika tidak ada, gunakan seret-lepas. Unggah gambar butuh Cloudinary aktif di server.
 Hak akses mengikuti web: hanya guru yang membuat/ubah soal dan koreksi esai; hanya admin yang membuat jadwal, mapel, impor siswa/pengguna, kenaikan kelas; impor soal khusus guru.

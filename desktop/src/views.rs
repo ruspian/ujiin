@@ -1321,6 +1321,12 @@ static JADWAL: Spec = Spec {
             danger: false,
         },
         Act {
+            label: "Hapus hasil siswa",
+            action: "hapusHasilUjian",
+            kind: Kind::Arg,
+            danger: true,
+        },
+        Act {
             action: "deleteExam",
             kind: Kind::Form,
             ..HAPUS_ARG
@@ -1582,6 +1588,11 @@ fn admin_table(app: &mut App, ui: &mut egui::Ui, spec: &'static Spec) {
                 }
                 if spec.tab == "pengguna" && ui.button("Impor Excel").clicked() {
                     app.forms.impuser = Some(Default::default());
+                }
+                if spec.tab == "jadwal" && ui.button("Berita Acara & Absen").clicked() {
+                    if let Some(n) = &app.net {
+                        n.open_web("/admin/berita-acara");
+                    }
                 }
                 if ui.button("Muat ulang").clicked() {
                     app.fetch(spec.path);
