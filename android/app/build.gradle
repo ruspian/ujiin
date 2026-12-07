@@ -12,12 +12,13 @@ if (!appUrl.startsWith('https://')) {
 
 android {
     namespace 'com.ujiin.exam'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.ujiin.exam'
         minSdk 26
-        targetSdk 34
+        // Google Play mewajibkan target API 36 (Android 16) untuk aplikasi baru/pembaruan sejak 31 Agu 2026
+        targetSdk 36
         // Diisi workflow agar tiap build punya versionCode lebih besar (syarat update APK)
         versionCode Integer.parseInt((project.findProperty('ujiinVersionCode') ?: '1').toString())
         versionName ((project.findProperty('ujiinVersionName') ?: '1.0.0').toString())

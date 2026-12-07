@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { BookOpen, CalendarX, User } from "lucide-react";
 import { AttemptStatus } from "@prisma/client";
 import { getStudentAuth } from "@/lib/getStudentAuth";
+import ApkUpdateBanner from "@/components/layout/ApkUpdateBanner";
 import ClientFormToken from "@/components/layout/ClientFormToken";
 
 const PESAN_ERROR: Record<string, string> = {
@@ -111,6 +112,10 @@ export default async function StudentPortal({
         <h1 className="text-3xl font-bold tracking-tight text-gray-900">
           Uji<span className="text-teal-600">in</span>
         </h1>
+      </div>
+
+      <div className="w-full max-w-md">
+        <ApkUpdateBanner />
       </div>
 
       <div className="w-full max-w-md mb-4 flex items-center gap-3 rounded-2xl bg-white p-4 border border-gray-200 shadow-sm hover:shadow-md transition-shadow">

@@ -37,6 +37,42 @@ final class NativeBridge {
     }
 
     @JavascriptInterface
+    public int getVersionCode() {
+        return BuildConfig.VERSION_CODE;
+    }
+
+    /** Paket pemasang, mis. com.android.vending bila dari Play Store. */
+    @JavascriptInterface
+    public String getInstaller() {
+        try {
+            String pkg = activity.getPackageName();
+            if (Build.VERSION.SDK_INT >= 30) {
+                String s = activity.getPackageManager().getInstallSourceInfo(pkg).getInstallingPackageName();
+                return s == null ? "" : s;
+            }
+            @SuppressWarnings("deprecation")
+            String s = activity.getPackageManager().getInstallerPackageName(pkg);
+            return s == null ? "" : s;
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** Buka link pembaruan (hanya https, hanya di luar ujian). */
+    @JavascriptInterface
+    public void openUpdateUrl(String url) {
+        if (url == null || !url.startsWith("https://") || guard.isActive()) return;
+        activity.runOnUiThread(() -> {
+            try {
+                activity.startActivity(new android.content.Intent(
+                        android.content.Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (Throwable t) {
+                toast("Tidak bisa membuka link pembaruan");
+            }
+        });
+    }
+
+    @JavascriptInterface
     public void examReady() {
         guard.setWebReady(true);
     }
