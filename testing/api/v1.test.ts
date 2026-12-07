@@ -34,6 +34,7 @@ vi.mock("@/actions/class", () => ({
 const createExam = vi.fn();
 vi.mock("@/actions/exam", () => ({
   deleteExam: vi.fn(),
+  hapusHasilUjian: vi.fn(),
   createExam: (...a: unknown[]) => createExam(...a),
   updateExam: vi.fn(),
   getQuestionsForExam: vi.fn(),
@@ -56,6 +57,7 @@ vi.mock("@/actions/kenaikan-kelas", () => ({
 vi.mock("@/actions/monitoring", () => ({
   kirimPengumumanUjian: vi.fn(),
   resetSesiSiswa: vi.fn(),
+  bebaskanLoginSiswa: vi.fn(),
   tambahWaktuUjian: (...a: unknown[]) => tambahWaktuUjian(...a),
 }));
 const createQuestion = vi.fn();
