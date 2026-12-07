@@ -9,6 +9,7 @@ import {
   uploadDocTemplate,
 } from "@/actions/berita-acara";
 import type { TemplateTag } from "@/lib/doc-template";
+import BeritaAcaraGuide from "./BeritaAcaraGuide";
 import {
   SERVER_FIELDS,
   STUDENT_FIELDS,
@@ -190,44 +191,6 @@ function TemplateSection({
   );
 }
 
-function UsageGuide() {
-  return (
-    <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-gray-900">Cara pemakaian</h2>
-      <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-gray-600">
-        <li>
-          Unduh contoh template, ubah di Word sesuai kebutuhan, lalu unggah
-          kembali. Atau buat sendiri dari dokumen Word biasa.
-        </li>
-        <li>
-          Tulis penanda di dokumen dengan kurung kurawal ganda dan huruf besar,
-          contoh <span className="font-mono">{"{{MAPEL}}"}</span>. Saat
-          pengawas membuat dokumen, penanda diganti data dari server.
-        </li>
-        <li>
-          <b>Daftar hadir:</b> buat tabel dengan satu baris berisi{" "}
-          <span className="font-mono">
-            {"{{#SISWA}}{{NO}}"} | {"{{NAMA}}"} | {"{{%TTD}}{{/SISWA}}"}
-          </span>
-          . Baris itu diulang otomatis untuk setiap siswa. Untuk tanda tangan
-          zig-zag (ganjil kiri, genap kanan) pakai{" "}
-          <span className="font-mono">{"{{%TTD_GANJIL}}"}</span> dan{" "}
-          <span className="font-mono">{"{{%TTD_GENAP}}"}</span>.
-        </li>
-        <li>
-          <b>Berita acara:</b> penanda di luar daftar di bawah, misalnya{" "}
-          <span className="font-mono">{"{{CATATAN}}"}</span>, otomatis menjadi
-          kolom isian untuk pengawas.
-        </li>
-        <li>
-          Setelah diunggah, klik <b>Pakai template ini</b>. Hanya satu template
-          per jenis yang aktif.
-        </li>
-      </ol>
-    </section>
-  );
-}
-
 function FieldReference() {
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -267,6 +230,9 @@ function FieldReference() {
 export default function TemplateManager({ templates }: { templates: TemplateRow[] }) {
   return (
     <div className="space-y-6">
+      <div className="flex justify-end">
+        <BeritaAcaraGuide />
+      </div>
       {SECTIONS.map((s) => (
         <TemplateSection
           key={s.type}
@@ -276,7 +242,6 @@ export default function TemplateManager({ templates }: { templates: TemplateRow[
           items={templates.filter((t) => t.type === s.type)}
         />
       ))}
-      <UsageGuide />
       <FieldReference />
     </div>
   );
