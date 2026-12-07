@@ -1,349 +1,337 @@
-# 🎓 Ujiin - Modern Computer Based Test (CBT) Platform
+# Ujiin: Aplikasi Ujian Online untuk Sekolah
 
-![Next.js](https://img.shields.io/badge/Next.js-14%2B-black?style=for-the-badge&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue?style=for-the-badge&logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38B2AC?style=for-the-badge&logo=tailwind-css)
-![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?style=for-the-badge&logo=prisma)
-![Vitest](https://img.shields.io/badge/Tested_with-Vitest-FCC72C?style=for-the-badge&logo=vitest)
+Ujiin adalah aplikasi ujian berbasis komputer (CBT, Computer Based Test). Siswa mengerjakan ujian lewat HP atau komputer. Guru dan admin mengatur soal, jadwal, dan nilai dari satu tempat.
 
-**Ujiin** adalah platform ujian berbasis komputer (CBT) modern yang dirancang khusus untuk mempermudah sekolah dalam menyelenggarakan ujian digital. Dibangun dengan ekosistem _Full-stack_ yang menjunjung tinggi performa, integritas ujian, stabilitas sistem, dan kemudahan manajemen data bagi seluruh ekosistem sekolah.
+Dibuat dengan Next.js, TypeScript, Tailwind CSS, Prisma, dan PostgreSQL.
 
-## ✨ Fitur Utama
+## Isi Halaman Ini
 
-- **Sistem Ujian Terpusat (CBT):** Mesin ujian berbasis web yang cepat, responsif, dan stabil untuk menampung ratusan sesi siswa secara bersamaan.
-- **Dukungan 5 Jenis Soal:** Mendukung format soal ujian yang komprehensif, meliputi: **Pilihan Ganda**, **Pilihan Ganda Kompleks**, **Benar-Salah**, **Menjodohkan**, dan **Essay/Uraian**.
-- **Manajemen Jenis Ujian Dinamis:** Fleksibilitas dalam membuat dan mengategorikan berbagai jenis ujian sesuai kebutuhan akademik sekolah (misalnya: Ulangan Harian, Penilaian Tengah Semester, hingga Ujian Sekolah).
-- **Role-Based Access Control:** Sistem manajemen hak akses terstruktur yang memisahkan otorisasi dan _dashboard_ untuk **Admin**, **Guru** dan **Siswa**.
-- **Dashboard Analitik & Rekap Nilai Otomatis:** Visualisasi data dan rekapitulasi nilai yang dikalkulasi secara _real-time_ setelah ujian selesai, menghemat waktu evaluasi guru.
-- **Fitur Anti-Cheat Berlapis:** Layar penuh wajib (ruang ujian tersembunyi seketika bila siswa keluar), deteksi pindah tab/aplikasi, dan pencatatan pelanggaran di **server**. Pelanggaran ke-3 otomatis mengeluarkan siswa (status `CHEATED`).
-- **Mode Semi Daring (Tahan Jaringan Jelek):** Jawaban disimpan lebih dulu di perangkat siswa lalu dikirim ke server di latar belakang dengan percobaan ulang otomatis. Sinyal putus tidak membuat jawaban hilang, dan siswa bisa melanjutkan ujian setelah halaman ter-refresh tanpa memasukkan token lagi. Gambar soal dimuat di muka (_preload_).
-- **Aplikasi Android Khusus Siswa (APK):** Kunci layar, blokir notifikasi, dan anti-screenshot untuk siswa yang ujian dari HP. Lihat bagian [Aplikasi Android](#-aplikasi-android-ujiin-siswa).
-- **Panel Pengawas Langsung:** Status koneksi (Online/Terputus), jumlah pelanggaran, dan siswa bermasalah diurutkan paling atas.
-- **Manajemen Data Massal:** Mendukung fitur _Import_ data siswa dan soal langsung dari file Excel untuk efisiensi waktu operasional sekolah.
-- **Export Soal ke Word:** Memudahkan pengarsipan, _review_, atau pencetakan soal ujian fisik dengan fitur _Export_ langsung ke format dokumen Word.
-- **Comprehensive Automated Testing:** Memiliki cakupan pengujian yang menyeluruh untuk menjamin aplikasi 100% _production-ready_:
-  - **Vitest:** Menjalankan 330+ _test cases_ (Unit & Component Testing), memvalidasi form, logika aplikasi, penanganan error database, hingga Server Actions.
-  - **k6:** Diuji secara ekstrem (_Stress/Load Testing_) untuk menangani lonjakan hingga 200 _Virtual Users_ secara bersamaan tanpa _downtime_.
-- **Strict Type Safety:** Kode dirancang dengan arsitektur TypeScript yang sangat ketat untuk memastikan struktur data konsisten dan meminimalisir _runtime errors_.
+1. [Apa saja yang bisa dilakukan Ujiin](#apa-saja-yang-bisa-dilakukan-ujiin)
+2. [Alur singkat hari ujian](#alur-singkat-hari-ujian)
+3. [Cara pakai untuk setiap peran](#cara-pakai-untuk-setiap-peran)
+4. [Format file Excel untuk impor](#format-file-excel-untuk-impor)
+5. [Aplikasi Android untuk siswa](#aplikasi-android-untuk-siswa)
+6. [Aplikasi desktop untuk guru dan admin](#aplikasi-desktop-untuk-guru-dan-admin)
+7. [Memasang Ujiin di komputer sendiri](#memasang-ujiin-di-komputer-sendiri)
+8. [Menayangkan ke internet (deploy)](#menayangkan-ke-internet-deploy)
+9. [Pengujian](#pengujian)
+10. [Kontak dan lisensi](#kontak-dan-lisensi)
 
 ---
 
-## 🔄 Alur Kerja Sistem (Workflow)
+## Apa saja yang bisa dilakukan Ujiin
 
-Aplikasi Ujiin dirancang dengan alur yang intuitif untuk meminimalisir kebingungan operasional saat hari ujian berlangsung:
+**Ujian**
+- 5 jenis soal: Pilihan Ganda, Pilihan Ganda Kompleks, Benar-Salah, Menjodohkan, dan Esai.
+- Jenis ujian bisa dibuat sendiri (Ulangan Harian, Tengah Semester, Ujian Sekolah, dan lainnya).
+- Soal bisa diimpor dari Excel dan diekspor ke Word.
+- Nilai dihitung otomatis. Rekap nilai bisa diunduh ke Excel.
 
-1. **Persiapan Data:** Admin atau Guru mengimpor data siswa dan bank soal secara massal menggunakan _template_ Excel yang telah disediakan.
-2. **Setup Ujian:** Admin membuat jadwal ujian, mengatur durasi, mengaktifkan fitur pengacakan soal, dan merilis **Token**.
-3. **Pelaksanaan Ujian:** Siswa login, memasukkan Token ujian, dan mulai mengerjakan soal di dalam antarmuka yang terkunci oleh sistem _Anti-Cheat_.
-4. **Monitoring:** Pengawas memantau progres pengerjaan dan status koneksi siswa secara _real-time_ melalui _dashboard_ Monitoring.
-5. **Evaluasi:** Setelah waktu habis atau ujian dikumpulkan, sistem langsung mengkalkulasi nilai. Guru dapat mengekspor rekap nilai akhir ke format Excel.
+**Menjaga ujian tetap jujur**
+- Ujian berjalan di layar penuh. Keluar dari layar penuh, pindah tab, atau pindah aplikasi dicatat sebagai pelanggaran.
+- Pelanggaran ke-3 otomatis mengeluarkan siswa (status `CHEATED`).
+- **Satu akun hanya bisa dipakai di satu perangkat.** Kalau ada yang mencoba masuk dari perangkat lain, login baru ditolak dan kejadiannya muncul di halaman Monitoring.
+- Absen kehadiran dengan tanda tangan di layar hanya bisa dilakukan saat jadwal ujian berlangsung.
 
----
+**Tahan sinyal jelek**
+- Jawaban disimpan dulu di perangkat siswa, lalu dikirim ke server di latar belakang. Kalau sinyal putus, jawaban tidak hilang.
+- Setelah halaman di-refresh, siswa bisa lanjut tanpa mengetik token lagi.
 
-## 📖 Panduan Penggunaan Ringkas
-
-### 👨‍🏫 Untuk Guru & Admin
-
-- **Login Akun:** Masuk menggunakan kredensial Username dan kata sandi yang terdaftar.
-- **Manajemen Soal:** Navigasi ke menu **Soal**. Anda dapat menginput soal secara manual atau menggunakan fitur **Import Excel** untuk mempercepat proses.
-- **Manajemen Jadwal:** Admin mengelola menu **Jadwal Ujian** untuk mengatur waktu mulai/selesai, menetapkan jadwal mengawas bagi guru.
-- **Pelaksanaan Ujian:** Sesuai jadwal pengawasan yang telah ditetapkan Admin, Pengawas tinggal membagikan Token Ujian kepada siswa dan memantau status pengerjaan via _dashboard_.
-- **Rekap Nilai:** Kunjungi menu **Laporan & Analitik** setelah ujian selesai untuk mengunduh rekapitulasi nilai siswa secara instan.
-
-### 👨‍🎓 Untuk Siswa
-
-- **Login Peserta:** Masuk menggunakan **NISN** dan kata sandi yang telah diberikan oleh pihak sekolah.
-- **Masuk Sesi Ujian:** Masukkan **Token Ujian** yang diberikan oleh pengawas di halaman _dashboard_. Sistem akan secara otomatis mengarahkan Anda ke mata pelajaran yang sedang diujikan pada jam tersebut sesuai dengan jadwal kelas yang telah diatur oleh Admin.
-- **Pengerjaan Soal:** Jawab soal dengan teliti. **Penting:** Ujian berjalan dalam layar penuh. Dilarang keluar dari layar penuh, berpindah _tab_ atau aplikasi lain; setiap pelanggaran dicatat dan **pelanggaran ke-3 otomatis mengeluarkan Anda dari ujian**. Jika sinyal putus, tetap kerjakan: jawaban tersimpan di perangkat dan dikirim otomatis saat sinyal kembali.
-- **Penyelesaian:** Pastikan semua soal telah terjawab. Tekan tombol **Kumpulkan** (atau ujian akan tersubmit otomatis jika _timer_ habis). Nilai akan langsung tersimpan di sistem.
+**Kemudahan untuk guru dan admin**
+- **Login siswa dengan QR:** setiap kartu ujian siswa punya kode QR. Siswa tinggal memindainya.
+- **Berita Acara dan Daftar Hadir otomatis:** admin mengunggah template Word, sistem mengisi nama siswa, tanda tangan siswa, dan data ujian. Hasilnya satu file PDF atau Word.
+- **Monitoring langsung:** status koneksi, jumlah pelanggaran, dan siswa bermasalah ada di urutan teratas.
+- **Aplikasi Android khusus siswa** dengan kunci layar, blokir notifikasi, dan anti screenshot.
+- **Aplikasi desktop** (Windows dan Linux) untuk guru dan admin.
 
 ---
 
-## 📊 Format Template Excel
+## Alur singkat hari ujian
 
-Untuk menghindari kegagalan proses impor (_parsing error_), pastikan baris pertama (Header) pada file Excel Anda ditulis dengan huruf kecil dan nama kolom yang sama persis seperti tabel di bawah ini.
+1. **Persiapan data.** Admin mengisi data kelas, mapel, dan siswa (bisa impor Excel). Guru mengisi bank soal.
+2. **Atur jadwal.** Admin membuat jadwal ujian, memilih kelas, durasi, dan guru pengawas.
+3. **Cetak kartu.** Admin mencetak kartu ujian siswa (berisi NISN, password, dan QR).
+4. **Hari ujian.** Pengawas membuat token dan membagikannya. Siswa login, absen, lalu mengerjakan soal.
+5. **Pantau.** Pengawas melihat Monitoring selama ujian berjalan.
+6. **Selesai.** Pengawas mengisi berita acara dan mengunduh dokumennya. Guru memeriksa esai dan mengunduh rekap nilai.
 
-### 1. Template Import Siswa
+---
+
+## Cara pakai untuk setiap peran
+
+### Admin
+
+Menu admin ada di bagian atas halaman (di HP, buka lewat tombol garis tiga).
+
+1. **Data Pengguna:** tambah, ubah, atau impor guru dan admin dari Excel.
+2. **Data Master:** isi Kelas, Mapel (termasuk guru pengampu per kelas), Siswa, Jenis Ujian, Agama, dan Tahun Ajaran. Siswa bisa diimpor dari Excel.
+3. **Cetak Kartu Ujian:** di Data Master Siswa, pilih siswa lalu klik **Cetak Kartu**. Setiap kartu punya QR untuk login. Mencetak kartu baru atau mengganti password membuat QR lama tidak berlaku, jadi kartu lama harus dicetak ulang.
+4. **Jadwal Ujian:** buat jadwal (mapel, kelas, waktu mulai dan selesai, durasi, pengacakan soal) dan tentukan guru pengawas.
+5. **Kenaikan Kelas:** naikkan kelas atau luluskan siswa di akhir tahun ajaran.
+6. **Berita Acara & Absen:** siapkan template Word untuk berita acara dan daftar hadir.
+   - Klik **Cara Pemakaian** di pojok kanan atas halamannya untuk panduan singkat dan cara menulis template.
+   - Unduh contoh template, ubah di Word, lalu unggah dan klik **Pakai template ini**. Hanya satu template per jenis yang aktif.
+   - Penanda seperti `{{NAMA}}` atau `{{MAPEL}}` akan diganti otomatis. Untuk tanda tangan siswa tulis `{{%TTD}}`, untuk tanda tangan pengawas tulis `{{%TTD_PENGAWAS}}`.
+   - Penanda lain yang kamu buat sendiri (misalnya `{{KEJADIAN}}`) otomatis menjadi kolom isian untuk pengawas.
+7. **Hapus hasil siswa:** di halaman jadwal, hasil ujian seorang siswa bisa dihapus bila ujiannya perlu diulang.
+8. **Pengaturan:** pengaturan umum aplikasi.
+
+### Guru
+
+1. **Soal:** buat soal satu per satu atau impor dari Excel (lihat [format Excel](#format-file-excel-untuk-impor)). Soal bisa diekspor ke Word. Total bobot soal dalam satu ujian sebaiknya 100.
+2. **Penilaian:** soal pilihan dinilai otomatis. Untuk esai, buka halaman penilaian, beri nilai, lalu klik **Simpan & Konfirmasi Nilai Akhir**.
+3. **Rekap Nilai:** setelah ujian selesai, unduh rekap nilai ke Excel.
+4. **Monitoring:** lihat bagian Guru Pengawas di bawah bila kamu bertugas mengawas.
+
+### Guru Pengawas
+
+Pengawas ditentukan admin di jadwal ujian. Semua langkah ada di menu **Monitoring**.
+
+1. **Buka jadwal.** Jadwal tampil saat waktu ujian tiba. Jadwal tetap terlihat selama masih ada siswa yang memakai tambahan waktu.
+2. **Buat token.** Klik **Buat Token** lalu bagikan ke siswa.
+3. **Pantau siswa.** Siswa yang butuh perhatian ada di paling atas: terputus, dikeluarkan, lalu yang punya pelanggaran.
+4. **Login ganda.** Jika akun siswa dipakai di perangkat lain, muncul tanda **Login ganda terdeteksi**. Klik **Bebaskan Login** bila siswa memang pindah perangkat.
+5. **Reset Sesi.** Dipakai bila siswa error atau keluar sendiri. Pastikan penyebabnya jelas dulu.
+6. **Tambah Waktu.** Beri tambahan waktu untuk satu siswa (misalnya HP bermasalah) atau untuk semua yang sedang mengerjakan.
+7. **Berita Acara & Absen.** Klik tombolnya pada jadwal untuk membuka halaman khusus:
+   - Tampilkan **QR absen** dan **kode 6 karakter** (untuk siswa yang kameranya bermasalah). Kode bisa diganti.
+   - Lihat siapa yang sudah absen. Tanda tangan siswa masuk otomatis ke daftar hadir.
+   - **Pengawas pengganti:** bila pengawas utama berhalangan, pengganti tetap login dengan akun pengawas utama. Centang pilihan pengganti lalu isi namanya.
+   - Isi kolom berita acara yang manual, **tanda tangan di layar**, lalu klik **Simpan**.
+   - Klik **Unduh PDF** atau **Unduh Word**. Berita acara dan daftar hadir sudah tergabung dalam satu file.
+
+### Siswa
+
+1. **Login.** Ada dua cara: ketik **NISN dan password**, atau klik **Masuk dengan QR kartu** lalu arahkan kamera ke QR di kartu ujian.
+2. **Absen kehadiran.** Saat jadwal ujian dimulai, tombol **Absen Kehadiran** muncul. Scan QR dari pengawas, atau pilih ketik kode. Lalu tanda tangan di layar dan klik **Kirim**. Absen hanya bisa satu kali per jadwal.
+3. **Masuk ujian.** Masukkan **token** dari pengawas.
+4. **Mengerjakan.** Ujian berjalan di layar penuh. Jangan keluar dari layar penuh, pindah tab, atau membuka aplikasi lain. Pelanggaran ke-3 mengeluarkan kamu dari ujian. Kalau sinyal putus, tetap kerjakan. Jawaban dikirim otomatis saat sinyal kembali.
+5. **Selesai.** Klik **Kumpulkan**. Jika waktu habis, jawaban terkumpul otomatis.
+6. **HP Android.** Pakai aplikasi [Ujiin Siswa](#aplikasi-android-untuk-siswa). Panduan lengkapnya ada di [docs/PANDUAN-UJIAN-HP.md](docs/PANDUAN-UJIAN-HP.md).
+
+---
+
+## Format file Excel untuk impor
+
+Baris pertama (judul kolom) harus sama persis dengan contoh di bawah. Gunakan huruf yang sama (huruf besar dan kecil dibedakan).
+
+### 1. Impor siswa
 
 | nisn       | name           | className | religion |
 | :--------- | :------------- | :-------- | :------- |
 | 0051234567 | Otong Surotong | X TKJ     | Islam    |
 | 0069876543 | Mei Mei        | XI ATR    | Kristen  |
 
-- **Aturan Pengisian:**
-  - `nisn`: Harus unik dan tidak boleh duplikat di database.
-  - `name`: Isi dengan nama lengkap siswa.
-  - `className`: Harus sama persis dengan nama kelas yang telah didaftarkan Admin di sistem (bersifat _case-sensitive_, misal: `X TKJ`).
-  - `religion`: Diisi dengan standar nama agama (Islam, Kristen, Katolik, Hindu, Buddha, Konghucu).
+- `nisn`: harus unik, tidak boleh sama dengan siswa lain.
+- `name`: nama lengkap siswa.
+- `className`: harus sama persis dengan nama kelas yang sudah dibuat admin (misalnya `X TKJ`).
+- `religion`: Islam, Kristen, Katolik, Hindu, Buddha, atau Konghucu.
 
----
-
-### 2. Template Import Guru
+### 2. Impor guru
 
 | Nama Lengkap        | Username    | Password    | Peran |
 | :------------------ | :---------- | :---------- | :---- |
 | Budi Setiadi, M.Kom | budisetiadi | Password123 | GURU  |
 | Siti Aminah, S.Pd   | sitiaminah  | Password123 | GURU  |
 
-- **Aturan Pengisian:**
-  - `username`: Digunakan guru untuk keperluan login ke _dashboard_ pendidik.
-  - `Peran`: Wajib diisi dengan string kapital `GURU` (sesuai dengan skema ENUM Prisma database).
+- `Username`: dipakai guru untuk login.
+- `Peran`: tulis `GURU` dengan huruf besar.
 
----
+### 3. Impor soal
 
-### 3. Template Import Soal
+Semua jenis soal bisa ada dalam **satu file Excel**, dipisah per **sheet**. Jangan mengubah nama sheet berikut:
 
-Untuk mempermudah manajemen soal, format _import_ soal dapat disimpan ke dalam **satu file Excel yang sama**. Namun, pengisiannya dipisah ke dalam beberapa **Sheet (Lembar Kerja)** yang berbeda.
+- **`PG`**: Pilihan Ganda biasa
+- **`PG Kompleks`**: Pilihan Ganda Kompleks
+- **`Menjodohkan`**: Menjodohkan
+- **`Benar Salah`**: Benar-Salah
+- **`Esai`**: Esai atau uraian
 
-Sistem akan otomatis membedakan _parsing_ data berdasarkan nama sheet. Pastikan Anda tidak mengubah nama-nama sheet standar berikut:
-
-- 📄 **Sheet `PG`** ➔ Khusus untuk soal Pilihan Ganda biasa.
-- 📄 **Sheet `PG Kompleks`** ➔ Khusus untuk soal Pilihan Ganda Kompleks.
-- 📄 **Sheet `Menjodohkan`** ➔ Khusus untuk soal Menjodohkan.
-- 📄 **Sheet `Benar Salah`** ➔ Khusus untuk soal pernyataan Benar - Salah.
-- 📄 **Sheet `Esai`** ➔ Khusus untuk soal Essay / Uraian.
-
-<br>
-
-#### Berikut adalah beberapa contoh format _import_ soal:
-
-- **Soal Pilihan Ganda**
-
-Format ini dikhususkan untuk mengimpor soal berjenis Pilihan Ganda. Pastikan nama kolom pada baris pertama (Header) sama persis dengan tabel di bawah ini.
+#### Pilihan Ganda
 
 | Teks_Soal                          | Opsi_A  | Opsi_B  | Opsi_C   | Opsi_D | Opsi_E | Kunci_Jawaban | Skor |
 | :--------------------------------- | :------ | :------ | :------- | :----- | :----- | :------------ | :--- |
 | Ibukota negara Indonesia adalah... | Jakarta | Bandung | Surabaya | Medan  | Bali   | A             | 2    |
 
-**📝 Aturan Pengisian:**
+- `Teks_Soal`: wajib diisi.
+- `Opsi_A` sampai `Opsi_E`: pilihan jawaban. Kalau hanya sampai D, kosongkan `Opsi_E`.
+- `Kunci_Jawaban`: satu huruf besar (`A` sampai `E`).
+- `Skor`: angka bulat, bobot nilai bila benar.
 
-- **`Teks_Soal`:** Wajib diisi dengan pertanyaan atau pernyataan soal.
-- **`Opsi_A` s/d `Opsi_E`:** Wajib diisi dengan pilihan jawaban. (Jika opsi hanya sampai D, biarkan kolom `Opsi_E` kosong).
-- **`Kunci_Jawaban`:** Wajib diisi dengan **satu huruf kapital** yang mewakili jawaban benar (`A`, `B`, `C`, `D`, atau `E`).
-- **`Skor`:** Wajib diisi dengan angka bulat yang mewakili bobot nilai jika siswa menjawab soal ini dengan benar (Contoh: `2`, `5`, `10`).
+#### Pilihan Ganda Kompleks
 
-<br>
-
-- **Soal Pilihan Ganda Kompleks**
-
-Format ini digunakan untuk soal berjenis Pilihan Ganda Kompleks di mana siswa dapat memilih **lebih dari satu jawaban benar**.
+Siswa boleh memilih lebih dari satu jawaban.
 
 | Teks_Soal                                      | Opsi_A | Opsi_B    | Opsi_C | Opsi_D    | Opsi_E     | Kunci_Jawaban | Skor |
 | :--------------------------------------------- | :----- | :-------- | :----- | :-------- | :--------- | :------------ | :--- |
 | Yang termasuk bahasa pemrograman web adalah... | Word   | Photoshop | PHP    | CorelDraw | JavaScript | C,E           | 2    |
 
-**📝 Aturan Pengisian:**
+- `Kunci_Jawaban`: huruf yang benar, dipisah koma **tanpa spasi** (contoh `C,E`).
 
-- **`Teks_Soal`:** Wajib diisi dengan pertanyaan atau pernyataan soal.
-- **`Opsi_A` s/d `Opsi_E`:** Wajib diisi dengan pilihan jawaban.
-- **`Kunci_Jawaban`:** Wajib diisi dengan huruf kapital yang benar, **dipisahkan dengan tanda koma (,) tanpa spasi** (Contoh: `C,E` atau `A,B,D`).
-- **`Skor`:** Wajib diisi dengan angka bulat yang mewakili bobot nilai (Contoh: `2`, `5`).
+#### Menjodohkan
 
-<br>
-
-- **Soal Menjodohkan**
-
-Format ini digunakan untuk jenis soal Menjodohkan. Berbeda dengan jenis soal lain, skor dan pasangan jawaban pada soal menjodohkan ditulis langsung di dalam kolom Opsi dengan menggunakan pemisah garis vertikal atau _pipe_ (`|`).
+Pasangan dan skor ditulis langsung di kolom opsi, dipisah tanda `|`.
 
 | Teks_Soal               | Opsi_A                    | Opsi_B                        | Opsi_C               | Opsi_D | Opsi_E |
 | :---------------------- | :------------------------ | :---------------------------- | :------------------- | :----- | :----- |
 | Pasangkan dengan tepat! | Indonesia \| Jakarta \| 2 | Malaysia \| Kuala Lumpur \| 2 | Jepang \| Tokyo \| 2 |        |        |
-| Pasangkan fungsinya!    | Mouse \| Klik \| 2        | Keyboard \| Ngetik \| 2       |                      |        |        |
 
-**📝 Aturan Pengisian:**
+- Format tiap opsi: `Pernyataan | Pasangan | Skor`. Beri spasi di kiri dan kanan tanda `|`.
+- Pasangan diacak otomatis saat tampil ke siswa.
+- Kolom `Kunci_Jawaban` dan `Skor` boleh dikosongkan, karena skor dihitung dari tiap pasangan.
+- Nilai tiap pasangan dijumlahkan. Contoh: 5 pasangan dengan skor 2 per pasangan, total nilai soal 10.
 
-- **`Teks_Soal`:** Wajib diisi dengan instruksi atau pertanyaan soal utama.
-- **`Opsi_A` s/d `Opsi_E`:** Diisi dengan format khusus: **`Pernyataan | Pasangan | Skor`**.
-  - **Pernyataan:** Teks di sisi kiri (contoh: _Indonesia_).
-  - **Pasangan:** Teks jawaban yang benar di sisi kanan (contoh: _Jakarta_). Sistem akan otomatis mengacak pasangan ini saat ditampilkan ke siswa.
-  - **Skor:** Angka bobot nilai untuk satu pasangan tersebut (contoh: _2_).
-  - **Pemisah:** Gunakan spasi, lalu simbol _pipe_ (`|`), lalu spasi lagi sebagai pemisah antar elemen.
-- **Kolom Kunci_Jawaban & Skor Total:** (Jika ada di dalam _template_ master Excel, kolom ini bisa dikosongkan karena skor sudah diakumulasi dari masing-masing opsi).
+#### Esai
 
-<br>
-
-- **Soal Essay (Uraian)**
-
-Format ini dikhususkan untuk soal berjenis Essay atau Uraian. Karena siswa harus mengetik jawaban secara manual, semua kolom opsi dibiarkan kosong.
+Kolom opsi dikosongkan. Siswa mengetik jawabannya.
 
 | Teks_Soal                             | Opsi_A | Opsi_B | Opsi_C | Opsi_D | Opsi_E | Kunci_Jawaban                      | Skor |
 | :------------------------------------ | :----- | :----- | :----- | :----- | :----- | :--------------------------------- | :--- |
 | Jelaskan visi dan misi desa Banuroja! |        |        |        |        |        | Visi: Maju bersama... Misi: 1. ... | 10   |
 
-**📝 Aturan Pengisian:**
+- `Kunci_Jawaban`: pedoman jawaban atau kata kunci. Tidak terlihat oleh siswa, hanya untuk guru saat memeriksa.
+- `Skor`: nilai maksimal bila jawaban sempurna.
 
-- **`Teks_Soal`:** Wajib diisi dengan pertanyaan atau instruksi soal essay.
-- **`Opsi_A` s/d `Opsi_E`:** Wajib **dikosongkan** (biarkan _blank_ tanpa spasi).
-- **`Kunci_Jawaban`:** Diisi dengan pedoman jawaban, kata kunci, atau rubrik penilaian. Teks ini tidak akan muncul di layar siswa, tetapi berfungsi sebagai referensi bagi guru saat melakukan koreksi dan pemberian nilai manual.
-- **`Skor`:** Wajib diisi dengan angka bulat yang mewakili **nilai maksimal** jika siswa menjawab essay tersebut dengan sangat sempurna (Contoh: `10`, `15`, atau `20`).
-
-<br>
-
-- **Soal Benar - Salah**
-
-Format ini digunakan untuk jenis soal pernyataan di mana siswa hanya perlu memilih apakah pernyataan tersebut Benar atau Salah. Untuk mempermudah guru, semua kolom opsi tidak perlu diisi.
+#### Benar-Salah
 
 | Teks_Soal                                        | Opsi_A | Opsi_B | Opsi_C | Opsi_D | Opsi_E | Kunci_Jawaban | Skor |
 | :----------------------------------------------- | :----- | :----- | :----- | :----- | :----- | :------------ | :--- |
 | Javascript adalah bahasa pemrograman             |        |        |        |        |        | BENAR         | 2    |
 | Ibukota negara Indonesia saat ini adalah Bandung |        |        |        |        |        | SALAH         | 2    |
 
-**📝 Aturan Pengisian:**
-
-- **`Teks_Soal`:** Wajib diisi dengan pernyataan yang akan dievaluasi oleh siswa.
-- **`Opsi_A` s/d `Opsi_E`:** Wajib **dikosongkan** (biarkan _blank_ tanpa spasi). Sistem akan secara otomatis men- _generate_ tombol pilihan "Benar" dan "Salah" di layar ujian siswa.
-- **`Kunci_Jawaban`:** Wajib diisi dengan kata **BENAR** atau **SALAH** (gunakan huruf kapital) sesuai dengan fakta dari pernyataan di kolom soal.
-- **`Skor`:** Wajib diisi dengan angka bulat yang mewakili bobot nilai (Contoh: `2`, `5`).
-
-## 📱 Aplikasi Android (Ujiin Siswa)
-
-Aplikasi khusus siswa (WebView ke website Ujiin yang sudah online). Hanya halaman **login siswa, dashboard siswa, dan ruang ujian** yang bisa dibuka; guru/admin tetap memakai browser. Panduan lengkap build & pasang ada di [`android/README.md`](android/README.md), panduan siswa/pengawas di [`docs/PANDUAN-UJIAN-HP.md`](docs/PANDUAN-UJIAN-HP.md).
-
-**Pengamanan di aplikasi:**
-
-- **Kunci layar (screen pinning):** Home/Recents diblokir. Melepas kunci terdeteksi, dicatat sebagai pelanggaran, dan kunci dipasang ulang.
-- **Notifikasi diblokir** (mode Jangan Ganggu) selama ujian, sehingga pesan WhatsApp/SMS tidak muncul. Pengaturan semula dikembalikan setelah ujian.
-- **Gerbang ujian:** soal baru tampil setelah izin Jangan Ganggu dan kunci layar aktif.
-- Screenshot/perekam layar menghasilkan layar hitam; sentuhan saat ada overlay diabaikan; WebView tidak bisa diinspeksi.
-- Mode kiosk penuh (Device Owner) tersedia untuk HP/tablet milik sekolah; HP pribadi siswa memakai screen pinning biasa.
-
-**Cara mendapatkan APK:** unduh dari halaman [Releases](../../releases), atau bangun sendiri lewat **Actions → Build APK Ujiin → Run workflow** (isi `app_url` dengan alamat website Ujiin; isi `release_tag`, mis. `v1.0.0`, agar APK otomatis dipublikasikan ke Releases).
-
-> **Catatan:** APK yang dibangun tanpa _keystore_ ditandatangani dengan kunci debug yang berbeda di tiap build, sehingga pembaruan di atas versi lama mengharuskan aplikasi lama di-uninstall dulu. Untuk pembaruan mulus, isi _secrets_ `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` di pengaturan repositori (lihat `android/README.md`). Opsional: set env `EXAM_REQUIRE_APP=true` di server agar ujian hanya bisa dibuka lewat aplikasi (memeriksa User-Agent, bukan jaminan mutlak).
+- Kolom opsi dikosongkan. Tombol Benar dan Salah muncul otomatis.
+- `Kunci_Jawaban`: `BENAR` atau `SALAH` (huruf besar).
 
 ---
 
-## 🛠️ Tech Stack
+## Aplikasi Android untuk siswa
 
-- **Framework:** Next.js (App Router, Server Actions)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **Database ORM:** Prisma
-- **Database Engine:** PostgreSQL
-- **Quality Assurance (QA):** Vitest (Unit & Component Testing), k6 (Load & Stress Testing)
+Aplikasi **Ujiin Siswa** adalah jendela khusus ke website Ujiin. Hanya halaman login siswa, beranda siswa, dan ruang ujian yang bisa dibuka. Guru dan admin tetap memakai browser.
+
+**Pengaman di dalam aplikasi**
+- **Kunci layar (screen pinning):** tombol Home dan Recents diblokir. Kalau siswa melepas kunci, tercatat sebagai pelanggaran dan kunci dipasang lagi.
+- **Notifikasi diblokir** (mode Jangan Ganggu) selama ujian. Pengaturan HP dikembalikan setelah ujian.
+- **Gerbang ujian:** soal baru muncul setelah izin Jangan Ganggu dan kunci layar aktif.
+- Screenshot dan rekam layar menghasilkan layar hitam. Sentuhan saat ada tampilan lain di atas aplikasi diabaikan.
+- Mode kiosk penuh (Device Owner) tersedia untuk HP atau tablet milik sekolah.
+
+**Mendapatkan aplikasi**
+- Unduh dari tombol unduh di halaman depan website, atau dari halaman [Releases](../../releases) di GitHub.
+- Untuk membuat APK sendiri: GitHub **Actions**, pilih **Build APK Ujiin**, klik **Run workflow**. Isi `app_url` (alamat website, wajib `https://`) dan `release_tag` (misalnya `v1.0.0`) supaya APK otomatis terbit di Releases. Hasilnya juga berisi file `.aab` untuk Play Store.
+- Langkah lengkap, tanda tangan (keystore), dan mode kiosk ada di [android/README.md](android/README.md).
+
+**Pembaruan aplikasi**
+- Perubahan di website langsung terlihat di HP siswa, tanpa pasang ulang. APK baru hanya perlu bila kode Android berubah.
+- Aplikasi memberi tahu siswa lewat pita **Versi baru aplikasi tersedia** di beranda siswa (tidak muncul saat ujian). Siswa menekan **Perbarui** lalu mengonfirmasi pemasangan.
+- Admin cukup mengisi `APK_LATEST_VERSION_CODE` di server setiap merilis APK baru. Angkanya diambil dari ringkasan workflow Build APK. Detail di [docs/PLAY-STORE-DAN-UPDATE.md](docs/PLAY-STORE-DAN-UPDATE.md).
+- Play Store bersifat opsional. APK dari GitHub Releases sudah cukup untuk sekolah.
+
+**Catatan:** tanpa keystore, setiap build APK memakai kunci acak, sehingga versi baru gagal menimpa versi lama. Isi 4 secret `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` di pengaturan repositori GitHub agar pembaruan mulus.
+
+Opsional: set `EXAM_REQUIRE_APP=true` di server agar ujian hanya bisa dibuka lewat aplikasi. Ini memeriksa User-Agent, jadi hanya menutup cara paling mudah dan bukan jaminan mutlak.
 
 ---
 
-## 🚀 Panduan Instalasi Lokal (Getting Started)
+## Aplikasi desktop untuk guru dan admin
 
-### 1. Kloning Repositori
+Aplikasi ringan untuk Windows (satu file `.exe`) dan Linux (satu file `.tar.gz`). Fiturnya mengikuti web: monitoring, penilaian, soal, jadwal, bebaskan login, hapus hasil siswa, dan lainnya. Tombol **Berita Acara & Absen** membuka halaman web di browser karena PDF dan tanda tangan dibuat di browser.
+
+Unduh dari halaman depan website atau Releases. Panduan dan cara build ada di [desktop/README.md](desktop/README.md).
+
+---
+
+## Memasang Ujiin di komputer sendiri
+
+Untuk pengembang. Butuh Node.js 18 atau lebih baru dan PostgreSQL.
+
+### 1. Ambil kode
 
 ```bash
 git clone https://github.com/ruspian/ujiin.git
 cd ujiin
-```
-
-### 2. Instalasi Dependensi
-
-Pastikan Anda menggunakan Node.js versi 18 atau yang lebih baru.
-
-```bash
-
 npm install
 ```
 
-### 3. Konfigurasi Environment Variables
+### 2. Isi pengaturan (environment)
 
-Gandakan file .env.example menjadi .env dan lengkapi data koneksi database:
-
-```bash
-
-cp .env.example .env
-```
-
-Contoh .env:
+Buat file `.env` di folder utama:
 
 ```env
-# WAJIB di production: acak & panjang (mis. `openssl rand -base64 32`).
-# Dipakai juga untuk menandatangani sesi login siswa.
-AUTH_SECRET=ganti-dengan-string-acak-panjang
+# WAJIB di production: teks acak dan panjang (contoh: openssl rand -base64 32).
+# Juga dipakai untuk menandatangani sesi login siswa.
+AUTH_SECRET=ganti-dengan-teks-acak-panjang
 
-# Opsional: wajibkan ujian dikerjakan lewat aplikasi Android
+# Alamat database PostgreSQL
+DATABASE_URL="postgresql://user:password@localhost:5432/ujiin?schema=public"
+
+# Untuk unggah gambar soal
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=NAMA_CLOUD_ANDA
+NEXT_PUBLIC_CLOUDINARY_API_KEY=API_KEY_ANDA
+CLOUDINARY_API_SECRET=API_SECRET_ANDA
+
+# Opsional: ujian hanya bisa dibuka lewat aplikasi Android
 # EXAM_REQUIRE_APP=true
 
-NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=YOUR_CLOUDINARY_CLOUD_NAME
-NEXT_PUBLIC_CLOUDINARY_API_KEY=YOUR_CLOUDINARY_API_KEY
-CLOUDINARY_API_SECRET=YOUR_CLOUDINARY_API_SECRET
+# Opsional: info versi aplikasi Android untuk pita "Versi baru tersedia"
+# APK_LATEST_VERSION_CODE=8
+# APK_DOWNLOAD_URL=https://github.com/ruspian/ujiin/releases/latest/download/ujiin-siswa.apk
+# PLAY_STORE_URL=https://play.google.com/store/apps/details?id=com.ujiin.exam
 
-DATABASE_URL="postgresql://user:password@localhost:5432/ujiin?schema=public"
+# Opsional: folder dasar tombol unduh aplikasi (bila memakai fork sendiri)
+# NEXT_PUBLIC_DOWNLOAD_URL=https://github.com/ruspian/ujiin/releases/latest/download
 ```
 
-### 4. Setup Database & Migrasi
+`APK_DOWNLOAD_URL` boleh dikosongkan. Bawaannya sudah menunjuk ke rilis terbaru.
 
-Jalankan perintah ini untuk membangun skema tabel di database lokal Anda:
+### 3. Siapkan database
 
-```Bash
-
-npx prisma migrate dev --name init
+```bash
+npx prisma migrate dev
 npx prisma generate
 ```
 
-### 5. Jalankan Server Development
+### 4. Jalankan
 
-```Bash
-
+```bash
 npm run dev
 ```
 
-Aplikasi akan berjalan di http://localhost:3000.
-
-## 🧪 Arsitektur Pengujian (Testing)
-
-Stabilitas adalah prioritas di Ujiin. Kami menerapkan berbagai lapisan pengujian untuk memastikan aplikasi tidak tumbang atau buggy saat hari H ujian.
-
-### A. Unit & Component Testing (Vitest)
-
-Digunakan untuk memvalidasi logic inti aplikasi dan memastikan komponen UI dirender dengan tepat. Tes ini memvalidasi database errors, form validations, kontrol akses RBAC, dan server actions.
-
-```Bash
-
-// Menjalankan seluruh 275+ test suite menggunakan Vitest
-npm run test
-```
-
-### B. Load & Stress Testing (k6)
-
-Skenario uji beban untuk menyimulasikan ratusan siswa login secara serentak (mampu menangani 70+ Requests per Second dengan 0% failure rate).
-
-Untuk menjalankan ulang simulasi k6 di mesin lokal:
-
-    Jalankan server lokal pada mode production (npm run build && npm run start).
-
-    Eksekusi skrip:
-    k6 run testing/load-testing/login-stress.ts
-
-## ☁️ Panduan Deployment (Vercel / Serverless)
-
-> Setelah update versi, jalankan `npm run build` (sudah termasuk migrasi database). Bila `AUTH_SECRET` diganti, semua siswa harus login ulang.
-
-Aplikasi ini siap di-deploy ke environment serverless seperti Vercel. Untuk menjaga performa saat ujian serentak, harap penuhi standar berikut:
-
-    Connection Pooling: Wajib menggunakan Database Proxy (seperti Prisma Accelerate atau PgBouncer) agar koneksi PostgreSQL tidak menyentuh limit maksimal akibat Cold Starts.
-
-    Limitasi Timeout: Pastikan kalkulasi komputasi disesuaikan agar tidak melampaui batasan durasi eksekusi layanan serverless.
-
-## ☕ Dukung Project Ini
-
-Jika platform **Ujiin** ini membantu kamu atau kamu ingin mengapresiasi kerja keras saya, kamu bisa traktir saya kopi untuk menemani koding di malam hari:
-
-[![Dukung via Saweria](https://img.shields.io/badge/Saweria-Dukung%20Saya-orange?style=for-the-badge&logo=target)](https://saweria.co/ruspian)
-
-_Dukungan anda sangat berarti untuk pengembangan fitur-fitur baru di masa depan!_
-
-## 🤝 Kontak & Dukungan
-
-Jika ada kendala dalam penggunaan atau instalasi platform Ujiin, silakan hubungi:
-
-- **Developer:** Ruspian Majid
-
-- **Email:** ruspianntb@gmail.com
-
-- **GitHub:** github.com/ruspian
-
-## 📄 Lisensi
-
-Proyek ini dirilis di bawah [Lisensi MIT](LICENSE). Anda bebas memakai, mengubah, dan mendistribusikannya, selama menyertakan pemberitahuan hak cipta dan lisensi.
+Buka http://localhost:3000.
 
 ---
 
-Dibuat dengan 🧡 oleh Ruspian Majid
+## Menayangkan ke internet (deploy)
+
+Ujiin siap dipasang di layanan serverless seperti Vercel.
+
+- **Database:** pakai connection pooling (Prisma Accelerate atau PgBouncer) supaya koneksi PostgreSQL tidak habis saat ujian serentak.
+- **Build:** `npm run build` sudah menjalankan migrasi database. **Jalankan update yang berisi migrasi di luar jam ujian**, karena migrasi menyentuh tabel yang dipakai ujian.
+- **AUTH_SECRET:** kalau diganti, semua siswa harus login ulang.
+- **Batas waktu:** pastikan proses tidak melewati batas durasi layanan serverless. Pembuatan PDF berita acara dilakukan di browser, jadi tidak membebani server.
+- **Setelah merilis APK baru:** ubah `APK_LATEST_VERSION_CODE` di pengaturan environment hosting lalu deploy ulang.
+
+---
+
+## Pengujian
+
+```bash
+npm run test
+```
+
+Perintah ini menjalankan 500+ pengujian otomatis (Vitest) untuk form, logika aplikasi, kontrol akses, dan server actions. Uji beban dengan k6 tersedia di `testing/load-testing/login-stress.ts`: jalankan server mode production (`npm run build && npm run start`), lalu `k6 run testing/load-testing/login-stress.ts`.
+
+---
+
+## Kontak dan lisensi
+
+Kendala pemakaian atau instalasi:
+
+- **Pengembang:** Ruspian Majid
+- **Email:** ruspianntb@gmail.com
+- **GitHub:** github.com/ruspian
+
+Dukung proyek ini lewat [Saweria](https://saweria.co/ruspian).
+
+Dirilis dengan [Lisensi MIT](LICENSE). Kamu bebas memakai, mengubah, dan membagikannya selama menyertakan pemberitahuan hak cipta dan lisensi.
+
+Dibuat oleh Ruspian Majid.

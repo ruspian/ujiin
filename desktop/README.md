@@ -1,48 +1,85 @@
-# Ujiin Guru (Windows)
+# Ujiin Guru (Aplikasi Desktop)
 
-Aplikasi desktop ringan untuk **guru & admin** Ujiin, ditulis dengan Rust ([egui](https://github.com/emilk/egui)).
-Windows: satu berkas `.exe` (±5 MB), tanpa instalasi, tanpa WebView. Linux: satu biner (±9 MB) dalam `.tar.gz`. Berkas `.exe` sudah memakai logo Ujiin (ikon buku teal) di File Explorer dan taskbar.
+Aplikasi ringan untuk **guru dan admin** Ujiin, ditulis dengan Rust ([egui](https://github.com/emilk/egui)).
 
-## Fitur
-**Guru & admin:** beranda, monitoring ujian (status siswa, pelanggaran, tambah waktu, pengumuman, token, reset sesi, **bebaskan login** untuk siswa yang terdeteksi login ganda, tombol **Berita Acara & Absen** yang membuka halaman web, notifikasi desktop),
-penilaian & rekap (simpan Excel/CSV), Soal Saya, **editor soal** (semua jenis: pilihan ganda, PG kompleks, benar/salah,
-menjodohkan, esai; teks tebal/miring/garis bawah/sub/sup; unggah gambar ke Cloudinary lewat tombol atau seret-lepas berkas),
-**impor soal dari Excel** (templat 5 lembar, guru) dan **konversi soal dari file Word (.docx)** (stimulus, kunci, bobot dibagi 100; pratinjau lalu impor atau simpan jadi Excel), **indikator total bobot** (maksimal 100), **koreksi esai** (guru).
-**Admin:** **form jadwal ujian**, **mapel + pengampu per kelas**, **impor siswa dan pengguna dari Excel** (dengan unduh templat),
-**hapus hasil siswa per jadwal**, tombol **Berita Acara & Absen** (template, buka di web), **kenaikan kelas / kelulusan**, siswa, kelas, jenis ujian, agama, tahun ajaran, pengguna, arsip CSV.
-Daftar tersimpan di komputer sehingga tetap terlihat saat internet putus (mode offline, hanya baca).
+- **Windows:** satu file `.exe` (sekitar 5 MB). Tidak perlu instal.
+- **Linux:** satu file program (sekitar 9 MB) di dalam `.tar.gz`.
+- Ikonnya logo buku teal Ujiin.
 
-Catatan: berita acara, daftar hadir (tanda tangan siswa), dan kartu QR siswa tetap dibuat di web karena PDF dan tanda tangan dikerjakan di browser; desktop hanya membukanya.
-Catatan: editor teks kaya memakai tombol tag dengan pratinjau (bukan WYSIWYG); gambar tampil sebagai `[gambar]` di editor.
-Dialog pilih berkas: Windows asli, Linux lewat xdg-desktop-portal (GNOME/KDE sudah punya); jika tidak ada, gunakan seret-lepas. Unggah gambar butuh Cloudinary aktif di server.
-Hak akses mengikuti web: hanya guru yang membuat/ubah soal dan koreksi esai; hanya admin yang membuat jadwal, mapel, impor siswa/pengguna, kenaikan kelas; impor soal khusus guru.
+## Cara pakai
 
-## Linux
-Unduh `UjiinGuru-linux-x86_64.tar.gz` (artifact workflow *Build Aplikasi Linux Guru* atau Releases), lalu:
+1. Unduh `UjiinGuru.exe` (Windows) atau `UjiinGuru-linux-x86_64.tar.gz` (Linux) dari halaman depan website atau GitHub Releases.
+2. Jalankan.
+3. Isi **alamat server Ujiin**, **username**, dan **password** akun guru atau admin.
+
+### Linux
+
 ```
 tar xzf UjiinGuru-linux-x86_64.tar.gz && ./ujiin-guru/ujiin-guru
 ```
-Opsional: salin `ujiin-guru.desktop` ke `~/.local/share/applications/`, biner ke `~/.local/bin/`, dan `ujiin-guru.png` ke `~/.local/share/icons/` agar muncul di menu aplikasi lengkap dengan logo.
-Butuh X11 atau Wayland dengan OpenGL (Mesa), dan daemon notifikasi desktop untuk peringatan pengawas (GNOME/KDE sudah ada).
-Cache offline di `~/.cache`, alamat server terakhir di `~/.config` (XDG).
 
-## Cara pakai
-1. Unduh `UjiinGuru.exe` dari GitHub Releases (atau artifact workflow), jalankan.
-2. Isi alamat server Ujiin, username, dan password akun guru/admin.
+Agar muncul di menu aplikasi: salin `ujiin-guru.desktop` ke `~/.local/share/applications/`, program ke `~/.local/bin/`, dan `ujiin-guru.png` ke `~/.local/share/icons/`.
 
-## Build
-Otomatis lewat GitHub Actions: **Actions → Build Aplikasi Windows Guru → Run workflow**
-(isi `server_url` agar alamat server terisi otomatis, `release_tag` untuk menerbitkan ke Releases).
+Butuh X11 atau Wayland dengan OpenGL (Mesa), dan layanan notifikasi desktop untuk peringatan pengawas (GNOME dan KDE sudah punya).
 
-Lokal: `cd desktop && cargo build --release` (Windows) atau `cargo test` (semua OS).
+## Apa saja yang bisa dilakukan
 
-## Cara kerja
-Login memakai sesi yang sama dengan web (cookie). Data dibaca dari `/api/v1/*` dan aksi dikirim ke `/api/v1/rpc`
-(daftar aksi dibatasi; setiap aksi tetap memeriksa role & kepemilikan di server).
-`tools/mock_server.py` adalah server tiruan untuk uji otomatis tanpa database.
+### Guru dan admin
+- **Beranda** dan **Monitoring ujian:** status siswa, pelanggaran, tambah waktu, kirim pengumuman, buat token, reset sesi, dan notifikasi desktop.
+- **Bebaskan login:** untuk siswa yang terdeteksi login ganda (ada tanda "Login ganda terdeteksi").
+- **Berita Acara & Absen:** tombolnya membuka halaman web di browser.
+- **Penilaian dan rekap:** simpan ke Excel atau CSV.
+- **Soal Saya dan editor soal** untuk semua jenis soal (pilihan ganda, PG kompleks, benar-salah, menjodohkan, esai), termasuk teks tebal, miring, garis bawah, dan unggah gambar ke Cloudinary (tombol atau seret-lepas).
+- **Impor soal dari Excel** (templat 5 lembar) dan **konversi soal dari Word (.docx)**. Ada pratinjau, lalu impor atau simpan jadi Excel.
+- **Indikator total bobot** soal (maksimal 100) dan **koreksi esai**.
+
+### Khusus admin
+- Form jadwal ujian, mapel dan guru pengampu per kelas.
+- Impor siswa dan pengguna dari Excel (ada unduhan templat).
+- **Hapus hasil siswa** per jadwal (menu **Lainnya** di tab Jadwal).
+- Tombol **Berita Acara & Absen** (template, dibuka di web).
+- Kenaikan kelas dan kelulusan, siswa, kelas, jenis ujian, agama, tahun ajaran, pengguna, dan arsip CSV.
+
+Data tersimpan di komputer, jadi daftar tetap terlihat saat internet putus (mode offline, hanya bisa dibaca).
+
+### Yang tetap dikerjakan di web
+Berita acara, daftar hadir (tanda tangan siswa), dan kartu QR siswa dibuat di web karena PDF dan tanda tangan diproses di browser. Aplikasi desktop hanya membukanya.
+
+### Hak akses
+Sama dengan web:
+- Hanya **guru** yang membuat atau mengubah soal, mengoreksi esai, dan mengimpor soal.
+- Hanya **admin** yang membuat jadwal, mapel, impor siswa dan pengguna, dan kenaikan kelas.
+
+## Cara pakai per peran
+
+- **Guru:** buka **Soal Saya** untuk membuat atau mengimpor soal. Buka **Penilaian** untuk memeriksa esai, lalu simpan rekap nilai ke Excel.
+- **Guru Pengawas:** buka **Monitoring**, buat token, pantau siswa. Pakai **Tambah waktu**, **Reset sesi**, atau **Bebaskan login** bila perlu. Klik **Berita Acara & Absen** untuk lanjut di browser.
+- **Admin:** atur jadwal, mapel, siswa, dan kenaikan kelas dari tab yang sesuai. Template berita acara diunggah lewat tombol **Berita Acara & Absen**.
+
+## Catatan
+
+- Editor teks memakai tombol tag dengan pratinjau (bukan WYSIWYG). Gambar tampil sebagai `[gambar]` di editor.
+- Dialog pilih file memakai dialog asli Windows. Di Linux lewat xdg-desktop-portal (GNOME dan KDE sudah punya). Kalau tidak ada, pakai seret-lepas.
+- Unggah gambar butuh Cloudinary aktif di server.
+- Cache offline ada di `~/.cache` dan alamat server terakhir di `~/.config` (Linux).
+
+## Membuat aplikasinya
+
+**Lewat GitHub Actions:** buka **Actions**, pilih **Build Aplikasi Windows Guru** atau **Build Aplikasi Linux Guru**, klik **Run workflow**.
+
+- `server_url`: alamat server agar terisi otomatis di aplikasi.
+- `release_tag`: misalnya `v1.0.0`, untuk menerbitkan ke Releases.
+
+Jalankan ketiga workflow (APK, Windows, Linux) dengan `release_tag` yang sama agar tombol unduh di website selalu menemukan semua file.
+
+**Lokal:** `cd desktop && cargo build --release` (Windows), atau `cargo test` (semua sistem).
+
+## Cara kerja (untuk pengembang)
+
+Login memakai sesi yang sama dengan web (cookie). Data dibaca dari `/api/v1/*` dan aksi dikirim ke `/api/v1/rpc`. Daftar aksi dibatasi, dan setiap aksi tetap memeriksa peran dan kepemilikan di server. `tools/mock_server.py` adalah server tiruan untuk uji otomatis tanpa database.
 
 ## Lisensi
-MIT — lihat [LICENSE](../LICENSE).
 
+MIT. Lihat [LICENSE](../LICENSE).
 
 Font logo: JetBrains Mono ExtraBold (SIL OFL 1.1, lihat `assets/OFL-JetBrainsMono.txt`).
