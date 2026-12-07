@@ -5,6 +5,12 @@
 export interface UjiinNativeBridge {
   isNativeApp(): boolean;
   getVersion(): string;
+  /** Nomor build aplikasi (versionCode). */
+  getVersionCode?(): number;
+  /** Paket yang memasang aplikasi, mis. com.android.vending (Play Store). */
+  getInstaller?(): string;
+  /** Buka link https (unduh APK / Play Store) di luar aplikasi; ditolak saat ujian. */
+  openUpdateUrl?(url: string): void;
   /** Web memberi tahu native: halaman ujian siap menerima event pelanggaran. */
   examReady(): void;
   /** Ambil (dan kosongkan) pelanggaran native yang terjadi sebelum web siap. JSON array string. */

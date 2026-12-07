@@ -47,6 +47,21 @@ public class MainActivity extends Activity {
     private String lastOnlineUrl = BuildConfig.BASE_URL + START_PATH;
     private ValueCallback<Uri[]> filePathCallback;
 
+    /**
+     * Target SDK 35+ memaksa tampilan edge-to-edge: konten WebView akan tertutup
+     * status bar / navigasi / keyboard. Beri jarak sebesar bar yang terlihat
+     * (saat ujian bar disembunyikan, jaraknya otomatis nol).
+     */
+    private void applySystemBarInsets() {
+        if (android.os.Build.VERSION.SDK_INT < 30) return;
+        webView.setOnApplyWindowInsetsListener((v, insets) -> {
+            android.graphics.Insets bars = insets.getInsets(
+                    android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.ime());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return android.view.WindowInsets.CONSUMED;
+        });
+    }
+
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,6 +87,7 @@ public class MainActivity extends Activity {
         webView.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(webView);
+        applySystemBarInsets();
 
         // Tidak bisa diinspeksi lewat chrome://inspect
         WebView.setWebContentsDebuggingEnabled(false);
