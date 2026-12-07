@@ -9,16 +9,17 @@ export default async function KenaikanKelasPage() {
   if (!session?.user || session.user.role !== "ADMIN") redirect("/login");
 
   // Ambil semua kelas untuk drop-down
-  const classes = await prisma.class.findMany({
+  const [classes, allStudents, years] = await Promise.all([
+    prisma.class.findMany({
     orderBy: [{ level: "asc" }, { name: "asc" }],
     select: {
       id: true,
       name: true,
       level: true,
     },
-  });
+  }),
 
-  const allStudents = await prisma.student.findMany({
+  prisma.student.findMany({
     where: {
       status: "ACTIVE",
     },
@@ -29,12 +30,13 @@ export default async function KenaikanKelasPage() {
       classId: true,
     },
     orderBy: { name: "asc" },
-  });
+  }),
 
-  const years = await prisma.academicYear.findMany({
+  prisma.academicYear.findMany({
     orderBy: [{ active: "desc" }, { createdAt: "desc" }],
     select: { id: true, year: true, semester: true },
-  });
+  }),
+  ]);
 
   return (
     <div className="space-y-6">

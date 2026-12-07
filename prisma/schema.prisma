@@ -311,6 +311,8 @@ model Exam {
   @@index([supervisorId])
   @@index([academicYearId])
   @@index([examTypeId])
+  @@index([status, startTime])
+  @@index([endTime])
 }
 
 model Attempt {
@@ -344,6 +346,7 @@ model Attempt {
   @@unique([studentId, examId])
 
   @@index([examId])
+  @@index([examId, status])
 }
 
 enum AttemptStatus {

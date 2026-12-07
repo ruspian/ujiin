@@ -57,8 +57,9 @@ export default function NativeLockGate({ children }: NativeLockGateProps) {
   return (
     <>
       {!ready && (
-        <div className="fixed inset-0 z-9999 bg-gray-900 flex flex-col items-center justify-center p-6 text-center">
-          <div className="bg-white p-8 rounded-2xl max-w-md w-full shadow-2xl flex flex-col items-center">
+        <div className="fixed inset-0 z-9999 overflow-y-auto bg-gray-900 p-4 text-center">
+          <div className="mx-auto my-auto flex min-h-full max-w-md items-center">
+          <div className="bg-white p-6 sm:p-8 rounded-2xl w-full shadow-2xl flex flex-col items-center">
             <div className="w-20 h-20 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-6">
               {needDnd ? <BellOff size={40} /> : <Lock size={40} />}
             </div>
@@ -94,6 +95,7 @@ export default function NativeLockGate({ children }: NativeLockGateProps) {
               <ShieldCheck size={20} />
               {needDnd ? "Buka Pengaturan Jangan Ganggu" : "Aktifkan Kunci Layar"}
             </button>
+          </div>
           </div>
         </div>
       )}

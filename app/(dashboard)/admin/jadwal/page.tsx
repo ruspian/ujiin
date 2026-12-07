@@ -70,7 +70,7 @@ export default async function JadwalUjianPage({
   // Jenis ujian aktif + yang dipakai jadwal di halaman ini (agar jadwal lama tetap bisa diedit)
   const examTypes = await prisma.examType.findMany({
     where: {
-      OR: [{ active: true }, { id: { in: exams.map((e) => e.examTypeId) } }],
+      OR: [{ active: true }, { id: { in: exams.flatMap((e: { examTypeId: string | null }) => (e.examTypeId ? [e.examTypeId] : [])) } }],
     },
     orderBy: { name: "asc" },
   });

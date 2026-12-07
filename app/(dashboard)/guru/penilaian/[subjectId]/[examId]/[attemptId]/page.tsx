@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import SubmitButton from "@/components/ui/SubmitButton";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -268,13 +269,15 @@ export default async function KoreksiDetailSiswaPage({
         </div>
 
         <div className="sticky bottom-6 flex justify-end">
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Menyimpan..."
             className="flex items-center gap-2 px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-xl hover:shadow-emerald-600/40 transition-all"
           >
-            <Save size={20} />
-            Simpan & Konfirmasi Nilai Akhir
-          </button>
+            <span className="inline-flex items-center gap-2">
+              <Save size={20} />
+              Simpan & Konfirmasi Nilai Akhir
+            </span>
+          </SubmitButton>
         </div>
       </form>
     </div>
