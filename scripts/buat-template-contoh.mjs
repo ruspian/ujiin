@@ -145,7 +145,7 @@ const beritaAcara = new Document({
         para("Pengawas:", { indent: { left: 567 }, spacing: { after: 120 } }),
         labelTable(
           [
-            ["1.  Tanda tangan", "…………………………………………"],
+            ["1.  Tanda tangan", "{{%TTD_PENGAWAS}}"],
             ["2.  N a m a", "{{PENGAWAS}}"],
             ["3.  N I P", "{{NIP_PENGAWAS}}"],
           ],

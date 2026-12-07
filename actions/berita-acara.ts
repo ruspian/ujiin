@@ -14,6 +14,7 @@ import {
   renderTemplate,
   type TemplateTag,
 } from "@/lib/doc-template";
+import { mergeDocx } from "@/lib/doc-merge";
 import { REPLACEMENT_KEY, SIGNATURE_KEY, customFieldsOf } from "@/lib/doc-fields";
 import { buildExamDocData, loadAttendanceRows } from "@/lib/doc-data";
 import {
@@ -297,41 +298,44 @@ export async function saveBeritaAcaraData(
   }
 }
 
-/** Isi template aktif dengan data ujian. Hasil: berkas .docx (base64) untuk dibuat PDF di browser. */
-export async function buildExamDocument(
-  examId: string,
-  kind: "ABSENSI" | "BERITA_ACARA",
-) {
+const slugOf = (value: unknown) =>
+  String(value ?? "ujian")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "ujian";
+
+/**
+ * Satu dokumen berisi berita acara lalu daftar hadir, diisi dengan data ujian.
+ * Hasil: berkas .docx (base64) untuk diunduh sebagai Word atau diubah jadi PDF di browser.
+ * Bila salah satu template belum aktif, yang tersedia saja yang dipakai.
+ */
+export async function buildExamDocument(examId: string) {
   if (!(await authorizeExamManager(examId))) {
     return { success: false as const, message: ACCESS_DENIED };
   }
-  if (kind !== "ABSENSI" && kind !== "BERITA_ACARA") {
-    return { success: false as const, message: "Jenis dokumen tidak valid." };
-  }
   try {
-    const template = await prisma.docTemplate.findFirst({
-      where: { type: kind, active: true },
-      select: { data: true },
+    const templates = await prisma.docTemplate.findMany({
+      where: { active: true },
+      select: { type: true, data: true },
     });
-    if (!template) {
+    const ordered = (["BERITA_ACARA", "ABSENSI"] as const)
+      .map((type) => templates.find((t) => t.type === type))
+      .filter((t): t is NonNullable<typeof t> => !!t);
+    if (ordered.length === 0) {
       return {
         success: false as const,
-        message: "Admin belum mengaktifkan template untuk dokumen ini.",
+        message: "Admin belum mengaktifkan template berita acara atau daftar hadir.",
       };
     }
     const data = await buildExamDocData(examId);
     if (!data) return { success: false as const, message: "Jadwal tidak ditemukan." };
 
-    const output = renderTemplate(Buffer.from(template.data), data);
-    const base = kind === "ABSENSI" ? "daftar-hadir" : "berita-acara";
-    const title = String(data.MAPEL ?? "ujian")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
+    const rendered = ordered.map((t) => renderTemplate(Buffer.from(t.data), data));
+    const merged = await mergeDocx(rendered);
     return {
       success: true as const,
-      fileName: `${base}-${title || "ujian"}`,
-      base64: output.toString("base64"),
+      fileName: `berita-acara-dan-daftar-hadir-${slugOf(data.MAPEL)}`,
+      base64: merged.toString("base64"),
     };
   } catch (error) {
     console.error("BUILD_EXAM_DOCUMENT_ERROR:", error);

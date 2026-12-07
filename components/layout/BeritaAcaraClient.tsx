@@ -29,43 +29,6 @@ const POLL_MS = 8000;
 const timeOf = (iso: string) =>
   new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Makassar" });
 
-type DocKind = "ABSENSI" | "BERITA_ACARA";
-
-function DocButtons({
-  kind,
-  enabled,
-  busy,
-  onMake,
-}: {
-  kind: DocKind;
-  enabled: boolean;
-  busy: string | null;
-  onMake: (kind: DocKind, format: "pdf" | "docx") => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      <button
-        type="button"
-        disabled={!enabled || busy !== null}
-        onClick={() => onMake(kind, "pdf")}
-        className="btn btn-primary"
-      >
-        {busy === `${kind}-pdf` ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />}
-        Simpan PDF
-      </button>
-      <button
-        type="button"
-        disabled={!enabled || busy !== null}
-        onClick={() => onMake(kind, "docx")}
-        className="btn btn-secondary"
-      >
-        {busy === `${kind}-docx` ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
-        Unduh Word
-      </button>
-    </div>
-  );
-}
-
 export default function BeritaAcaraClient({ examId }: { examId: string }) {
   const [attendance, setAttendance] = useState<AttendanceState | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
@@ -107,26 +70,6 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
     } else toast.error(res.message);
   };
 
-  const makeDocument = async (kind: DocKind, format: "pdf" | "docx") => {
-    const key = `${kind}-${format}`;
-    setBusy(key);
-    try {
-      // simpan isian terbaru dulu supaya PDF memuat yang sedang diketik
-      const saved = await saveBeritaAcaraData(examId, values);
-      if (!saved.success) return toast.error(saved.message);
-      const doc = await buildExamDocument(examId, kind);
-      if (!doc.success) return toast.error(doc.message);
-      if (format === "pdf") await downloadPdfFromDocx(doc.base64, doc.fileName);
-      else downloadDocx(doc.base64, doc.fileName);
-      toast.success(format === "pdf" ? "PDF tersimpan." : "File Word tersimpan.");
-    } catch (error) {
-      console.error(error);
-      toast.error("Gagal membuat dokumen. Coba lagi.");
-    } finally {
-      setBusy(null);
-    }
-  };
-
   const saveForm = async () => {
     setBusy("save");
     try {
@@ -138,20 +81,18 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
     }
   };
 
-  /** Berita acara + daftar hadir dijadikan satu file PDF (berita acara dulu, daftar hadir sebagai lampiran). */
-  const makeCombined = async () => {
-    setBusy("GABUNGAN-pdf");
+  /** Berita acara + daftar hadir dalam satu dokumen, diunduh sebagai PDF atau Word. */
+  const makeDocument = async (format: "pdf" | "docx") => {
+    setBusy(`doc-${format}`);
     try {
+      // simpan isian terbaru dulu supaya dokumen memuat yang sedang diketik
       const saved = await saveBeritaAcaraData(examId, values);
       if (!saved.success) return toast.error(saved.message);
-      const [report, roster] = await Promise.all([
-        buildExamDocument(examId, "BERITA_ACARA"),
-        buildExamDocument(examId, "ABSENSI"),
-      ]);
-      if (!report.success) return toast.error(report.message);
-      if (!roster.success) return toast.error(roster.message);
-      await downloadPdfFromDocx([report.base64, roster.base64], `${report.fileName}-lengkap`);
-      toast.success("PDF gabungan tersimpan.");
+      const doc = await buildExamDocument(examId);
+      if (!doc.success) return toast.error(doc.message);
+      if (format === "pdf") await downloadPdfFromDocx(doc.base64, doc.fileName);
+      else downloadDocx(doc.base64, doc.fileName);
+      toast.success(format === "pdf" ? "PDF tersimpan." : "File Word tersimpan.");
     } catch (error) {
       console.error(error);
       toast.error("Gagal membuat dokumen. Coba lagi.");
@@ -280,7 +221,6 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
                 <p className="text-sm font-bold text-gray-700">
                   Hadir {attendance.hadir} dari {attendance.total} siswa
                 </p>
-                <DocButtons kind="ABSENSI" enabled={form?.hasAbsensiTemplate ?? false} busy={busy} onMake={makeDocument} />
               </div>
               {form && !form.hasAbsensiTemplate && (
                 <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
@@ -374,29 +314,37 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
                 {busy === "save" ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 Simpan isian
               </button>
-              <DocButtons kind="BERITA_ACARA" enabled busy={busy} onMake={makeDocument} />
-            </div>
-            <div className="rounded-xl border border-teal-100 bg-teal-50 p-3">
-              <button
-                type="button"
-                disabled={!form?.hasAbsensiTemplate || busy !== null}
-                onClick={makeCombined}
-                className="btn btn-primary"
-              >
-                {busy === "GABUNGAN-pdf" ? (
-                  <Loader2 size={16} className="animate-spin" />
-                ) : (
-                  <FileText size={16} />
-                )}
-                Simpan PDF Gabungan (Berita Acara + Daftar Hadir)
-              </button>
-              <p className="mt-2 text-xs text-teal-900">
-                Satu file untuk dicetak: berita acara lalu daftar hadir.
-                {!form?.hasAbsensiTemplate && " Aktifkan template daftar hadir di menu admin dulu."}
-              </p>
             </div>
           </div>
         )}
+      </section>
+
+      {/* UNDUH */}
+      <section className="rounded-xl border border-teal-100 bg-teal-50 p-5">
+        <h2 className="text-lg font-bold text-gray-900">Unduh Dokumen</h2>
+        <p className="mt-1 text-sm text-gray-600">
+          Berita acara dan daftar hadir digabung dalam satu file, siap dicetak.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={busy !== null || !form || (!form.hasBeritaAcaraTemplate && !form.hasAbsensiTemplate)}
+            onClick={() => makeDocument("pdf")}
+            className="btn btn-primary"
+          >
+            {busy === "doc-pdf" ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />}
+            Unduh PDF
+          </button>
+          <button
+            type="button"
+            disabled={busy !== null || !form || (!form.hasBeritaAcaraTemplate && !form.hasAbsensiTemplate)}
+            onClick={() => makeDocument("docx")}
+            className="btn btn-secondary"
+          >
+            {busy === "doc-docx" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            Unduh Word
+          </button>
+        </div>
       </section>
     </div>
   );

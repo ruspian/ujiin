@@ -28,6 +28,7 @@
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "docx-merger": "^1.2.2",
     "docx-preview": "^0.4.1",
     "docxtemplater": "^3.71.1",
     "docxtemplater-image-module-free": "^1.1.1",
