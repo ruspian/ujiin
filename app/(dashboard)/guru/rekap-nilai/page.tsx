@@ -60,7 +60,9 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
   });
 
   let students: { id: string; name: string; nisn: string }[] = [];
-  let exams: { id: string; title: string; examType: { name: string } }[] = [];
+  let exams: { id: string; title: string; parentExamId: string | null; examType: { name: string } }[] = [];
+  // id jadwal susulan -> id jadwal induk (nilainya digabung ke kolom induk)
+  const makeupToParent = new Map<string, string>();
   const attemptsMap: Record<string, number | null> = {};
 
   let isGuruPengampu = false;
@@ -114,13 +116,23 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
         }),
       ]);
 
+      // Susulan tidak jadi kolom sendiri: nilainya masuk ke kolom jadwal induk.
+      const parentIds = new Set(exams.filter((e) => !e.parentExamId).map((e) => e.id));
+      exams.forEach((e) => {
+        if (e.parentExamId && parentIds.has(e.parentExamId)) {
+          makeupToParent.set(e.id, e.parentExamId);
+        }
+      });
+      const allExamIds = exams.map((e) => e.id);
+      exams = exams.filter((e) => !makeupToParent.has(e.id));
+
       if (exams.length > 0 && students.length > 0) {
         // Kumpulkan otomatis pengerjaan yang waktunya habis tapi belum disubmit
-        await finalizeExpiredAttempts({ examIds: exams.map((e) => e.id) });
+        await finalizeExpiredAttempts({ examIds: allExamIds });
 
         const attempts = await prisma.attempt.findMany({
           where: {
-            examId: { in: exams.map((e) => e.id) },
+            examId: { in: allExamIds },
             studentId: { in: students.map((s) => s.id) },
             status: { in: ["SUBMITTED", "CHEATED"] },
           },
@@ -128,8 +140,11 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
         });
 
         attempts.forEach((a) => {
-          attemptsMap[`${a.studentId}_${a.examId}`] =
-            a.score !== null ? Math.round(a.score) : 0;
+          const columnId = makeupToParent.get(a.examId) ?? a.examId;
+          const key = `${a.studentId}_${columnId}`;
+          // nilai susulan tidak menimpa nilai jadwal induk bila keduanya ada
+          if (a.examId !== columnId && attemptsMap[key] != null) return;
+          attemptsMap[key] = a.score !== null ? Math.round(a.score) : 0;
         });
       }
     }
