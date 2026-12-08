@@ -133,6 +133,7 @@ model Student {
   // Token login lewat QR di kartu ujian (diganti tiap kartu dicetak ulang)
   qrToken       String?   @unique
   attendances   Attendance[]
+  participantExams Exam[]    @relation("ExamParticipants")
   
   classId   String
   class     Class    @relation(fields: [classId], references: [id])
@@ -312,6 +313,13 @@ model Exam {
   questions       Question[]  
   attempts        Attempt[]   
 
+  // Ujian susulan: salinan jadwal asli untuk siswa yang belum ikut
+  parentExamId    String?
+  parentExam      Exam?        @relation("ExamMakeup", fields: [parentExamId], references: [id], onDelete: SetNull)
+  makeupExams     Exam[]       @relation("ExamMakeup")
+  // Daftar peserta khusus. Kosong = semua siswa di kelas jadwal.
+  participants    Student[]    @relation("ExamParticipants")
+
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
@@ -322,6 +330,7 @@ model Exam {
   @@index([examTypeId])
   @@index([status, startTime])
   @@index([endTime])
+  @@index([parentExamId])
 }
 
 model Attempt {

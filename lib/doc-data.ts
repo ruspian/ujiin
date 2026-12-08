@@ -1,3 +1,4 @@
+import { participantWhere } from "@/lib/exam-participants";
 import { prisma } from "@/lib/prisma";
 import { BLANK_SIGNATURE, type TemplateData } from "@/lib/doc-template";
 import { isValidSignature } from "@/lib/attendance-code";
@@ -38,6 +39,7 @@ export async function loadExamRoster(
       academicYear: { select: { year: true, semester: true } },
       supervisor: { select: { name: true } },
       classes: { select: { id: true, name: true } },
+      participants: { select: { id: true } },
       beritaAcara: { select: { data: true } },
     },
   });
@@ -47,6 +49,7 @@ export async function loadExamRoster(
     where: {
       status: "ACTIVE",
       classId: { in: exam.classes.map((c) => c.id) },
+      ...participantWhere(exam.participants),
       ...(exam.subject.religionId ? { religionId: exam.subject.religionId } : {}),
     },
     select: {

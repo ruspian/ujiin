@@ -22,6 +22,7 @@ export interface ExamData {
   _count: { questions: number; attempts: number };
   token?: string | null;
   supervisor: MasterItem | null;
+  parentExamId?: string | null;
 }
 
 export interface JadwalUjianClientProps {

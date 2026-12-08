@@ -17,12 +17,14 @@ import {
   Loader2,
   UserCheck,
   Eraser,
+  CalendarPlus,
 } from "lucide-react";
 import { useDebounce } from "use-debounce";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Pagination from "@/components/layout/shared/Pagination";
 import { ExamData, JadwalUjianClientProps } from "@/types/exam";
 import DeleteJadwalModal from "@/components/layout/jadwal/DeleteJadwalModal";
+import BuatSusulanModal from "@/components/layout/jadwal/BuatSusulanModal";
 import HapusHasilUjianModal from "@/components/layout/jadwal/HapusHasilUjianModal";
 import { formatDateTime } from "@/lib/formatDateTime";
 import { toast } from "sonner";
@@ -43,6 +45,7 @@ export default function JadwalUjian({
   const [isModalDeleteOpen, setIsModalDeleteOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<ExamData | null>(null);
   const [resultsTarget, setResultsTarget] = useState<ExamData | null>(null);
+  const [makeupTarget, setMakeupTarget] = useState<ExamData | null>(null);
 
   const [loadingTokenId, setLoadingTokenId] = useState<string | null>(null);
   const [copiedTokenId, setCopiedTokenId] = useState<string | null>(null);
@@ -180,6 +183,13 @@ export default function JadwalUjian({
         />
       )}
 
+      {makeupTarget && (
+        <BuatSusulanModal
+          exam={makeupTarget}
+          onClose={() => setMakeupTarget(null)}
+        />
+      )}
+
       {resultsTarget && (
         <HapusHasilUjianModal
           itemData={{
@@ -219,6 +229,9 @@ export default function JadwalUjian({
                         <span className="badge badge-teal">
                           {item.examType.code}
                         </span>
+                        {item.parentExamId && (
+                          <span className="badge badge-amber">Susulan</span>
+                        )}
                         <span>•</span>
                         <span className="flex items-center gap-1 font-medium">
                           <BookOpen size={12} /> {item.subject.name}
@@ -373,6 +386,16 @@ export default function JadwalUjian({
                           className="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:text-blue-600 hover:bg-blue-50 hover:border-blue-200 transition-colors"
                         >
                           <Edit2 size={16} />
+                        </button>
+
+                        <button
+                          type="button"
+                          title="Buat jadwal susulan"
+                          aria-label="Buat jadwal susulan"
+                          onClick={() => setMakeupTarget(item)}
+                          className="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:text-teal-600 hover:bg-teal-50 hover:border-teal-200 transition-colors"
+                        >
+                          <CalendarPlus size={16} />
                         </button>
 
                         {item._count.attempts > 0 && (

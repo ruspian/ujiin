@@ -86,6 +86,7 @@ describe("Pengujian Server Action - Autentikasi Token & Akses Ujian", () => {
         status: "PUBLISHED",
         token: "TOK123",
         classes: [{ id: "kelas-1" }],
+        participants: [],
         startTime: getMockTime(-1),
         endTime: getMockTime(1),
         ...over,
@@ -185,6 +186,7 @@ describe("Pengujian Server Action - Autentikasi Token & Akses Ujian", () => {
         status: "PUBLISHED",
         token: "TOK123",
         classes: [{ id: "kelas-1" }],
+        participants: [],
         startTime: getMockTime(-1),
         endTime: getMockTime(1),
       } as unknown as MockExamFindUnique);
