@@ -1,5 +1,5 @@
 import { Loader2, Save } from "lucide-react";
-import { humanizeField, isLongField } from "@/lib/doc-fields";
+import type { FormField } from "@/lib/doc-field-defs";
 import type { BeritaAcaraFormState } from "@/types/berita-acara";
 
 const INPUT_CLASS =
@@ -14,6 +14,42 @@ type MinutesFormSectionProps = {
   disabled: boolean;
   onSave: () => void;
 };
+
+type FieldControlProps = { field: FormField; value: string; onChange: (value: string) => void };
+
+/** Kontrol isian sesuai jenis kolom (teks, angka, pilihan, ya/tidak). */
+function FieldControl({ field, value, onChange }: FieldControlProps) {
+  if (field.kind === "LONGTEXT") {
+    return (
+      <textarea
+        rows={4}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={INPUT_CLASS}
+      />
+    );
+  }
+  if (field.kind === "CHOICE" || field.kind === "YESNO") {
+    return (
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={INPUT_CLASS}>
+        <option value="">Pilih...</option>
+        {field.options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    );
+  }
+  return (
+    <input
+      value={value}
+      inputMode={field.kind === "NUMBER" ? "numeric" : undefined}
+      onChange={(e) => onChange(e.target.value)}
+      className={INPUT_CLASS}
+    />
+  );
+}
 
 /** Kolom isian berita acara (dibaca dari template yang aktif). */
 export default function MinutesFormSection({
@@ -81,25 +117,20 @@ export default function MinutesFormSection({
             <p className="text-sm text-gray-500">Template ini tidak punya kolom isian tambahan.</p>
           )}
           <div className="grid gap-4 md:grid-cols-2">
-            {form.fields.map((name) => (
-              <label key={name} className={isLongField(name) ? "md:col-span-2" : ""}>
+            {form.fields.map((field) => (
+              <label
+                key={field.name}
+                className={field.kind === "LONGTEXT" ? "md:col-span-2" : ""}
+              >
                 <span className="mb-1 block text-sm font-semibold text-gray-700">
-                  {humanizeField(name)}
+                  {field.label}
+                  {field.required && <span className="text-red-500"> *</span>}
                 </span>
-                {isLongField(name) ? (
-                  <textarea
-                    rows={4}
-                    value={values[name] ?? ""}
-                    onChange={(e) => onValueChange(name, e.target.value)}
-                    className={INPUT_CLASS}
-                  />
-                ) : (
-                  <input
-                    value={values[name] ?? ""}
-                    onChange={(e) => onValueChange(name, e.target.value)}
-                    className={INPUT_CLASS}
-                  />
-                )}
+                <FieldControl
+                  field={field}
+                  value={values[field.name] ?? ""}
+                  onChange={(v) => onValueChange(field.name, v)}
+                />
               </label>
             ))}
           </div>

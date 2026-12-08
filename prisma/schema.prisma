@@ -420,6 +420,28 @@ model Attendance {
 }
 
 // Isian berita acara per ujian (kolom sesuai penanda di template)
+// Kolom isian berita acara/daftar hadir yang dibuat admin (penandanya {{KEY}} di template)
+enum DocFieldKind {
+  TEXT
+  LONGTEXT
+  NUMBER
+  CHOICE
+  YESNO
+}
+
+model DocField {
+  id        String       @id @default(cuid())
+  key       String       @unique
+  label     String
+  kind      DocFieldKind @default(TEXT)
+  // Daftar pilihan (hanya untuk kind CHOICE): string[]
+  options   Json         @default("[]")
+  required  Boolean      @default(false)
+  sortOrder Int          @default(0)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
 model BeritaAcara {
   id        String   @id @default(cuid())
   examId    String   @unique
