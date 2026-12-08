@@ -10,8 +10,8 @@ import {
   FileText,
   Award,
 } from "lucide-react";
-import RichTextReadOnly from "@/components/layout/RichTextReadOnly";
-import DocActionButtons from "@/components/layout/DocActionButtons";
+import RichTextReadOnly from "@/components/layout/shared/RichTextReadOnly";
+import DocActionButtons from "@/components/layout/penilaian/DocActionButtons";
 import {
   buildStudentWorkBlocks,
   type WorkQuestion,

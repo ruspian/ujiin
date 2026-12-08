@@ -1,5 +1,5 @@
 import { getSchoolProfile } from "@/actions/school";
-import SchoolProfileForm from "@/components/layout/SchoolProfile";
+import SchoolProfileForm from "@/components/layout/master-data/SchoolProfile";
 
 export default async function SettingsPage() {
   const profile = await getSchoolProfile();

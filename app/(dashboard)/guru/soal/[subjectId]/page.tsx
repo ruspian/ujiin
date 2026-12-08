@@ -4,14 +4,14 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 
 import { ArrowLeft, PlusCircle } from "lucide-react";
-import ImportExcelWrapper from "@/components/layout/ImportExcelWrapper";
+import ImportExcelWrapper from "@/components/layout/soal/ImportExcelWrapper";
 import { Prisma, QuestionType } from "@prisma/client";
-import QuestionSearchFilter from "@/components/layout/QuestionSearchFilter";
-import Pagination from "@/components/layout/Pagination";
-import QuestionListTable from "@/components/layout/QuestionListTable";
-import ExamSimulationModal from "@/components/layout/ExamSimulationModal";
-import ExportWordButton from "@/components/layout/ExportWordButton";
-import TotalBobotIndicator from "@/components/layout/TotalBobotIndicator";
+import QuestionSearchFilter from "@/components/layout/soal/QuestionSearchFilter";
+import Pagination from "@/components/layout/shared/Pagination";
+import QuestionListTable from "@/components/layout/soal/QuestionListTable";
+import ExamSimulationModal from "@/components/layout/soal/ExamSimulationModal";
+import ExportWordButton from "@/components/layout/soal/ExportWordButton";
+import TotalBobotIndicator from "@/components/layout/soal/TotalBobotIndicator";
 
 export default async function DaftarSoalPage({
   params,

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import DownloadAplikasi from "@/components/layout/DownloadAplikasi";
+import DownloadAplikasi from "@/components/layout/landing/DownloadAplikasi";
 import { DOWNLOAD_LINKS } from "@/lib/download-links";
 
 describe("DownloadAplikasi", () => {

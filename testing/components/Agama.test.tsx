@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import Agama from "@/components/layout/Agama";
+import Agama from "@/components/layout/master-data/Agama";
 import { ReligionData } from "@/types/religion";
 
 // 1. MOCKING DEPENDENSI EKSTERNAL (NEXT.JS & DEBOUNCE)

@@ -1,5 +1,5 @@
-import KenaikanKelasClient from "@/components/layout/KenaikanKelasClient";
-import ArsipCard from "@/components/layout/ArsipCard";
+import KenaikanKelasClient from "@/components/layout/master-data/KenaikanKelasClient";
+import ArsipCard from "@/components/layout/master-data/ArsipCard";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";

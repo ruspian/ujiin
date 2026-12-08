@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import FormSoal from "@/components/layout/FormSoal"; // Sesuaikan path jika berbeda
+import FormSoal from "@/components/layout/soal/FormSoal"; // Sesuaikan path jika berbeda
 import { createQuestion } from "@/actions/question";
 import { toast } from "sonner";
 import { ExtendedFormSoalProps } from "@/types/question";
@@ -31,7 +31,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 // 🔥 MOCKING CRUCIAL: Ubah RichTextEditor jadi textarea biasa agar JSDOM tidak meledak
-vi.mock("@/components/layout/RichTextEditor", () => ({
+vi.mock("@/components/layout/shared/RichTextEditor", () => ({
   default: ({
     content,
     onChange,

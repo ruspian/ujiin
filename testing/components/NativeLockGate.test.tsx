@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, act } from "@testing-library/react";
-import NativeLockGate from "@/components/layout/NativeLockGate";
+import NativeLockGate from "@/components/layout/ujian/NativeLockGate";
 
 const setNative = (status: object | null) => {
   window.UjiinNative = {

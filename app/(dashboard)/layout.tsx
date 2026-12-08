@@ -1,5 +1,5 @@
-import Credit from "@/components/layout/Credit";
-import Navbar from "@/components/layout/Navbar";
+import Credit from "@/components/layout/shared/Credit";
+import Navbar from "@/components/layout/navigation/Navbar";
 
 export default function DashboardLayout({
   children,

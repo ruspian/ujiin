@@ -8,7 +8,7 @@ import {
   Mock,
 } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import ExportNilaiExcel from "@/components/layout/ExportNilaiExcel"; // Sesuaikan path komponen lu bos!
+import ExportNilaiExcel from "@/components/layout/penilaian/ExportNilaiExcel"; // Sesuaikan path komponen lu bos!
 import { toast } from "sonner";
 import { ExportExcelProps } from "@/types/rekap-nilai";
 

@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import Agama from "@/components/layout/Agama";
+import Agama from "@/components/layout/master-data/Agama";
 
 export default async function AgamaPage({
   searchParams,

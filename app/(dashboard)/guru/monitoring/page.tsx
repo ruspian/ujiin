@@ -2,7 +2,7 @@ import { monitoringWindow } from "@/lib/monitoring-window";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import MonitoringList from "@/components/layout/MonitoringList";
+import MonitoringList from "@/components/layout/monitoring/MonitoringList";
 
 export default async function DaftarMonitoringPage() {
   const session = await auth();

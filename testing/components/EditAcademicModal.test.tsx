@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import EditAcademicModal from "@/components/layout/EditAcademicModal"; // Sesuaikan path komponen lu bos!
+import EditAcademicModal from "@/components/layout/master-data/EditAcademicModal"; // Sesuaikan path komponen lu bos!
 import { updateAcademicYear } from "@/actions/academic";
 import { toast } from "sonner";
 import { EditAcademicModalProps } from "@/types/academic";

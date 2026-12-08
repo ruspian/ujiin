@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/require-role";
 import { redirect } from "next/navigation";
 import TemplateManager, {
   type TemplateRow,
-} from "@/components/layout/TemplateManager";
+} from "@/components/layout/berita-acara/TemplateManager";
 import type { TemplateTag } from "@/lib/doc-template";
 
 export default async function BeritaAcaraAdminPage() {

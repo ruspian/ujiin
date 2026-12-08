@@ -1,4 +1,4 @@
-import Loader2 from "@/components/layout/Loader2";
+import Loader2 from "@/components/layout/shared/Loader2";
 
 // Ruang ujian sedang disiapkan (soal & jawaban tersimpan diambil dari server)
 export default function UjianLoading() {

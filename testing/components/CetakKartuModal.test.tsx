@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import CetakKartuModal from "@/components/layout/CetakKartuModal";
+import CetakKartuModal from "@/components/layout/siswa/CetakKartuModal";
 
 // 1. MOCKING DEPENDENSI NEXT.JS ROUTER
 

@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import ExportWordButton from "@/components/layout/ExportWordButton"; // Sesuaikan path jika berbeda
+import ExportWordButton from "@/components/layout/soal/ExportWordButton"; // Sesuaikan path jika berbeda
 import { exportQuestionsToWord } from "@/lib/exportWord";
 import { toast } from "sonner";
 import { Question } from "@prisma/client";

@@ -1,5 +1,5 @@
-import AdminView from "@/components/layout/AdminView";
-import GuruView from "@/components/layout/GuruView";
+import AdminView from "@/components/layout/dashboard/AdminView";
+import GuruView from "@/components/layout/dashboard/GuruView";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 

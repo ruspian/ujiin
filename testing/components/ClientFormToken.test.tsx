@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import ClientFormToken from "@/components/layout/ClientFormToken";
+import ClientFormToken from "@/components/layout/ujian/ClientFormToken";
 import { verifikasiTokenUjian } from "@/actions/ujian";
 import { toast } from "sonner";
 

@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import EditJadwalModal from "@/components/layout/EditJadwalModal"; // Sesuaikan path komponen lu bos!
+import EditJadwalModal from "@/components/layout/jadwal/EditJadwalModal"; // Sesuaikan path komponen lu bos!
 import { updateExam } from "@/actions/exam";
 import { toast } from "sonner";
 import { EditJadwalModalProps } from "@/types/exam";

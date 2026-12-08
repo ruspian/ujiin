@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import DeleteKelasModal from "@/components/layout/DeleteKelasModal"; // Sesuaikan path jika berbeda
+import DeleteKelasModal from "@/components/layout/master-data/DeleteKelasModal"; // Sesuaikan path jika berbeda
 import { deleteClass } from "@/actions/class";
 import { toast } from "sonner";
 import { DeleteKelasModalProps } from "@/types/class";

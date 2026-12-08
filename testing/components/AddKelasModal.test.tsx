@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import AddClassModal from "@/components/layout/AddKelasModal";
+import AddClassModal from "@/components/layout/master-data/AddKelasModal";
 import { createClass } from "@/actions/class";
 import { toast } from "sonner";
 

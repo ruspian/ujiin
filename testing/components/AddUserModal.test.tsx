@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import AddUserModal from "@/components/layout/AddUserModal";
+import AddUserModal from "@/components/layout/pengguna/AddUserModal";
 import { createUser } from "@/actions/user";
 import { toast } from "sonner";
 

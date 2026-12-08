@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { render } from "@testing-library/react";
-import AdminView from "@/components/layout/AdminView";
+import AdminView from "@/components/layout/dashboard/AdminView";
 import { prisma } from "@/lib/prisma";
 
 // 1. MOCKING DEPENDENSI DATABASE PRISMA

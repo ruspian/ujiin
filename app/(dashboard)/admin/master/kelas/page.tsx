@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import Kelas from "@/components/layout/Kelas";
+import Kelas from "@/components/layout/master-data/Kelas";
 
 export default async function DataKelasPage({
   searchParams,

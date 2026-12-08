@@ -1,4 +1,4 @@
-import DokumenHukum from "@/components/layout/DokumenHukum";
+import DokumenHukum from "@/components/layout/landing/DokumenHukum";
 
 const bagian = [
   {

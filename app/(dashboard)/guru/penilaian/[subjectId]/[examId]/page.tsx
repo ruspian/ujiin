@@ -12,7 +12,7 @@ import {
   FileEdit,
   Eye,
 } from "lucide-react";
-import DocActionButtons from "@/components/layout/DocActionButtons";
+import DocActionButtons from "@/components/layout/penilaian/DocActionButtons";
 import { getHasilKelasDokumen } from "@/actions/cetak";
 
 export default async function DaftarPesertaKoreksiPage({

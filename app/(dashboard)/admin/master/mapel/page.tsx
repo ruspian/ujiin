@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import MataPelajaran from "@/components/layout/MataPelajaran";
+import MataPelajaran from "@/components/layout/soal/MataPelajaran";
 
 export default async function DataMapelPage({
   searchParams,

@@ -1,5 +1,5 @@
 import { BookOpen } from "lucide-react";
-import LoginForm from "@/components/layout/LoginForm";
+import LoginForm from "@/components/layout/auth/LoginForm";
 
 export default function LoginPage() {
   return (

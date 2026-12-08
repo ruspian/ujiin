@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import TotalBobotIndicator from "@/components/layout/TotalBobotIndicator";
+import TotalBobotIndicator from "@/components/layout/soal/TotalBobotIndicator";
 
 describe("TotalBobotIndicator", () => {
   it("menandai pas bila total 100", () => {

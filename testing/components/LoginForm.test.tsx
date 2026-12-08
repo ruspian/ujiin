@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, act } from "@testing-library/react";
-import LoginForm from "@/components/layout/LoginForm"; // Sesuaikan path jika berbeda
+import LoginForm from "@/components/layout/auth/LoginForm"; // Sesuaikan path jika berbeda
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { loginSchema } from "@/schemas/loginSchema";

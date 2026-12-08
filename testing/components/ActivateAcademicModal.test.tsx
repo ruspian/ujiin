@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, waitFor } from "@testing-library/react";
-import ActivateAcademicModal from "@/components/layout/ActivateAcademicModal";
+import ActivateAcademicModal from "@/components/layout/master-data/ActivateAcademicModal";
 import { setActiveAcademicYear } from "@/actions/academic";
 import { toast } from "sonner";
 import { AcademicYear } from "@prisma/client";
