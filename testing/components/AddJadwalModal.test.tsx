@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, waitFor } from "@testing-library/react";
-import AddJadwalModal from "@/components/layout/AddJadwalModal";
+import AddJadwalModal from "@/components/layout/jadwal/AddJadwalModal";
 import { createExam } from "@/actions/exam";
 import { toast } from "sonner";
 

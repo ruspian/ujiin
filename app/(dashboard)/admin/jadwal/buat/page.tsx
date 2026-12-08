@@ -1,4 +1,4 @@
-import JadwalForm from "@/components/layout/JadwalForm";
+import JadwalForm from "@/components/layout/jadwal/JadwalForm";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";

@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import DownloadAplikasi from "@/components/layout/DownloadAplikasi";
+import DownloadAplikasi from "@/components/layout/landing/DownloadAplikasi";
 
 const keunggulan = [
   {

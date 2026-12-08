@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
 import { render } from "@testing-library/react";
-import AdminDashboard from "@/components/layout/AdminDashboard";
+import AdminDashboard from "@/components/layout/dashboard/AdminDashboard";
 
 describe("Pengujian Komponen UI - AdminDashboard (Static UI Mode)", () => {
   // SKENARIO 1: RENDERING KARTU STATISTIK

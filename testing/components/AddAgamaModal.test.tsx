@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import AddAgamaModal from "@/components/layout/AddAgamaModal";
+import AddAgamaModal from "@/components/layout/master-data/AddAgamaModal";
 import { createReligion } from "@/actions/religion";
 import { toast } from "sonner";
 

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import FormSoal from "@/components/layout/FormSoal";
+import FormSoal from "@/components/layout/soal/FormSoal";
 
 interface EditSoalPageProps {
   params: Promise<{ subjectId: string; questionId: string }>;

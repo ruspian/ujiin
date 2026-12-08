@@ -1,6 +1,6 @@
 import { Prisma, ExamStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import JadwalUjian from "@/components/layout/JadwalUjian";
+import JadwalUjian from "@/components/layout/jadwal/JadwalUjian";
 
 export default async function JadwalUjianPage({
   searchParams,

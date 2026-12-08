@@ -3,10 +3,10 @@ import { finalizeExpiredAttempts } from "@/lib/finalize-attempts";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Calculator, FileSpreadsheet, Filter, ShieldAlert } from "lucide-react";
-import FilterRekap from "@/components/layout/FilterRekap";
+import FilterRekap from "@/components/layout/penilaian/FilterRekap";
 import { PageProps } from "@/types/rekap-nilai";
-import ExportNilaiExcel from "@/components/layout/ExportNilaiExcel";
-import DocActionButtons from "@/components/layout/DocActionButtons";
+import ExportNilaiExcel from "@/components/layout/penilaian/ExportNilaiExcel";
+import DocActionButtons from "@/components/layout/penilaian/DocActionButtons";
 import { buildRekapBlocks } from "@/lib/rekap-nilai-report";
 
 const todayLabel = () =>

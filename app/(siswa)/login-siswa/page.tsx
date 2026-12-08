@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { loginSiswaAction, loginSiswaQrAction } from "@/actions/auth-siswa";
-import QrScanner from "@/components/layout/QrScanner";
+import QrScanner from "@/components/layout/shared/QrScanner";
 
 export default function LoginSiswaPage() {
   const router = useRouter();

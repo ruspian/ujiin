@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import JenisUjian from "@/components/layout/JenisUjian";
+import JenisUjian from "@/components/layout/master-data/JenisUjian";
 
 export default async function JenisUjianPage({
   searchParams,

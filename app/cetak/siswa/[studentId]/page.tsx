@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { prepareStudentCard } from "@/actions/student";
 import { Loader2 } from "lucide-react";
 import { PrintStudentData } from "@/types/student";
-import KartuCetakView from "@/components/layout/KartuCetakView";
+import KartuCetakView from "@/components/layout/siswa/KartuCetakView";
 
 export default function CetakKartuSiswaPage() {
   const { studentId } = useParams();

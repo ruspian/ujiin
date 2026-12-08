@@ -1,4 +1,4 @@
-import DaftarLangkah from "@/components/layout/DaftarLangkah";
+import DaftarLangkah from "@/components/layout/landing/DaftarLangkah";
 
 const langkah = [
   {

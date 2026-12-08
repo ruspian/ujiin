@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import DeleteJadwalModal from "@/components/layout/DeleteJadwalModal";
+import DeleteJadwalModal from "@/components/layout/jadwal/DeleteJadwalModal";
 import { deleteExam } from "@/actions/exam";
 import { toast } from "sonner";
 import { DeleteJadwalModalProps } from "@/types/exam";

@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import TahunAjaran from "@/components/layout/TahunAjaran";
+import TahunAjaran from "@/components/layout/master-data/TahunAjaran";
 
 export default async function TahunAjaranPage({
   searchParams,

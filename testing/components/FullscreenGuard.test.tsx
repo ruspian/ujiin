@@ -2,7 +2,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, fireEvent, act } from "@testing-library/react";
 import FullscreenGuard, {
   FULLSCREEN_VIOLATION,
-} from "@/components/layout/FullscreenGuard";
+} from "@/components/layout/ujian/FullscreenGuard";
 
 // jsdom tidak punya Fullscreen API: kita tiru
 let fsElement: Element | null = null;

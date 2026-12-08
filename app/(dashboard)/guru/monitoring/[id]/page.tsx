@@ -10,9 +10,9 @@ import {
   Clock,
   WifiOff,
 } from "lucide-react";
-import AutoRefresh from "@/components/layout/AutoRefresh";
+import AutoRefresh from "@/components/layout/shared/AutoRefresh";
 import { bebaskanLoginSiswa, resetSesiSiswa } from "@/actions/monitoring";
-import { PengumumanForm, TambahWaktu } from "@/components/layout/MonitoringTools";
+import { PengumumanForm, TambahWaktu } from "@/components/layout/monitoring/MonitoringTools";
 
 const currentTimeMs = () => Date.now();
 

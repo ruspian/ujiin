@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import JadwalForm from "@/components/layout/JadwalForm"; // Sesuaikan path jika berbeda
+import JadwalForm from "@/components/layout/jadwal/JadwalForm"; // Sesuaikan path jika berbeda
 import { createExam } from "@/actions/exam";
 import { toast } from "sonner";
 import { JadwalFormProps } from "@/types/exam";

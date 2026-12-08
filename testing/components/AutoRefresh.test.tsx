@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import AutoRefresh from "@/components/layout/AutoRefresh"; // Sesuaikan path komponen lu, bos
+import AutoRefresh from "@/components/layout/shared/AutoRefresh"; // Sesuaikan path komponen lu, bos
 
 // 1. MOCKING DEPENDENSI NEXT.JS ROUTER
 

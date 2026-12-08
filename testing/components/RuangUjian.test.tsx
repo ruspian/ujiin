@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import RuangUjian from "@/components/layout/RuangUjian";
+import RuangUjian from "@/components/layout/ujian/RuangUjian";
 import { toast } from "sonner";
 import { RuangUjianProps } from "@/types/ruang-ujian";
 import { useExamStore } from "@/store/useExamStore";
@@ -28,7 +28,7 @@ vi.mock("@/lib/exam-api", () => ({
   UnauthorizedError: class UnauthorizedError extends Error {},
 }));
 
-vi.mock("@/components/layout/FullscreenGuard", () => ({
+vi.mock("@/components/layout/ujian/FullscreenGuard", () => ({
   default: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),

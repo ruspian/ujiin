@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import Siswa from "@/components/layout/Siswa";
+import Siswa from "@/components/layout/siswa/Siswa";
 
 export default async function DataSiswaPage({
   searchParams,

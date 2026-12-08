@@ -3,9 +3,9 @@ import { redirect } from "next/navigation";
 import { BookOpen, CalendarX, User } from "lucide-react";
 import { AttemptStatus } from "@prisma/client";
 import { getStudentAuth } from "@/lib/getStudentAuth";
-import ApkUpdateBanner from "@/components/layout/ApkUpdateBanner";
-import ClientFormToken from "@/components/layout/ClientFormToken";
-import AbsenSiswa from "@/components/layout/AbsenSiswa";
+import ApkUpdateBanner from "@/components/layout/shared/ApkUpdateBanner";
+import ClientFormToken from "@/components/layout/ujian/ClientFormToken";
+import AbsenSiswa from "@/components/layout/ujian/AbsenSiswa";
 
 const PESAN_ERROR: Record<string, string> = {
   pelanggaran:

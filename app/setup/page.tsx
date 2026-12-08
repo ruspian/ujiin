@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import SetupForm from "../../components/layout/SetupForm";
+import SetupForm from "../../components/layout/auth/SetupForm";
 
 export default async function SetupPage() {
   const adminExists = await prisma.user.findFirst({

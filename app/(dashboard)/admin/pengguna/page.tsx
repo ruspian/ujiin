@@ -1,4 +1,4 @@
-import Pengguna from "@/components/layout/Pengguna";
+import Pengguna from "@/components/layout/pengguna/Pengguna";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 

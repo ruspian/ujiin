@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import BeritaAcaraClient from "@/components/layout/BeritaAcaraClient";
+import BeritaAcaraClient from "@/components/layout/berita-acara/BeritaAcaraClient";
 
 export default async function BeritaAcaraPengawasPage({
   params,

@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { BookOpen } from "lucide-react";
-import SubjectCard from "@/components/layout/SubjectCard";
+import SubjectCard from "@/components/layout/soal/SubjectCard";
 
 export default async function TeacherBankSoalPage() {
   const session = await auth();

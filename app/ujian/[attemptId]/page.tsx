@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import RuangUjian from "@/components/layout/RuangUjian";
+import RuangUjian from "@/components/layout/ujian/RuangUjian";
 import { QuestionType, AttemptStatus } from "@prisma/client";
 import { AnswersMap, ClientQuestion } from "@/types/ruang-ujian";
 import { getStudentAuth } from "@/lib/getStudentAuth";

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import FormSoal from "@/components/layout/FormSoal";
+import FormSoal from "@/components/layout/soal/FormSoal";
 
 export default async function TambahSoalPage({
   params,

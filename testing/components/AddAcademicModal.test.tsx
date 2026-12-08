@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, waitFor } from "@testing-library/react";
-import AddAcademicModal from "@/components/layout/AddAcademicModal";
+import AddAcademicModal from "@/components/layout/master-data/AddAcademicModal";
 import { createAcademicYear } from "@/actions/academic";
 import { toast } from "sonner";
 

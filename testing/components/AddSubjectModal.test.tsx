@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import AddSubjectModal from "@/components/layout/AddSubjectModal";
+import AddSubjectModal from "@/components/layout/soal/AddSubjectModal";
 import { createSubject } from "@/actions/subject";
 import { toast } from "sonner";
 

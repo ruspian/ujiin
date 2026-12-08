@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, Mock } from "vitest";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
-import DeleteSubjectModal from "@/components/layout/DeleteSubjectModal"; // Sesuaikan path komponen lu bos!
+import DeleteSubjectModal from "@/components/layout/soal/DeleteSubjectModal"; // Sesuaikan path komponen lu bos!
 import { deleteSubject } from "@/actions/subject";
 import { toast } from "sonner";
 import { DeleteSubjectModalProps } from "@/types/data.master";

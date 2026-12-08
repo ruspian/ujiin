@@ -1,4 +1,4 @@
-import Credit from "@/components/layout/Credit";
+import Credit from "@/components/layout/shared/Credit";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
