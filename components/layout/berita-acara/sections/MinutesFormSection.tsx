@@ -9,6 +9,7 @@ type MinutesFormSectionProps = {
   form: BeritaAcaraFormState | null;
   values: Record<string, string>;
   onValueChange: (key: string, value: string) => void;
+  onValueReset: (key: string) => void;
   saving: boolean;
   disabled: boolean;
   onSave: () => void;
@@ -19,6 +20,7 @@ export default function MinutesFormSection({
   form,
   values,
   onValueChange,
+  onValueReset,
   saving,
   disabled,
   onSave,
@@ -35,10 +37,47 @@ export default function MinutesFormSection({
       ) : (
         <div className="mt-4 space-y-4">
           <p className="text-sm text-gray-500">
-            Data ujian (mata pelajaran, waktu, jumlah hadir, dll.) terisi otomatis. Lengkapi kolom
-            di bawah.
+            Kolom bertanda &quot;otomatis&quot; terisi dari data sistem dan boleh diedit bila kenyataan
+            di lapangan berbeda. Kolom lain diisi manual.
           </p>
-          {form.fields.length === 0 && (
+          {form.autoFields.length > 0 && (
+            <div className="grid gap-4 md:grid-cols-2">
+              {form.autoFields.map((f) => {
+                const edited = values[f.name] !== undefined && values[f.name] !== f.auto;
+                return (
+                  <label key={f.name}>
+                    <span className="mb-1 flex items-center justify-between gap-2 text-sm font-semibold text-gray-700">
+                      {f.label}
+                      {edited ? (
+                        <span className="flex items-center gap-2 text-xs font-medium">
+                          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-700">
+                            diubah manual
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onValueReset(f.name)}
+                            className="text-teal-600 hover:underline"
+                          >
+                            kembalikan
+                          </button>
+                        </span>
+                      ) : (
+                        <span className="rounded bg-teal-50 px-1.5 py-0.5 text-xs font-medium text-teal-700">
+                          otomatis
+                        </span>
+                      )}
+                    </span>
+                    <input
+                      value={values[f.name] ?? f.auto}
+                      onChange={(e) => onValueChange(f.name, e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          )}
+          {form.fields.length === 0 && form.autoFields.length === 0 && (
             <p className="text-sm text-gray-500">Template ini tidak punya kolom isian tambahan.</p>
           )}
           <div className="grid gap-4 md:grid-cols-2">

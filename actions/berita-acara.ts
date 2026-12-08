@@ -16,7 +16,12 @@ import {
   type TemplateTag,
 } from "@/lib/doc-template";
 import { mergeDocx } from "@/lib/doc-merge";
-import { REPLACEMENT_KEY, SIGNATURE_KEY, customFieldsOf } from "@/lib/doc-fields";
+import {
+  REPLACEMENT_KEY,
+  SIGNATURE_KEY,
+  customFieldsOf,
+  editableAutoFieldsOf,
+} from "@/lib/doc-fields";
 import { buildExamDocData, loadAttendanceRows } from "@/lib/doc-data";
 import {
   generateAttendanceCode,
@@ -229,7 +234,18 @@ export async function getBeritaAcaraForm(examId: string) {
     }),
     prisma.beritaAcara.findUnique({ where: { examId }, select: { data: true } }),
   ]);
-  const fields = template ? customFieldsOf(template.tags as unknown as TemplateTag[]) : [];
+  const tags = template ? (template.tags as unknown as TemplateTag[]) : [];
+  const fields = customFieldsOf(tags);
+  const autoDefs = editableAutoFieldsOf(tags);
+  // nilai otomatis dari sistem (tanpa isian pengawas) sebagai isian awal & pembanding
+  const autoData = autoDefs.length
+    ? await buildExamDocData(examId, { applyOverrides: false, signatures: false })
+    : null;
+  const autoFields = autoDefs.map((f) => ({
+    name: f.name,
+    label: f.label,
+    auto: String(autoData?.[f.name] ?? ""),
+  }));
   const values =
     saved?.data && typeof saved.data === "object"
       ? (saved.data as Record<string, string>)
@@ -248,6 +264,7 @@ export async function getBeritaAcaraForm(examId: string) {
     hasAbsensiTemplate: absensi > 0,
     templateName: template?.name ?? null,
     fields: fields.map((f) => f.name),
+    autoFields,
     values,
   };
 }
@@ -264,14 +281,18 @@ export async function saveBeritaAcaraData(
       where: { type: "BERITA_ACARA", active: true },
       select: { tags: true },
     });
+    const tags = template ? (template.tags as unknown as TemplateTag[]) : [];
+    const autoNames = editableAutoFieldsOf(tags).map((f) => f.name);
     // nama pengawas pengganti selalu boleh disimpan (dipakai juga di daftar hadir)
     const allowed = new Set<string>([
       REPLACEMENT_KEY,
       SIGNATURE_KEY,
-      ...(template
-        ? customFieldsOf(template.tags as unknown as TemplateTag[]).map((t) => t.name)
-        : []),
+      ...customFieldsOf(tags).map((t) => t.name),
+      ...autoNames,
     ]);
+    const autoData = autoNames.length
+      ? await buildExamDocData(examId, { applyOverrides: false, signatures: false })
+      : null;
 
     const clean: Record<string, string> = {};
     for (const [key, raw] of Object.entries(values ?? {})) {
@@ -284,7 +305,10 @@ export async function saveBeritaAcaraData(
         continue;
       }
       const limit = name === REPLACEMENT_KEY ? 100 : MAX_CUSTOM_VALUE;
-      clean[name] = text.slice(0, limit);
+      const value = text.slice(0, limit);
+      // nilai otomatis yang tidak diubah tidak disimpan, supaya tetap mengikuti data sistem
+      if (autoNames.includes(name) && value === String(autoData?.[name] ?? "")) continue;
+      clean[name] = value;
     }
 
     await prisma.beritaAcara.upsert({
