@@ -1,11 +1,10 @@
+import { OFFLINE_AFTER_MS } from "@/lib/monitoring-rows";
 import { monitoringWindow } from "@/lib/monitoring-window";
 import { finalizeExpiredAttempts } from "@/lib/finalize-attempts";
 import { buildEvents } from "@/lib/api-v1-beranda";
 import { prisma } from "@/lib/prisma";
 import { fail, json } from "@/lib/api-v1";
 import { type Ctx } from "./context";
-
-const OFFLINE_AFTER_MS = 45_000;
 
 export async function monitoringList({ user }: Ctx) {
   const now = new Date();
