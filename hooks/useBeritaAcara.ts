@@ -1,0 +1,123 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+import {
+  buildExamDocument,
+  getAttendanceState,
+  getBeritaAcaraForm,
+  rotateAttendanceCode,
+  saveBeritaAcaraData,
+} from "@/actions/berita-acara";
+import { downloadDocx, downloadPdfFromDocx } from "@/lib/docx-pdf-client";
+import { REPLACEMENT_KEY, SIGNATURE_KEY } from "@/lib/doc-fields";
+import type { AttendanceState, BeritaAcaraFormState, DocumentFormat } from "@/types/berita-acara";
+
+const POLL_MS = 8000;
+
+type BusyKey = "save" | `doc-${DocumentFormat}` | null;
+
+/** State halaman berita acara: absen siswa (dipolling), isian form, tanda tangan, unduh dokumen. */
+export const useBeritaAcara = (examId: string) => {
+  const [attendance, setAttendance] = useState<AttendanceState | null>(null);
+  const [form, setForm] = useState<BeritaAcaraFormState | null>(null);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<BusyKey>(null);
+  const [signing, setSigning] = useState(false);
+  const [replaced, setReplaced] = useState(false);
+
+  const refreshAttendance = useCallback(async () => {
+    const res = await getAttendanceState(examId);
+    if (res.success) setAttendance(res);
+  }, [examId]);
+
+  useEffect(() => {
+    // pemuatan awal + penyegaran berkala (siswa yang baru absen langsung tampil)
+    const first = setTimeout(refreshAttendance, 0);
+    const timer = setInterval(refreshAttendance, POLL_MS);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [refreshAttendance]);
+
+  useEffect(() => {
+    getBeritaAcaraForm(examId).then((res) => {
+      if (!res.success) return;
+      setForm(res);
+      setValues(res.values);
+      setReplaced(!!res.values[REPLACEMENT_KEY]);
+    });
+  }, [examId]);
+
+  const setValue = (key: string, value: string) =>
+    setValues((prev) => ({ ...prev, [key]: value }));
+
+  const toggleReplaced = (checked: boolean) => {
+    setReplaced(checked);
+    if (!checked) setValue(REPLACEMENT_KEY, "");
+  };
+
+  const applySignature = (png: string) => {
+    setValue(SIGNATURE_KEY, png);
+    setSigning(false);
+  };
+
+  const rotateCode = async () => {
+    if (!window.confirm("Ganti kode absen? Kode/QR yang lama tidak berlaku lagi.")) return;
+    const res = await rotateAttendanceCode(examId);
+    if (!res.success) {
+      toast.error(res.message);
+      return;
+    }
+    toast.success(res.message);
+    refreshAttendance();
+  };
+
+  const save = async () => {
+    setBusy("save");
+    try {
+      const res = await saveBeritaAcaraData(examId, values);
+      if (res.success) toast.success(res.message);
+      else toast.error(res.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  /** Berita acara + daftar hadir dalam satu dokumen, diunduh sebagai PDF atau Word. */
+  const downloadDocument = async (format: DocumentFormat) => {
+    setBusy(`doc-${format}`);
+    try {
+      // simpan isian terbaru dulu supaya dokumen memuat yang sedang diketik
+      const saved = await saveBeritaAcaraData(examId, values);
+      if (!saved.success) return toast.error(saved.message);
+      const doc = await buildExamDocument(examId);
+      if (!doc.success) return toast.error(doc.message);
+      if (format === "pdf") await downloadPdfFromDocx(doc.base64, doc.fileName);
+      else downloadDocx(doc.base64, doc.fileName);
+      toast.success(format === "pdf" ? "PDF tersimpan." : "File Word tersimpan.");
+    } catch (error) {
+      console.error(error);
+      toast.error("Gagal membuat dokumen. Coba lagi.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return {
+    attendance,
+    form,
+    values,
+    setValue,
+    busy,
+    replaced,
+    toggleReplaced,
+    signing,
+    setSigning,
+    applySignature,
+    rotateCode,
+    save,
+    downloadDocument,
+  };
+};
