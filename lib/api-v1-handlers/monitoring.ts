@@ -1,3 +1,4 @@
+import { onlyParticipants } from "@/lib/exam-participants";
 import { OFFLINE_AFTER_MS } from "@/lib/monitoring-rows";
 import { monitoringWindow } from "@/lib/monitoring-window";
 import { finalizeExpiredAttempts } from "@/lib/finalize-attempts";
@@ -66,6 +67,7 @@ export async function monitoringDetail({ user, segs }: Ctx) {
     include: {
       subject: { select: { name: true } },
       attempts: true,
+      participants: { select: { id: true } },
       classes: {
         include: {
           students: {
@@ -82,7 +84,9 @@ export async function monitoringDetail({ user, segs }: Ctx) {
 
   const now = Date.now();
   const rows = exam.classes
-    .flatMap((c) => c.students.map((s) => ({ s, className: c.name })))
+    .flatMap((c) =>
+      onlyParticipants(c.students, exam.participants).map((s) => ({ s, className: c.name })),
+    )
     .sort((a, b) => a.s.name.localeCompare(b.s.name))
     .map(({ s, className }) => {
       const a = exam.attempts.find((x) => x.studentId === s.id) ?? null;

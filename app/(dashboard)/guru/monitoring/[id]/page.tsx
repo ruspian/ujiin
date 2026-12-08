@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import AutoRefresh from "@/components/layout/shared/AutoRefresh";
+import { onlyParticipants } from "@/lib/exam-participants";
 import { PengumumanForm, TambahWaktu } from "@/components/layout/monitoring/MonitoringTools";
 import MonitoringHeader from "@/components/layout/monitoring/detail/MonitoringHeader";
 import MonitoringStats from "@/components/layout/monitoring/detail/MonitoringStats";
@@ -37,6 +38,7 @@ export default async function DetailMonitoringPage({
     include: {
       subject: true,
       attempts: true,
+      participants: { select: { id: true } },
       classes: {
         include: {
           students: {
@@ -62,9 +64,10 @@ export default async function DetailMonitoringPage({
     );
   }
 
-  const allStudents = exam.classes
-    .flatMap((c) => c.students)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const allStudents = onlyParticipants(
+    exam.classes.flatMap((c) => c.students),
+    exam.participants,
+  ).sort((a, b) => a.name.localeCompare(b.name));
 
   const nowMs = currentTimeMs(); // server component: dihitung per permintaan
   const rows = buildMonitoringRows(allStudents, exam.attempts, nowMs);

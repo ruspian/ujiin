@@ -42,6 +42,7 @@ const examRow = (over: Record<string, unknown> = {}) => ({
   endTime: later,
   subject: { name: "PKn" },
   classes: [{ id: "c1" }],
+  participants: [],
   attendances: [],
   ...over,
 });

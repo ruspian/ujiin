@@ -1,6 +1,7 @@
 "use server";
 
 import { generateRandomPassword } from "@/lib/generateRandomPassword";
+import { canTakeExam } from "@/lib/exam-participants";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { getStudentAuth } from "@/lib/getStudentAuth";
@@ -58,11 +59,14 @@ export async function verifikasiTokenUjian(
     // Cari Ujia yang statusnya PUBLISHED
     const exam = await prisma.exam.findUnique({
       where: { id: examId },
-      include: { classes: true },
+      include: { classes: true, participants: { select: { id: true } } },
     });
 
     if (exam && !exam.classes.some((c) => c.id === loggedIn.classId)) {
       return { success: false, message: "Ujian ini bukan untuk kelas Anda!" };
+    }
+    if (exam && !canTakeExam(exam, loggedIn)) {
+      return { success: false, message: "Anda tidak terdaftar sebagai peserta ujian ini." };
     }
 
     if (!exam || exam.status !== "PUBLISHED") {

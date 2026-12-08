@@ -39,9 +39,20 @@ export default async function StudentPortal({
       startTime: { lte: now },
       endTime: { gte: now },
 
-      OR: [
-        { subject: { religionId: null } },
-        { subject: { religionId: student.religionId } },
+      AND: [
+        {
+          OR: [
+            { subject: { religionId: null } },
+            { subject: { religionId: student.religionId } },
+          ],
+        },
+        // jadwal susulan hanya untuk siswa yang terdaftar di daftar pesertanya
+        {
+          OR: [
+            { participants: { none: {} } },
+            { participants: { some: { id: student.id } } },
+          ],
+        },
       ],
     },
     include: {

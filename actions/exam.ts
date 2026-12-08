@@ -190,6 +190,7 @@ export async function updateExam(data: ExamSchema & { id: string }) {
       select: {
         subjectId: true,
         examTypeId: true,
+        parentExamId: true,
         _count: { select: { attempts: true } },
       },
     });
@@ -199,8 +200,17 @@ export async function updateExam(data: ExamSchema & { id: string }) {
     // paket soal tetap yang lama, jadi siswa bisa mendapat soal mapel lain).
     // Kalau sudah ada siswa yang mengerjakan, paket soal dikunci supaya nilai
     // yang sudah ada tetap sah.
+    // Jadwal susulan memakai paket soal dan peserta dari jadwal asli: hanya
+    // waktu, durasi, pengawas, dan status yang boleh diubah.
     let questionsData = {};
-    if (existing._count.attempts > 0) {
+    if (existing.parentExamId) {
+      if (existing.subjectId !== subjectId || existing.examTypeId !== examTypeId) {
+        return {
+          success: false,
+          message: "Mapel dan jenis ujian jadwal susulan tidak bisa diubah.",
+        };
+      }
+    } else if (existing._count.attempts > 0) {
       if (
         existing.subjectId !== subjectId ||
         existing.examTypeId !== examTypeId
@@ -244,10 +254,14 @@ export async function updateExam(data: ExamSchema & { id: string }) {
         showResult,
         status,
         supervisorId: supervisorId || null,
-        classes: {
-          set: [],
-          connect: classes.map((id: string) => ({ id })),
-        },
+        ...(existing.parentExamId
+          ? {}
+          : {
+              classes: {
+                set: [],
+                connect: classes.map((id: string) => ({ id })),
+              },
+            }),
         ...questionsData,
       },
     });

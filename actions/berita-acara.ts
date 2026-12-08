@@ -1,5 +1,6 @@
 "use server";
 
+import { canTakeExam } from "@/lib/exam-participants";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
@@ -361,12 +362,16 @@ async function findEligibleExam(code: string, studentId: string, classId: string
       endTime: true,
       subject: { select: { name: true } },
       classes: { select: { id: true } },
+      participants: { select: { id: true } },
       attendances: { where: { studentId }, select: { signedAt: true } },
     },
   });
   if (!exam) return { error: ABSEN_FAIL };
   if (!exam.classes.some((c) => c.id === classId)) {
     return { error: "Jadwal ini bukan untuk kelas Anda." };
+  }
+  if (!canTakeExam(exam, { id: studentId, classId })) {
+    return { error: "Anda tidak terdaftar sebagai peserta jadwal ini." };
   }
   const now = Date.now();
   if (
