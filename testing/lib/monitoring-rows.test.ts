@@ -1,0 +1,51 @@
+import { describe, expect, test } from "vitest";
+import type { Attempt, Student } from "@prisma/client";
+import {
+  buildMonitoringRows,
+  buildMonitoringStats,
+  sortByAttention,
+  summarizeViolationLogs,
+} from "@/lib/monitoring-rows";
+
+const NOW = 1_000_000_000;
+const student = (id: string, name: string) => ({ id, name, nisn: id }) as Student;
+const attempt = (studentId: string, patch: Partial<Attempt>) =>
+  ({ studentId, status: "ONGOING", violationCount: 0, lastSeenAt: new Date(NOW - 5_000), ...patch }) as Attempt;
+
+const students = [student("a", "Ani"), student("b", "Budi"), student("c", "Cici"), student("d", "Dedi")];
+const attempts = [
+  attempt("a", {}),
+  attempt("b", { lastSeenAt: new Date(NOW - 60_000) }),
+  attempt("c", { status: "CHEATED", violationCount: 3 }),
+];
+
+describe("monitoring-rows", () => {
+  const rows = buildMonitoringRows(students, attempts, NOW);
+
+  test("terputus bila lewat 45 detik tanpa kabar", () => {
+    expect(rows.find((r) => r.student.id === "a")).toMatchObject({ isOffline: false, silentSec: 5 });
+    expect(rows.find((r) => r.student.id === "b")).toMatchObject({ isOffline: true, silentSec: 60 });
+  });
+
+  test("urutan: terputus, curang, lalu belum mulai", () => {
+    expect(sortByAttention(rows).map((r) => r.student.id)).toEqual(["b", "c", "a", "d"]);
+  });
+
+  test("statistik", () => {
+    expect(buildMonitoringStats(4, attempts, rows)).toEqual({
+      belumMulai: 1,
+      sedangMengerjakan: 2,
+      sudahSubmit: 0,
+      bermasalah: 1,
+      terputus: 1,
+    });
+  });
+
+  test("ringkasan log pelanggaran", () => {
+    expect(summarizeViolationLogs([{ jenis: "pindah tab" }, { jenis: "login ganda" }])).toEqual({
+      hasMultiLogin: true,
+      lastLog: "login ganda",
+    });
+    expect(summarizeViolationLogs(null)).toEqual({ hasMultiLogin: false, lastLog: "" });
+  });
+});
