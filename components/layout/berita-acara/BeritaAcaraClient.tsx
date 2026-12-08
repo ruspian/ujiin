@@ -32,6 +32,7 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
         form={ba.form}
         values={ba.values}
         onValueChange={ba.setValue}
+        onValueReset={ba.resetValue}
         saving={ba.busy === "save"}
         disabled={isBusy}
         onSave={ba.save}

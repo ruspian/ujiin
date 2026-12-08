@@ -5,6 +5,8 @@ import { isValidSignature } from "@/lib/attendance-code";
 import {
   REPLACEMENT_KEY,
   SIGNATURE_KEY,
+  SERVER_FIELDS,
+  LOCKED_AUTO,
   STUDENT_LOOP_NAME,
   resolveSupervisorName,
 } from "@/lib/doc-fields";
@@ -81,8 +83,12 @@ export async function loadExamRoster(
 }
 
 /** Nilai untuk semua penanda {{...}} dari data server (+ isian berita acara pengawas). */
-export async function buildExamDocData(examId: string): Promise<TemplateData | null> {
-  const loaded = await loadExamRoster(examId, { signatures: true });
+export async function buildExamDocData(
+  examId: string,
+  opts: { applyOverrides?: boolean; signatures?: boolean } = {},
+): Promise<TemplateData | null> {
+  const { applyOverrides = true, signatures = true } = opts;
+  const loaded = await loadExamRoster(examId, { signatures });
   if (!loaded) return null;
   const { exam, students, byStudent } = loaded;
 
@@ -120,9 +126,7 @@ export async function buildExamDocData(examId: string): Promise<TemplateData | n
     Object.entries(custom).map(([k, v]) => [k.toUpperCase(), String(v ?? "")]),
   );
 
-  return {
-    // isian pengawas dulu, supaya data server tidak bisa ditimpa
-    ...stringCustom,
+  const serverValues = {
     NAMA_SEKOLAH: school?.name ?? "",
     ALAMAT_SEKOLAH: school?.address ?? "",
     TELEPON_SEKOLAH: school?.phone ?? "",
@@ -153,7 +157,20 @@ export async function buildExamDocData(examId: string): Promise<TemplateData | n
     NAMA_TIDAK_HADIR: absen.map((s) => s.name).join(", ") || "-",
     [STUDENT_LOOP_NAME]: rows,
   };
+
+  // Isian pengawas boleh menimpa penanda otomatis yang diizinkan (data lapangan
+  // bisa beda dari sistem). Penanda terkunci (tanda tangan, nama pengawas) tetap dari server.
+  const overrides = applyOverrides ? overridesOf(stringCustom) : {};
+  return { ...stringCustom, ...serverValues, ...overrides };
 }
+
+const overridesOf = (custom: Record<string, string>): Record<string, string> =>
+  Object.fromEntries(
+    SERVER_FIELDS.filter((f) => !LOCKED_AUTO.has(f.name) && f.name in custom).map((f) => [
+      f.name,
+      custom[f.name],
+    ]),
+  );
 
 export async function loadAttendanceRows(examId: string): Promise<AttendanceRow[]> {
   const loaded = await loadExamRoster(examId);

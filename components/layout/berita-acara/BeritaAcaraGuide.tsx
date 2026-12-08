@@ -54,7 +54,7 @@ const STEPS: Record<Exclude<Role, "template">, { title: string; body: React.Reac
     },
     {
       title: "Isi berita acara",
-      body: <>Data ujian terisi otomatis. Lengkapi kolom manual seperti catatan, jumlah blanko, dan NIP, lalu tanda tangan pengawas di kotak yang tersedia dan klik Simpan.</>,
+      body: <>Kolom bertanda &quot;otomatis&quot; (mapel, waktu, jumlah hadir, dll.) terisi dari data sistem dan boleh diubah bila kenyataan di lapangan berbeda; yang diubah diberi tanda &quot;diubah manual&quot;. Kolom lain, seperti catatan kejadian dan NIP, diisi manual. Lalu tanda tangan pengawas di kotak yang tersedia dan klik Simpan.</>,
     },
     {
       title: "Simpan dokumen",

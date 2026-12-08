@@ -69,6 +69,17 @@ const KNOWN = new Set([
   STUDENT_LOOP_NAME,
 ]);
 
+/** Penanda otomatis yang tidak boleh ditimpa pengawas (gambar, atau punya alur sendiri). */
+export const LOCKED_AUTO = new Set(["TTD_PENGAWAS", "PENGAWAS", "PENGAWAS_UTAMA"]);
+
+/** Penanda otomatis yang dipakai template dan boleh diedit pengawas (mis. {{JUMLAH_HADIR}}). */
+export const editableAutoFieldsOf = (
+  tags: TemplateTag[],
+): { name: string; label: string }[] => {
+  const used = new Set(tags.filter((t) => t.kind === "value").map((t) => t.name));
+  return SERVER_FIELDS.filter((f) => used.has(f.name) && !LOCKED_AUTO.has(f.name));
+};
+
 /** Penanda buatan admin yang harus diisi manual oleh pengawas (mis. {{KEJADIAN}}). */
 export const customFieldsOf = (tags: TemplateTag[]): TemplateTag[] =>
   tags.filter((t) => t.kind === "value" && !KNOWN.has(t.name));

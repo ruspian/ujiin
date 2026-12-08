@@ -53,6 +53,13 @@ export const useBeritaAcara = (examId: string) => {
   const setValue = (key: string, value: string) =>
     setValues((prev) => ({ ...prev, [key]: value }));
 
+  const resetValue = (key: string) =>
+    setValues((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+
   const toggleReplaced = (checked: boolean) => {
     setReplaced(checked);
     if (!checked) setValue(REPLACEMENT_KEY, "");
@@ -110,6 +117,7 @@ export const useBeritaAcara = (examId: string) => {
     form,
     values,
     setValue,
+    resetValue,
     busy,
     replaced,
     toggleReplaced,
