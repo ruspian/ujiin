@@ -25,6 +25,23 @@ export const triggerDownload = (blob: Blob, fileName: string) => {
 };
 
 const RENDER_SCALE = 2;
+const HOST_ATTR = "data-pdf-host";
+
+/**
+ * html2canvas tidak mengerti warna modern (oklch/lab) yang dipakai Tailwind v4
+ * dan langsung error. Pada salinan dokumen, buang stylesheet halaman (hanya
+ * gaya milik .docx yang dipertahankan) supaya tidak ada warna yang gagal dibaca.
+ */
+const stripPageStyles = (clonedDoc: Document) => {
+  clonedDoc.querySelectorAll("link[rel='stylesheet'], style").forEach((node) => {
+    if (!node.closest(`[${HOST_ATTR}]`)) node.remove();
+  });
+  const root = clonedDoc.documentElement;
+  root.removeAttribute("class");
+  root.style.cssText = "background:#fff;color:#000;";
+  clonedDoc.body.removeAttribute("class");
+  clonedDoc.body.style.cssText = "background:#fff;color:#000;";
+};
 const PT_TO_PX = 96 / 72;
 
 /** Tinggi satu halaman (px): dari min-height halaman Word, atau rasio A4 bila tak terbaca. */
@@ -111,6 +128,7 @@ export async function downloadPdfFromDocx(sources: string | string[], fileName: 
 
   for (const base64 of list) {
     const host = document.createElement("div");
+    host.setAttribute(HOST_ATTR, "");
     host.style.cssText = "position:fixed;left:-10000px;top:0;background:#fff;";
     document.body.appendChild(host);
     try {
@@ -132,6 +150,7 @@ export async function downloadPdfFromDocx(sources: string | string[], fileName: 
           backgroundColor: "#ffffff",
           useCORS: true,
           logging: false,
+          onclone: stripPageStyles,
         });
         const breaks = breakPoints(page);
         let from = 0;

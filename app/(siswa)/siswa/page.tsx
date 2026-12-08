@@ -100,8 +100,11 @@ export default async function StudentPortal({
             <span className="font-bold text-gray-700">
               {activeExam.subject.name}
             </span>
-            . Silakan istirahat atau tunggu arahan pengawas.
+            . Silakan isi absen kehadiran, lalu tunggu arahan pengawas.
           </p>
+          <div className="mt-6 w-full">
+            <AbsenSiswa />
+          </div>
         </div>
       </div>
     );
