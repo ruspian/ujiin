@@ -6,9 +6,10 @@ import BasicInfoStep from "./form/BasicInfoStep";
 import ClassPickerStep from "./form/ClassPickerStep";
 import FormFooter from "./form/FormFooter";
 import StepTabs from "./form/StepTabs";
+import type { MasterItem } from "@/types/common";
 
 type ExtendedJadwalFormProps = JadwalFormProps & {
-  teachers: { id: string; name: string }[];
+  teachers: MasterItem[];
 };
 
 export default function JadwalForm({ teachers, ...options }: ExtendedJadwalFormProps) {

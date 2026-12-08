@@ -1,3 +1,4 @@
+import type { MasterItem } from "@/types/common";
 import { ReligionData as PrismaReligion } from "@/prisma/client";
 
 export interface ReligionData {
@@ -17,7 +18,7 @@ export interface AddAgamaModalProps {
 }
 
 export interface EditAgamaModalProps {
-  itemData: { id: string; name: string };
+  itemData: MasterItem;
   setIsModalEditOpen: (val: boolean) => void;
 }
 

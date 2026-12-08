@@ -1,18 +1,16 @@
+import type { MasterItem } from "./common";
 import { AcademicYearData } from "./academic";
 import { ClassData } from "./class";
 import { Question as PrismaQuestion } from "@prisma/client";
 
-export interface MasterItem {
-  id: string;
-  name: string;
-}
+export type { MasterItem };
 
 export interface ExamData {
   id: string;
   title: string;
-  subject: { id: string; name: string };
+  subject: MasterItem;
   examType: { id: string; code: string; name: string };
-  academicYear: { id: string; name: string };
+  academicYear: MasterItem;
   classes: MasterItem[];
   startTime: Date;
   endTime: Date;
@@ -23,7 +21,7 @@ export interface ExamData {
   status: "DRAFT" | "PUBLISHED" | "COMPLETED";
   _count: { questions: number; attempts: number };
   token?: string | null;
-  supervisor: { id: string; name: string } | null;
+  supervisor: MasterItem | null;
 }
 
 export interface JadwalUjianClientProps {

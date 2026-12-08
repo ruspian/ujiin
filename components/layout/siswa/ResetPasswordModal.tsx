@@ -6,9 +6,10 @@ import { Key, X, CheckCircle, Copy, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import Loader2 from "@/components/layout/shared/Loader2";
 import { flushSync } from "react-dom";
+import type { MasterItem } from "@/types/common";
 
 interface ResetPasswordModalProps {
-  studentData: { id: string; name: string };
+  studentData: MasterItem;
   setIsModalResetOpen: (val: boolean) => void;
 }
 
