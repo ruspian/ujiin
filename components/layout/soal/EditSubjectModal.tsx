@@ -7,14 +7,15 @@ import { X, Users, School, BookHeart, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import Loader2 from "@/components/layout/shared/Loader2";
 import { flushSync } from "react-dom";
+import type { MasterItem } from "@/types/common";
 
 interface ExtendProps extends Omit<EditSubjectModalProps, "subjectData"> {
   subjectData: EditSubjectModalProps["subjectData"] & {
-    religion?: { id: string; name: string } | null;
+    religion?: MasterItem | null;
     shortName?: string | null;
     assignments?: { classId: string; teacherId: string }[];
   };
-  religions: { id: string; name: string }[];
+  religions: MasterItem[];
 }
 
 interface AssignmentItem {

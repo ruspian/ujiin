@@ -1,3 +1,4 @@
+import type { MasterItem } from "@/types/common";
 export interface TeacherData {
   id: string;
   name: string;
@@ -7,7 +8,7 @@ export interface SubjectData {
   id: string;
   name: string;
   teachers: TeacherData[];
-  classes: { id: string; name: string }[];
+  classes: MasterItem[];
   assignments?: {
     classId: string;
     className: string;
@@ -22,8 +23,8 @@ export interface MapelClientProps {
   totalCount: number;
   totalPages: number;
   currentPage: number;
-  classes: { id: string; name: string }[];
-  religions: { id: string; name: string }[];
+  classes: MasterItem[];
+  religions: MasterItem[];
 }
 
 export interface AddSubjectModalProps {
@@ -31,8 +32,8 @@ export interface AddSubjectModalProps {
   setIsModalOpen: (val: boolean) => void;
   isSubmitting: boolean;
   setIsSubmitting: (val: boolean) => void;
-  classes: { id: string; name: string }[];
-  religions: { id: string; name: string }[];
+  classes: MasterItem[];
+  religions: MasterItem[];
 }
 
 export interface EditSubjectModalProps {
@@ -40,17 +41,17 @@ export interface EditSubjectModalProps {
     id: string;
     name: string;
     teachers: TeacherData[];
-    classes: { id: string; name: string }[];
+    classes: MasterItem[];
   };
   teachers: TeacherData[];
   setIsModalEditOpen: (val: boolean) => void;
   isSubmitting: boolean;
   setIsSubmitting: (val: boolean) => void;
-  classes: { id: string; name: string }[];
+  classes: MasterItem[];
 }
 
 export interface DeleteSubjectModalProps {
-  subjectData: { id: string; name: string };
+  subjectData: MasterItem;
   setIsModalDeleteOpen: (val: boolean) => void;
   isSubmitting: boolean;
   setIsSubmitting: (val: boolean) => void;

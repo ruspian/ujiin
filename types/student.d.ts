@@ -1,3 +1,4 @@
+import type { MasterItem } from "@/types/common";
 import { ReligionData } from "./religion";
 
 export interface StudentData {
@@ -50,7 +51,7 @@ export interface EditStudentModalProps {
 }
 
 export interface DeleteStudentModalProps {
-  studentData: { id: string; name: string };
+  studentData: MasterItem;
   setIsModalDeleteOpen: (val: boolean) => void;
   isSubmitting: boolean;
   setIsSubmitting: (val: boolean) => void;

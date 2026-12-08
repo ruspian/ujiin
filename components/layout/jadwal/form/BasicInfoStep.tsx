@@ -3,6 +3,7 @@ import type { JadwalFormValues } from "@/lib/jadwal-form";
 import type { JadwalFormProps } from "@/types/exam";
 import ExamOptions from "./ExamOptions";
 import TimeSettings from "./TimeSettings";
+import type { MasterItem } from "@/types/common";
 
 const SELECT_BASE =
   "w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:bg-white transition-colors appearance-none";
@@ -10,7 +11,7 @@ const SELECT_BASE =
 type BasicInfoStepProps = {
   subjects: JadwalFormProps["subjects"];
   examTypes: JadwalFormProps["examTypes"];
-  teachers: { id: string; name: string }[];
+  teachers: MasterItem[];
   title: string;
   isAutoTitle: boolean;
   onTitleChange: (value: string) => void;

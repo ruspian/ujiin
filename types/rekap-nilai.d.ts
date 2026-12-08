@@ -1,3 +1,4 @@
+import type { MasterItem } from "@/types/common";
 import { AcademicYearData } from "./academic";
 
 export interface PageProps {
@@ -8,7 +9,7 @@ export interface PageProps {
   };
 }
 
-export type Class = { id: string; name: string };
+export type Class = MasterItem;
 export type Subject = { id: string; name: string; classes: Class[] };
 
 export interface FilterRekapProps {
