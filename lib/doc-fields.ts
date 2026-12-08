@@ -62,7 +62,7 @@ export const resolveSupervisorName = (main: string | null | undefined, replaceme
   return sub || (main ?? "");
 };
 
-const KNOWN = new Set([
+export const RESERVED_KEYS = new Set([
   REPLACEMENT_KEY,
   ...SERVER_FIELDS.map((f) => f.name),
   ...STUDENT_FIELDS.map((f) => f.name),
@@ -82,7 +82,7 @@ export const editableAutoFieldsOf = (
 
 /** Penanda buatan admin yang harus diisi manual oleh pengawas (mis. {{KEJADIAN}}). */
 export const customFieldsOf = (tags: TemplateTag[]): TemplateTag[] =>
-  tags.filter((t) => t.kind === "value" && !KNOWN.has(t.name));
+  tags.filter((t) => t.kind === "value" && !RESERVED_KEYS.has(t.name));
 
 const LONG_TEXT = /CATATAN|KEJADIAN|URAIAN|KETERANGAN|HAMBATAN|MASALAH/;
 export const isLongField = (name: string): boolean => LONG_TEXT.test(name);

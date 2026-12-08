@@ -23,6 +23,7 @@ import {
   editableAutoFieldsOf,
 } from "@/lib/doc-fields";
 import { buildExamDocData, loadAttendanceRows } from "@/lib/doc-data";
+import { mergeFormFields, missingRequired, normalizeFieldValue } from "@/lib/doc-field-defs";
 import {
   generateAttendanceCode,
   isValidSignature,
@@ -35,6 +36,19 @@ import {
   recordFailure,
   resetRateLimit,
 } from "@/lib/rate-limit";
+
+async function loadDefinedFields() {
+  const rows = await prisma.docField.findMany({
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+  });
+  return rows.map((r) => ({
+    key: r.key,
+    label: r.label,
+    kind: r.kind,
+    options: Array.isArray(r.options) ? (r.options as string[]) : [],
+    required: r.required,
+  }));
+}
 
 const TYPES = new Set<string>(Object.values(DocTemplateType));
 const MAX_CUSTOM_VALUE = 5000;
@@ -227,15 +241,20 @@ export async function getBeritaAcaraForm(examId: string) {
   if (!(await authorizeExamManager(examId))) {
     return { success: false as const, message: ACCESS_DENIED };
   }
-  const [template, saved] = await Promise.all([
+  const [template, saved, activeTemplates, definedFields] = await Promise.all([
     prisma.docTemplate.findFirst({
       where: { type: "BERITA_ACARA", active: true },
       select: { id: true, name: true, tags: true },
     }),
     prisma.beritaAcara.findUnique({ where: { examId }, select: { data: true } }),
+    prisma.docTemplate.findMany({ where: { active: true }, select: { tags: true } }),
+    loadDefinedFields(),
   ]);
   const tags = template ? (template.tags as unknown as TemplateTag[]) : [];
-  const fields = customFieldsOf(tags);
+  const detected = activeTemplates.flatMap((t) =>
+    customFieldsOf(t.tags as unknown as TemplateTag[]).map((f) => f.name),
+  );
+  const fields = mergeFormFields(definedFields, detected);
   const autoDefs = editableAutoFieldsOf(tags);
   // nilai otomatis dari sistem (tanpa isian pengawas) sebagai isian awal & pembanding
   const autoData = autoDefs.length
@@ -263,7 +282,7 @@ export async function getBeritaAcaraForm(examId: string) {
     hasBeritaAcaraTemplate: !!template,
     hasAbsensiTemplate: absensi > 0,
     templateName: template?.name ?? null,
-    fields: fields.map((f) => f.name),
+    fields,
     autoFields,
     values,
   };
@@ -277,17 +296,29 @@ export async function saveBeritaAcaraData(
   if (!user) return { success: false, message: ACCESS_DENIED };
 
   try {
-    const template = await prisma.docTemplate.findFirst({
-      where: { type: "BERITA_ACARA", active: true },
-      select: { tags: true },
-    });
+    const [template, activeTemplates, definedFields] = await Promise.all([
+      prisma.docTemplate.findFirst({
+        where: { type: "BERITA_ACARA", active: true },
+        select: { tags: true },
+      }),
+      prisma.docTemplate.findMany({ where: { active: true }, select: { tags: true } }),
+      loadDefinedFields(),
+    ]);
     const tags = template ? (template.tags as unknown as TemplateTag[]) : [];
+    const fieldDefs = new Map(
+      mergeFormFields(
+        definedFields,
+        activeTemplates.flatMap((t) =>
+          customFieldsOf(t.tags as unknown as TemplateTag[]).map((f) => f.name),
+        ),
+      ).map((f) => [f.name, f]),
+    );
     const autoNames = editableAutoFieldsOf(tags).map((f) => f.name);
     // nama pengawas pengganti selalu boleh disimpan (dipakai juga di daftar hadir)
     const allowed = new Set<string>([
       REPLACEMENT_KEY,
       SIGNATURE_KEY,
-      ...customFieldsOf(tags).map((t) => t.name),
+      ...fieldDefs.keys(),
       ...autoNames,
     ]);
     const autoData = autoNames.length
@@ -305,7 +336,8 @@ export async function saveBeritaAcaraData(
         continue;
       }
       const limit = name === REPLACEMENT_KEY ? 100 : MAX_CUSTOM_VALUE;
-      const value = text.slice(0, limit);
+      const def = fieldDefs.get(name);
+      const value = (def ? normalizeFieldValue(def, text) : text).slice(0, limit);
       // nilai otomatis yang tidak diubah tidak disimpan, supaya tetap mengikuti data sistem
       if (autoNames.includes(name) && value === String(autoData?.[name] ?? "")) continue;
       clean[name] = value;
@@ -354,6 +386,15 @@ export async function buildExamDocument(examId: string) {
     }
     const data = await buildExamDocData(examId);
     if (!data) return { success: false as const, message: "Jadwal tidak ditemukan." };
+
+    const required = (await loadDefinedFields()).filter((f) => f.required);
+    const missing = missingRequired(mergeFormFields(required, []), data);
+    if (missing.length > 0) {
+      return {
+        success: false as const,
+        message: `Lengkapi dulu kolom wajib: ${missing.join(", ")}.`,
+      };
+    }
 
     const rendered = ordered.map((t) => renderTemplate(Buffer.from(t.data), data));
     const merged = await mergeDocx(rendered);
