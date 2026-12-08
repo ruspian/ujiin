@@ -7,6 +7,8 @@ import { revalidatePath } from "next/cache";
 import { classSchema, updateClassSchema } from "@/schemas/studentSchema";
 import bcryptjs from "bcryptjs";
 import { generateRandomPassword } from "@/lib/generateRandomPassword";
+import { assignRandomSessions } from "@/lib/session-assign";
+import { nameKey, validateStudentRows } from "@/lib/student-import";
 
 export async function createStudent(formData: FormData) {
   if (!(await requireRole("ADMIN"))) {
@@ -144,70 +146,17 @@ export async function importStudents(
       prisma.religion.findMany({ select: { id: true, name: true } }),
     ]);
 
-    const classMap = new Map(
-      getClasses.map((c) => [c.name.trim().toLowerCase(), c.id]),
-    );
-
-    const religionMap = new Map(
-      getReligions.map((r) => [r.name.trim().toLowerCase(), r.id]),
-    );
-
+    const classMap = new Map(getClasses.map((c) => [nameKey(c.name), c.id]));
+    const religionMap = new Map(getReligions.map((r) => [nameKey(r.name), r.id]));
     const existingStudents = await prisma.student.findMany({
       select: { nisn: true },
     });
 
-    const existingNisnSet = new Set(existingStudents.map((s) => s.nisn));
-
-    const validStudents = [];
-    const errors = [];
-
-    // Proses data baris per baris dari excel
-    for (const [index, row] of studentsData.entries()) {
-      const rowNumber = index + 2;
-
-      if (!row.nisn || !row.name || !row.className) {
-        errors.push(`Baris ${rowNumber}: Data tidak lengkap`);
-        continue;
-      }
-
-      const nisnStr = String(row.nisn).trim();
-
-      if (existingNisnSet.has(nisnStr)) {
-        errors.push(`Baris ${rowNumber}: NISN ${nisnStr} sudah terdaftar`);
-        continue;
-      }
-
-      const classId = classMap.get(String(row.className).trim().toLowerCase());
-
-      if (!classId) {
-        errors.push(
-          `Baris ${rowNumber}: Kelas '${row.className}' tidak ditemukan`,
-        );
-        continue;
-      }
-
-      let religionId = null;
-      if (row.religion) {
-        religionId = religionMap.get(String(row.religion).trim().toLowerCase());
-
-        if (!religionId) {
-          errors.push(
-            `Baris ${rowNumber}: Agama '${row.religion}' tidak terdaftar di sistem`,
-          );
-          continue;
-        }
-      }
-
-      validStudents.push({
-        nisn: nisnStr,
-        name: String(row.name).trim(),
-        classId: classId,
-        religionId: religionId,
-      });
-
-      //  mencegah duplikat dalam file yang sama
-      existingNisnSet.add(nisnStr);
-    }
+    const { validStudents, errors } = validateStudentRows(studentsData, {
+      classMap,
+      religionMap,
+      existingNisn: new Set(existingStudents.map((s) => s.nisn)),
+    });
 
     // Masukkan ke database
     if (validStudents.length > 0) {
@@ -260,20 +209,13 @@ export async function randomizeSessions(formData: FormData) {
       return { success: false, message: "Tidak ada siswa di kelas ini!" };
     }
 
-    // Acak urutan siswa
-    const shuffledStudents = [...students].sort(() => 0.5 - Math.random());
-
-    // update setiap siswa dengan sesi dan ruang yang sudah ditentukan
-    const updates = shuffledStudents.map((student, index) => {
-      const sessionNumber = (index % totalSessions) + 1;
-      return prisma.student.update({
-        where: { id: student.id },
-        data: {
-          session: `Sesi ${sessionNumber}`,
-          room: room,
-        },
-      });
-    });
+    // acak urutan siswa, lalu update sesi dan ruangnya
+    const updates = assignRandomSessions(
+      students.map((s) => s.id),
+      totalSessions,
+    ).map(({ id, session }) =>
+      prisma.student.update({ where: { id }, data: { session, room } }),
+    );
 
     // Eksekusi
     await prisma.$transaction(updates);
