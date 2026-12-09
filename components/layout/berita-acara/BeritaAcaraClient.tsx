@@ -12,6 +12,7 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
 
   return (
     <div className="space-y-6">
+      {ba.dialog}
       {ba.form && (
         <SupervisorSection
           form={ba.form}

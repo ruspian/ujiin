@@ -12,6 +12,7 @@ import {
 import { downloadDocx, downloadPdfFromDocx } from "@/lib/docx-pdf-client";
 import { REPLACEMENT_KEY, SIGNATURE_KEY } from "@/lib/doc-fields";
 import type { AttendanceState, BeritaAcaraFormState, DocumentFormat } from "@/types/berita-acara";
+import { useConfirm } from "@/hooks/useConfirm";
 
 const POLL_MS = 8000;
 
@@ -19,6 +20,7 @@ type BusyKey = "save" | `doc-${DocumentFormat}` | null;
 
 /** State halaman berita acara: absen siswa (dipolling), isian form, tanda tangan, unduh dokumen. */
 export const useBeritaAcara = (examId: string) => {
+  const { confirm, dialog } = useConfirm();
   const [attendance, setAttendance] = useState<AttendanceState | null>(null);
   const [form, setForm] = useState<BeritaAcaraFormState | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -71,7 +73,13 @@ export const useBeritaAcara = (examId: string) => {
   };
 
   const rotateCode = async () => {
-    if (!window.confirm("Ganti kode absen? Kode/QR yang lama tidak berlaku lagi.")) return;
+    const ok = await confirm({
+      title: "Ganti kode absen?",
+      message: "Kode dan QR yang lama tidak berlaku lagi. Siswa yang belum absen harus memakai kode baru.",
+      confirmLabel: "Ya, ganti kode",
+      tone: "warning",
+    });
+    if (!ok) return;
     const res = await rotateAttendanceCode(examId);
     if (!res.success) {
       toast.error(res.message);
@@ -126,6 +134,7 @@ export const useBeritaAcara = (examId: string) => {
     setSigning,
     applySignature,
     rotateCode,
+    dialog,
     save,
     downloadDocument,
   };

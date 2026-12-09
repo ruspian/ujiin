@@ -18,6 +18,7 @@ import {
 } from "@/types/exam";
 import { toast } from "sonner";
 import RichTextReadOnly from "@/components/layout/shared/RichTextReadOnly";
+import { useConfirm } from "@/hooks/useConfirm";
 
 const TYPE_ORDER: Record<string, number> = {
   MULTIPLE_CHOICE: 1,
@@ -34,6 +35,7 @@ export default function ExamSimulationModal({
   subjectName,
   examName,
 }: ExamSimulationModalProps) {
+  const { confirm, dialog } = useConfirm();
   const [isOpen, setIsOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -107,6 +109,7 @@ export default function ExamSimulationModal({
 
   return (
     <>
+      {dialog}
       <button
         onClick={() => setIsOpen(true)}
         className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-all border border-blue-100 shadow-sm"
@@ -441,8 +444,13 @@ export default function ExamSimulationModal({
 
                 {currentIndex === sortedQuestions.length - 1 ? (
                   <button
-                    onClick={() => {
-                      if (confirm("Selesai Simulasi?")) setIsOpen(false);
+                    onClick={async () => {
+                      const ok = await confirm({
+                        title: "Selesai simulasi?",
+                        message: "Preview akan ditutup. Jawaban simulasi tidak disimpan.",
+                        confirmLabel: "Ya, selesai",
+                      });
+                      if (ok) setIsOpen(false);
                     }}
                     className="flex items-center gap-1 sm:gap-2 px-4 py-2 sm:px-6 sm:py-2.5 bg-emerald-600 text-white rounded-xl font-bold text-xs sm:text-sm"
                   >
