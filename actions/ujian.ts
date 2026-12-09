@@ -2,6 +2,7 @@
 
 import { generateRandomPassword } from "@/lib/generateRandomPassword";
 import { canTakeExam } from "@/lib/exam-participants";
+import { openExamsWhere, startBlockedReason } from "@/lib/student-exams";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { getStudentAuth } from "@/lib/getStudentAuth";
@@ -117,6 +118,18 @@ export async function verifikasiTokenUjian(
         message: "Waktu pengerjaan ujian sudah berakhir!",
       };
     }
+
+    // Jadwal utama didahulukan dari susulan, dan ujian yang sedang berjalan tidak ditinggal.
+    const openExams = await prisma.exam.findMany({
+      where: openExamsWhere(loggedIn, now),
+      select: { id: true, parentExamId: true, startTime: true },
+    });
+    const openAttempts = await prisma.attempt.findMany({
+      where: { studentId: loggedIn.id, examId: { in: openExams.map((e) => e.id) } },
+      select: { examId: true, status: true },
+    });
+    const blocked = startBlockedReason(exam, openExams, openAttempts);
+    if (blocked) return { success: false, message: blocked };
 
     // Ambil / buat pengerjaan
     const attempt = await getOrCreateAttempt(loggedIn.id, examId);
