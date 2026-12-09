@@ -1,5 +1,6 @@
 "use server";
 
+import { purgeSignaturesOlderThan } from "@/lib/purge-signatures";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ACCESS_DENIED } from "@/lib/require-role";
 import { revalidatePath } from "next/cache";
@@ -145,8 +146,21 @@ export async function setActiveAcademicYear(formData: FormData) {
       data: { active: true },
     });
 
+    // Tanda tangan hanya disimpan selama satu semester: begitu semester baru aktif,
+    // gambar tanda tangan semester sebelumnya dihapus. Gagal di sini tidak
+    // membatalkan pergantian semester.
+    let purgeNote = "";
+    try {
+      const purged = await purgeSignaturesOlderThan(id);
+      if (purged.attendances + purged.supervisors > 0) {
+        purgeNote = ` Tanda tangan semester sebelumnya dihapus (${purged.attendances} siswa, ${purged.supervisors} pengawas).`;
+      }
+    } catch (purgeError) {
+      console.error("PURGE_SIGNATURES_ERROR:", purgeError);
+    }
+
     revalidatePath("/admin/master/tahun-ajaran");
-    return { success: true, message: "Tahun Ajaran Aktif berhasil diubah!" };
+    return { success: true, message: `Tahun Ajaran Aktif berhasil diubah!${purgeNote}` };
   } catch (error) {
     console.error("SET_ACTIVE_ERROR:", error);
     return { success: false, message: "Terjadi kesalahan sistem!" };
