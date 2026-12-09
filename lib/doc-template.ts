@@ -47,12 +47,36 @@ const dataUrlToBuffer = (value: unknown): Buffer => {
   return Buffer.from(base64 || BLANK_SIGNATURE.split(",")[1], "base64");
 };
 
+/** Kotak maksimum (px) tanda tangan di dokumen: pengawas dibuat lebih besar dari siswa. */
+const SIGNATURE_BOX = { supervisor: [130, 49], student: [118, 44] } as const;
+
+/** Lebar dan tinggi PNG dari header IHDR; null bila bukan PNG. */
+const pngSize = (buffer: Buffer): [number, number] | null => {
+  const isPng = buffer.length > 24 && buffer.toString("ascii", 1, 4) === "PNG";
+  return isPng ? [buffer.readUInt32BE(16), buffer.readUInt32BE(20)] : null;
+};
+
+/**
+ * Ukuran tanda tangan di dokumen: sebesar kotaknya dengan rasio asli dipertahankan
+ * (tidak gepeng). Gambar kosong (1x1) memakai kotak penuh agar tinggi baris tabel seragam.
+ */
+export const signatureSize = (buffer: Buffer, tagName: string): [number, number] => {
+  const [boxW, boxH] = tagName.includes("PENGAWAS")
+    ? SIGNATURE_BOX.supervisor
+    : SIGNATURE_BOX.student;
+  const size = pngSize(buffer);
+  if (!size || size[0] <= 1 || size[1] <= 1) return [boxW, boxH];
+  const scale = Math.min(boxW / size[0], boxH / size[1]);
+  return [Math.round(size[0] * scale), Math.round(size[1] * scale)];
+};
+
 const createEngine = (buffer: Buffer) => {
   const zip = new PizZip(buffer);
   const images = new ImageModule({
     centered: false,
     getImage: dataUrlToBuffer,
-    getSize: () => [80, 26],
+    getSize: (img: Buffer, _value: unknown, tagName?: string) =>
+      signatureSize(img, String(tagName ?? "")),
   });
   return new Docxtemplater(zip, {
     modules: [images],
