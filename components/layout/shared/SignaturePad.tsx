@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Eraser } from "lucide-react";
+import { exportSize, inkBounds, padBounds } from "@/lib/signature-crop";
 
 type SignaturePadProps = {
   /** Dipanggil saat siswa menekan "Kirim" dengan PNG transparan (data URL). */
@@ -12,8 +13,8 @@ type SignaturePadProps = {
   submitLabel?: string;
 };
 
-const EXPORT_WIDTH = 480;
-const EXPORT_HEIGHT = 180;
+const EXPORT_WIDTH = 360;
+const EXPORT_HEIGHT = 135;
 const MIN_INK_POINTS = 25; // coretan terlalu pendek dianggap belum tanda tangan
 
 /** Kanvas tanda tangan (sentuh / mouse) dengan tombol hapus dan kirim. */
@@ -89,13 +90,24 @@ export default function SignaturePad({ onSubmit, onCancel, submitting = false, s
   const submit = () => {
     const source = canvasRef.current;
     if (!source || !hasInk) return;
-    // ekspor ke ukuran tetap supaya berkas kecil dan seragam di dokumen
+    // Pangkas ruang kosong di sekeliling coretan lalu skalakan, supaya tanda tangan
+    // kecil tetap terbaca besar di dokumen dan berkasnya kecil.
+    const sourceCtx = source.getContext("2d");
+    if (!sourceCtx) return;
+    const ink = inkBounds(
+      sourceCtx.getImageData(0, 0, source.width, source.height).data,
+      source.width,
+      source.height,
+    );
+    if (!ink) return;
+    const area = padBounds(ink, source.width, source.height);
+    const { width, height } = exportSize(area, EXPORT_WIDTH, EXPORT_HEIGHT);
     const out = document.createElement("canvas");
-    out.width = EXPORT_WIDTH;
-    out.height = EXPORT_HEIGHT;
+    out.width = width;
+    out.height = height;
     const ctx = out.getContext("2d");
     if (!ctx) return;
-    ctx.drawImage(source, 0, 0, EXPORT_WIDTH, EXPORT_HEIGHT);
+    ctx.drawImage(source, area.x, area.y, area.w, area.h, 0, 0, width, height);
     onSubmit(out.toDataURL("image/png"));
   };
 
