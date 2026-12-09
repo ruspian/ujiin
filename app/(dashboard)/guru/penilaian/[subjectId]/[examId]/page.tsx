@@ -12,6 +12,8 @@ import {
   FileEdit,
   Eye,
 } from "lucide-react";
+import BagikanNilaiButton from "@/components/layout/penilaian/BagikanNilaiButton";
+import { onlyParticipants } from "@/lib/exam-participants";
 import DocActionButtons from "@/components/layout/penilaian/DocActionButtons";
 import { getHasilKelasDokumen } from "@/actions/cetak";
 
@@ -34,6 +36,7 @@ export default async function DaftarPesertaKoreksiPage({
     include: {
       subject: true,
       examType: true,
+      participants: { select: { id: true } },
       classes: {
         include: {
           students: {
@@ -79,9 +82,13 @@ export default async function DaftarPesertaKoreksiPage({
   });
   const myClassIds = new Set(myAssignments.map((a) => a.classId));
   const isSupervisor = exam.supervisorId === session.user.id;
-  const visibleClasses = isSupervisor
-    ? exam.classes
-    : exam.classes.filter((c) => myClassIds.has(c.id));
+  const visibleClasses = (
+    isSupervisor ? exam.classes : exam.classes.filter((c) => myClassIds.has(c.id))
+  ).map((c) => ({
+    ...c,
+    // jadwal susulan: hanya peserta terdaftar yang ditampilkan
+    students: onlyParticipants(c.students, exam.participants),
+  }));
 
   if (visibleClasses.length === 0) {
     return (
@@ -118,6 +125,10 @@ export default async function DaftarPesertaKoreksiPage({
               </span>
             </div>
           </div>
+          <BagikanNilaiButton
+            examId={examId}
+            releasedAt={exam.resultsReleasedAt?.toISOString() ?? null}
+          />
         </div>
       </div>
 

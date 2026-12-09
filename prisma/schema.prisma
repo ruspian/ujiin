@@ -283,6 +283,8 @@ model Exam {
   // Acak urutan pilihan jawaban per siswa (jawaban tersimpan berdasar id opsi)
   shuffleOptions     Boolean   @default(false)
   showResult         Boolean   @default(false)
+  // Kapan guru membagikan nilai ke siswa (halaman "Nilai Saya"). Null = belum dibagikan.
+  resultsReleasedAt  DateTime?
   status             ExamStatus @default(DRAFT)
 
   // Pengumuman dari pengawas yang tampil di layar siswa saat ujian berjalan
