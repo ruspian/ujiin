@@ -14,6 +14,7 @@ import {
   keyFromLabel,
   type DocFieldKind,
 } from "@/lib/doc-field-defs";
+import { useConfirm } from "@/hooks/useConfirm";
 
 export type DocFieldRow = {
   id: string;
@@ -43,6 +44,7 @@ const toInput = (d: Draft) => ({
 });
 
 export default function DocFieldManager({ fields, usedKeys }: Props) {
+  const { confirm, dialog } = useConfirm();
   const [editingId, setEditingId] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [busy, setBusy] = useState(false);
@@ -82,8 +84,14 @@ export default function DocFieldManager({ fields, usedKeys }: Props) {
         : updateDocField(editingId as string, toInput(draft)),
     );
 
-  const remove = (f: DocFieldRow) => {
-    if (!window.confirm(`Hapus kolom "${f.label}"? Isian yang sudah tersimpan tidak ikut terhapus.`)) return;
+  const remove = async (f: DocFieldRow) => {
+    const ok = await confirm({
+      title: `Hapus kolom "${f.label}"?`,
+      message: "Isian yang sudah tersimpan tidak ikut terhapus.",
+      confirmLabel: "Ya, hapus",
+      tone: "danger",
+    });
+    if (!ok) return;
     run(() => deleteDocField(f.id));
   };
 
@@ -100,6 +108,7 @@ export default function DocFieldManager({ fields, usedKeys }: Props) {
 
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      {dialog}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-gray-900">Kolom isian pengawas</h2>

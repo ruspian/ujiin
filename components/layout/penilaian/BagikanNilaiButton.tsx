@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Eye, EyeOff, Loader2, Send } from "lucide-react";
 import { setNilaiDibagikan } from "@/actions/penilaian";
+import { useConfirm } from "@/hooks/useConfirm";
 
 type Props = { examId: string; releasedAt: string | null };
 
 /** Tombol guru: bagikan nilai ke siswa atau tarik kembali. */
 export default function BagikanNilaiButton({ examId, releasedAt }: Props) {
   const router = useRouter();
+  const { confirm, dialog } = useConfirm();
   const [busy, setBusy] = useState(false);
   const released = releasedAt !== null;
 
@@ -19,7 +21,13 @@ export default function BagikanNilaiButton({ examId, releasedAt }: Props) {
     try {
       const res = await setNilaiDibagikan(examId, release, force);
       if ("needsConfirm" in res && res.needsConfirm) {
-        if (window.confirm(res.message)) return await run(release, true);
+        const ok = await confirm({
+          title: "Bagikan nilai sekarang?",
+          message: res.message,
+          confirmLabel: "Ya, bagikan",
+          tone: "warning",
+        });
+        if (ok) return await run(release, true);
         return;
       }
       if (!res.success) return toast.error(res.message);
@@ -30,8 +38,16 @@ export default function BagikanNilaiButton({ examId, releasedAt }: Props) {
     }
   };
 
-  const onClick = () => {
-    if (released && !window.confirm("Tarik kembali nilai? Siswa tidak lagi bisa melihatnya.")) {
+  const onClick = async () => {
+    if (
+      released &&
+      !(await confirm({
+        title: "Tarik kembali nilai?",
+        message: "Siswa tidak lagi bisa melihat nilai ini.",
+        confirmLabel: "Ya, tarik nilai",
+        tone: "warning",
+      }))
+    ) {
       return;
     }
     run(!released);
@@ -39,6 +55,7 @@ export default function BagikanNilaiButton({ examId, releasedAt }: Props) {
 
   return (
     <div className="flex flex-col items-start gap-1 sm:items-end">
+      {dialog}
       <button
         type="button"
         onClick={onClick}

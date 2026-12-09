@@ -10,6 +10,7 @@ import {
   type MakeupCandidate,
 } from "@/actions/exam-susulan";
 import { formatTimeToInput } from "@/lib/formatDateTime";
+import { useConfirm } from "@/hooks/useConfirm";
 
 type Props = {
   exam: { id: string; title: string; startTime: Date; endTime: Date };
@@ -37,6 +38,7 @@ const nowInWita = (plusMinutes = 0) => {
 };
 
 export default function BuatSusulanModal({ exam, onClose }: Props) {
+  const { confirm, dialog } = useConfirm();
   const [candidates, setCandidates] = useState<MakeupCandidate[] | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [conflicts, setConflicts] = useState<Map<string, string>>(new Map());
@@ -113,9 +115,12 @@ export default function BuatSusulanModal({ exam, onClose }: Props) {
   const handleSubmit = async () => {
     if (
       resetIds.length > 0 &&
-      !window.confirm(
-        `Jawaban dan nilai lama ${resetIds.length} siswa akan DIHAPUS dan diganti hasil susulan. Tindakan ini tidak bisa dibatalkan. Lanjutkan?`,
-      )
+      !(await confirm({
+        title: "Hapus jawaban lama?",
+        message: `Jawaban dan nilai lama ${resetIds.length} siswa akan DIHAPUS dan diganti hasil susulan. Tindakan ini tidak bisa dibatalkan.`,
+        confirmLabel: "Ya, hapus & buat susulan",
+        tone: "danger",
+      }))
     ) {
       return;
     }
@@ -142,6 +147,7 @@ export default function BuatSusulanModal({ exam, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm">
+      {dialog}
       <div className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-gray-200">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>

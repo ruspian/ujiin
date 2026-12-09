@@ -1,5 +1,5 @@
 import { WifiOff } from "lucide-react";
-import SubmitButton from "@/components/ui/SubmitButton";
+import ConfirmSubmitButton from "@/components/ui/ConfirmSubmitButton";
 import { bebaskanLoginSiswa, resetSesiSiswa } from "@/actions/monitoring";
 import { TambahWaktu } from "@/components/layout/monitoring/MonitoringTools";
 import { summarizeViolationLogs, type MonitoringRow } from "@/lib/monitoring-rows";
@@ -133,26 +133,37 @@ export default function StudentStatusRow({ examId, row, number }: StudentStatusR
           <form action={bebaskanLoginSiswa} className="mb-2">
             <input type="hidden" name="examId" value={examId} />
             <input type="hidden" name="studentId" value={row.student.id} />
-            <button
-              type="submit"
+            <ConfirmSubmitButton
+              confirm={{
+                title: `Bebaskan login ${row.student.name}?`,
+                message: "Sesi login lama dilepas supaya siswa bisa login di perangkat lain.",
+                confirmLabel: "Ya, bebaskan",
+                tone: "warning",
+              }}
               title="Lepas sesi login lama supaya siswa bisa login di perangkat lain"
               className="text-xs font-bold text-purple-700 hover:bg-purple-50 px-3 py-2 rounded-xl border border-purple-100 transition-all active:scale-95 tracking-tighter"
             >
               Bebaskan Login
-            </button>
+            </ConfirmSubmitButton>
           </form>
         )}
         {row.attempt ? (
           <form action={resetSesiSiswa}>
             <input type="hidden" name="examId" value={examId} />
             <input type="hidden" name="studentId" value={row.student.id} />
-            <SubmitButton
+            <ConfirmSubmitButton
+              confirm={{
+                title: `Reset sesi ${row.student.name}?`,
+                message: "Sesi dibuka kembali dan catatan pelanggaran siswa dihapus. Jawaban dan sisa waktu tetap.",
+                confirmLabel: "Ya, reset sesi",
+                tone: "danger",
+              }}
               title="Gunakan ini jika siswa error/keluar sendiri"
               pendingText="Mereset..."
               className="text-xs font-bold text-red-600 hover:bg-red-50 px-3 py-2 rounded-xl border border-red-100 transition-all active:scale-95 tracking-tighter"
             >
               Reset Sesi
-            </SubmitButton>
+            </ConfirmSubmitButton>
           </form>
         ) : (
           <span className="text-xs font-bold text-gray-300 italic">Belum Ada Sesi</span>

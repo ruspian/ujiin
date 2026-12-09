@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Megaphone, Timer, Loader2 } from "lucide-react";
 import { kirimPengumumanUjian, tambahWaktuUjian } from "@/actions/monitoring";
+import { useConfirm } from "@/hooks/useConfirm";
 
 const QUICK_MESSAGES = [
   "Waktu tersisa 10 menit.",
@@ -84,11 +85,20 @@ export function TambahWaktu({
   label?: string;
   compact?: boolean;
 }) {
+  const { confirm, dialog } = useConfirm();
   const [minutes, setMinutes] = useState(10);
   const [busy, setBusy] = useState(false);
 
   const apply = async () => {
-    if (!studentId && !confirm(`Tambah ${minutes} menit untuk SEMUA siswa yang sedang mengerjakan?`)) {
+    if (
+      !studentId &&
+      !(await confirm({
+        title: "Tambah waktu untuk semua siswa?",
+        message: `Waktu ${minutes} menit akan ditambahkan ke SEMUA siswa yang sedang mengerjakan.`,
+        confirmLabel: `Ya, tambah ${minutes} menit`,
+        tone: "warning",
+      }))
+    ) {
       return;
     }
     setBusy(true);
@@ -103,6 +113,7 @@ export function TambahWaktu({
 
   return (
     <div className="inline-flex items-center gap-1.5">
+      {dialog}
       <select
         value={minutes}
         onChange={(e) => setMinutes(Number(e.target.value))}

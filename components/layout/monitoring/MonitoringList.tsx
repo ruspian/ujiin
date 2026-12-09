@@ -19,9 +19,11 @@ import {
 import { generateExamToken } from "@/actions/ujian";
 import { MonitoringListProps } from "@/types/monitoring";
 import { formatDayMonth, formatTimeWithOutSeconds } from "@/lib/formatDateTime";
+import { useConfirm } from "@/hooks/useConfirm";
 
 export default function MonitoringList({ exams }: MonitoringListProps) {
   const router = useRouter();
+  const { confirm, dialog } = useConfirm();
   const [loadingTokenId, setLoadingTokenId] = useState<string | null>(null);
 
   // Daftar hanya memuat jadwal yang sedang berjalan, jadi segarkan tiap menit
@@ -50,6 +52,16 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
     }
   };
 
+  const regenerateToken = async (examId: string) => {
+    const ok = await confirm({
+      title: "Generate ulang token?",
+      message: "Token lama langsung tidak berlaku. Siswa yang belum masuk harus memakai token baru.",
+      confirmLabel: "Ya, generate ulang",
+      tone: "warning",
+    });
+    if (ok) await handleGenerateToken(examId);
+  };
+
   const handleCopyToken = (token: string, examId: string) => {
     navigator.clipboard.writeText(token);
     setCopiedTokenId(examId);
@@ -73,6 +85,7 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
 
   return (
     <div className="grid grid-cols-1 gap-5">
+      {dialog}
       {exams.map((exam) => (
         <div
           key={exam.id}
@@ -143,7 +156,7 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
                       )}
                     </button>
                     <button
-                      onClick={() => handleGenerateToken(exam.id)}
+                      onClick={() => regenerateToken(exam.id)}
                       disabled={loadingTokenId === exam.id}
                       className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors border border-transparent hover:border-blue-100 disabled:opacity-50"
                       title="Generate Ulang Token"

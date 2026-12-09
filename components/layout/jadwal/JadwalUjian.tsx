@@ -29,6 +29,7 @@ import HapusHasilUjianModal from "@/components/layout/jadwal/HapusHasilUjianModa
 import { formatDateTime } from "@/lib/formatDateTime";
 import { toast } from "sonner";
 import { generateExamToken } from "@/actions/ujian";
+import { useConfirm } from "@/hooks/useConfirm";
 
 export default function JadwalUjian({
   exams,
@@ -39,6 +40,7 @@ export default function JadwalUjian({
   academicYears,
   filters,
 }: JadwalUjianClientProps) {
+  const { confirm, dialog } = useConfirm();
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch] = useDebounce(searchTerm, 500);
 
@@ -105,8 +107,19 @@ export default function JadwalUjian({
     setTimeout(() => setCopiedTokenId(null), 2000);
   };
 
+  const regenerateToken = async (examId: string) => {
+    const ok = await confirm({
+      title: "Generate ulang token?",
+      message: "Token lama langsung tidak berlaku. Siswa yang belum masuk harus memakai token baru.",
+      confirmLabel: "Ya, generate ulang",
+      tone: "warning",
+    });
+    if (ok) await handleGenerateToken(examId);
+  };
+
   return (
     <div className="space-y-6">
+      {dialog}
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Jadwal Ujian</h1>
         <p className="text-sm text-gray-500">
@@ -264,7 +277,7 @@ export default function JadwalUjian({
                               )}
                             </button>
                             <button
-                              onClick={() => handleGenerateToken(item.id)}
+                              onClick={() => regenerateToken(item.id)}
                               disabled={loadingTokenId === item.id}
                               className="p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors disabled:opacity-50"
                               title="Generate Ulang Token"

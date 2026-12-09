@@ -16,6 +16,7 @@ import {
   customFieldsOf,
   humanizeField,
 } from "@/lib/doc-fields";
+import { useConfirm } from "@/hooks/useConfirm";
 
 export type TemplateRow = {
   id: string;
@@ -56,6 +57,7 @@ function TemplateSection({
   items: TemplateRow[];
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const { confirm, dialog } = useConfirm();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -80,7 +82,17 @@ function TemplateSection({
   };
 
   const run = async (id: string, action: "use" | "delete") => {
-    if (action === "delete" && !window.confirm("Hapus template ini?")) return;
+    if (
+      action === "delete" &&
+      !(await confirm({
+        title: "Hapus template ini?",
+        message: "File template akan dihapus permanen dan tidak bisa dikembalikan.",
+        confirmLabel: "Ya, hapus",
+        tone: "danger",
+      }))
+    ) {
+      return;
+    }
     setBusy(id);
     try {
       const res =
@@ -94,6 +106,7 @@ function TemplateSection({
 
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      {dialog}
       <h2 className="text-lg font-bold text-gray-900">{title}</h2>
       <a
         href={sampleHref}
