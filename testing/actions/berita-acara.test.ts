@@ -16,7 +16,14 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     exam: { findUnique: vi.fn(), update: vi.fn() },
     attendance: { create: vi.fn() },
-    docTemplate: { delete: vi.fn(), count: vi.fn(), create: vi.fn(), findFirst: vi.fn() },
+    docTemplate: {
+      delete: vi.fn(),
+      count: vi.fn(),
+      create: vi.fn(),
+      findFirst: vi.fn(),
+      findMany: vi.fn(),
+    },
+    docField: { findMany: vi.fn() },
     beritaAcara: { upsert: vi.fn() },
   },
 }));
@@ -80,6 +87,8 @@ describe("tanda tangan pengawas", () => {
     vi.clearAllMocks();
     vi.mocked(auth).mockResolvedValue({ user: { id: "a1", role: "ADMIN" } } as never);
     vi.mocked(prisma.docTemplate.findFirst).mockResolvedValue({ tags: [] } as never);
+    vi.mocked(prisma.docTemplate.findMany).mockResolvedValue([] as never);
+    vi.mocked(prisma.docField.findMany).mockResolvedValue([] as never);
   });
 
   test("PNG valid disimpan, bukan PNG dibuang", async () => {
