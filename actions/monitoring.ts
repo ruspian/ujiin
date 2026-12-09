@@ -40,9 +40,26 @@ export async function resetSesiSiswa(formData: FormData) {
 
     const attempt = await prisma.attempt.findUnique({
       where: { studentId_examId: { studentId, examId } },
-      select: { startTime: true, endTime: true },
+      select: {
+        startTime: true,
+        endTime: true,
+        extraSeconds: true,
+        exam: { select: { endTime: true } },
+      },
     });
     if (!attempt) return;
+
+    // Jadwal sudah berakhir (termasuk tambahan waktu siswa ini): membuka sesi
+    // hanya membuatnya langsung dikumpulkan ulang. Pakai ujian susulan.
+    if (
+      attempt.exam &&
+      Date.now() > attempt.exam.endTime.getTime() + (attempt.extraSeconds ?? 0) * 1000
+    ) {
+      return {
+        success: false as const,
+        message: "Jadwal ujian sudah berakhir, sesi tidak bisa dibuka lagi. Buat ujian susulan untuk siswa ini.",
+      };
+    }
 
     // Batas waktu sekarang dihitung dari (mulai + durasi). Supaya siswa yang
     // di-reset tidak kehilangan sisa waktunya, geser titik mulai sehingga
@@ -72,8 +89,10 @@ export async function resetSesiSiswa(formData: FormData) {
 
     // Refresh halaman secara real-time
     revalidatePath(`/guru/monitoring/${examId}`);
+    return { success: true as const, message: "Sesi siswa dibuka kembali." };
   } catch (error) {
     console.error("Error resetting session:", error);
+    return { success: false as const, message: "Gagal mereset sesi. Coba lagi." };
   }
 }
 
@@ -92,8 +111,10 @@ export async function bebaskanLoginSiswa(formData: FormData) {
       data: { sessionId: null, sessionSeenAt: null },
     });
     revalidatePath(`/guru/monitoring/${examId}`);
+    return { success: true as const, message: "Login siswa dibebaskan." };
   } catch (error) {
     console.error("Error membebaskan login siswa:", error);
+    return { success: false as const, message: "Gagal membebaskan login. Coba lagi." };
   }
 }
 
