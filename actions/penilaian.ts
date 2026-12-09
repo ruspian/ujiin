@@ -99,3 +99,73 @@ export async function simpanKoreksi(
 
   redirect(`/guru/penilaian/${subjectId}/${examId}`);
 }
+
+/** Jumlah siswa yang sudah submit tetapi esainya belum dinilai penuh. */
+async function countUngradedEssayAttempts(examId: string) {
+  const essayIds = (
+    await prisma.question.findMany({
+      where: { exams: { some: { id: examId } }, type: "ESSAY" },
+      select: { id: true },
+    })
+  ).map((q) => q.id);
+  if (essayIds.length === 0) return 0;
+
+  const attempts = await prisma.attempt.findMany({
+    where: { examId, status: "SUBMITTED" },
+    select: { essayScores: true },
+  });
+  return attempts.filter((a) => {
+    const graded = (a.essayScores as EssayScores | null) ?? {};
+    return essayIds.some((id) => graded[id] === undefined);
+  }).length;
+}
+
+/**
+ * Bagikan nilai satu jadwal ke siswa (halaman "Nilai Saya"), atau tarik kembali.
+ * Hanya guru pengampu mapel (atau admin). Bila masih ada esai belum dinilai,
+ * pembagian butuh konfirmasi (`force`).
+ */
+export async function setNilaiDibagikan(examId: string, release: boolean, force = false) {
+  try {
+    const session = await auth();
+    const user = session?.user;
+    if (!user?.id || (user.role !== "GURU" && user.role !== "ADMIN")) {
+      return { success: false, message: "Akses ditolak!" };
+    }
+
+    const exam = await prisma.exam.findUnique({
+      where: { id: examId },
+      select: { id: true, title: true, subjectId: true },
+    });
+    if (!exam) return { success: false, message: "Jadwal tidak ditemukan!" };
+
+    if (user.role === "GURU" && !(await canTeacherAccessAttempt(user.id, exam))) {
+      return { success: false, message: "Akses ditolak!" };
+    }
+
+    if (release && !force) {
+      const ungraded = await countUngradedEssayAttempts(examId);
+      if (ungraded > 0) {
+        return {
+          success: false,
+          needsConfirm: true,
+          message: `${ungraded} siswa masih punya esai yang belum dinilai. Bagikan tetap?`,
+        };
+      }
+    }
+
+    await prisma.exam.update({
+      where: { id: examId },
+      data: { resultsReleasedAt: release ? new Date() : null },
+    });
+    revalidatePath("/guru/penilaian");
+    revalidatePath("/siswa/nilai");
+    return {
+      success: true,
+      message: release ? "Nilai dibagikan ke siswa." : "Nilai ditarik kembali.",
+    };
+  } catch (error) {
+    console.error("SET_NILAI_DIBAGIKAN_ERROR:", error);
+    return { success: false, message: "Terjadi kesalahan server!" };
+  }
+}
