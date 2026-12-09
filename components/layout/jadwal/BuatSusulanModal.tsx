@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import {
   createMakeupExam,
   getMakeupCandidates,
+  getMakeupConflicts,
   type MakeupCandidate,
 } from "@/actions/exam-susulan";
 import { formatTimeToInput } from "@/lib/formatDateTime";
@@ -17,9 +18,28 @@ type Props = {
 
 const WITA_OFFSET = "+08:00";
 
+/** Tanggal & jam sekarang di WITA (format input date/time). */
+const nowInWita = (plusMinutes = 0) => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Makassar",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(Date.now() + plusMinutes * 60_000));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
+  return {
+    date: `${get("year")}-${get("month")}-${get("day")}`,
+    time: `${get("hour")}:${get("minute")}`,
+  };
+};
+
 export default function BuatSusulanModal({ exam, onClose }: Props) {
   const [candidates, setCandidates] = useState<MakeupCandidate[] | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [conflicts, setConflicts] = useState<Map<string, string>>(new Map());
   const [date, setDate] = useState("");
   const [start, setStart] = useState(formatTimeToInput(exam.startTime));
   const [end, setEnd] = useState(formatTimeToInput(exam.endTime));
@@ -33,9 +53,47 @@ export default function BuatSusulanModal({ exam, onClose }: Props) {
         return;
       }
       setCandidates(res.data);
-      setSelected(new Set(res.data.map((s) => s.id)));
+      // yang belum mengerjakan tercentang; yang sudah (terputus) harus dicentang sendiri
+      setSelected(
+        new Set(res.data.filter((s) => !s.hasAttempt).map((s) => s.id)),
+      );
     });
   }, [exam.id]);
+
+  const selectedKey = [...selected].sort().join(",");
+  useEffect(() => {
+    if (!date || !start || !end || selected.size === 0) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      getMakeupConflicts({
+        studentIds: [...selected],
+        startTime: `${date}T${start}:00${WITA_OFFSET}`,
+        endTime: `${date}T${end}:00${WITA_OFFSET}`,
+      }).then((res) => {
+        if (!cancelled)
+          setConflicts(
+            new Map(res.data.map((c) => [c.studentId, c.examTitle])),
+          );
+      });
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+    // selectedKey mewakili isi `selected`
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date, start, end, selectedKey]);
+
+  const canCheckConflict = Boolean(date && start && end);
+
+  const startNow = () => {
+    const from = nowInWita();
+    const until = nowInWita(180);
+    setDate(from.date);
+    setStart(from.time);
+    // batas akhir tidak melewati tengah malam
+    setEnd(until.date === from.date ? until.time : "23:59");
+  };
 
   const toggle = (id: string) =>
     setSelected((prev) => {
@@ -45,14 +103,28 @@ export default function BuatSusulanModal({ exam, onClose }: Props) {
       return next;
     });
 
-  const canSubmit = Boolean(date && start && end && selected.size > 0) && !isSubmitting;
+  const canSubmit =
+    Boolean(date && start && end && selected.size > 0) && !isSubmitting;
+
+  const resetIds = (candidates ?? [])
+    .filter((s) => s.hasAttempt && selected.has(s.id))
+    .map((s) => s.id);
 
   const handleSubmit = async () => {
+    if (
+      resetIds.length > 0 &&
+      !window.confirm(
+        `Jawaban dan nilai lama ${resetIds.length} siswa akan DIHAPUS dan diganti hasil susulan. Tindakan ini tidak bisa dibatalkan. Lanjutkan?`,
+      )
+    ) {
+      return;
+    }
     setIsSubmitting(true);
     try {
       const result = await createMakeupExam({
         parentExamId: exam.id,
         studentIds: [...selected],
+        resetStudentIds: resetIds,
         startTime: `${date}T${start}:00${WITA_OFFSET}`,
         endTime: `${date}T${end}:00${WITA_OFFSET}`,
       });
@@ -60,7 +132,9 @@ export default function BuatSusulanModal({ exam, onClose }: Props) {
       toast.success(result.message);
       onClose();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Terjadi kesalahan!");
+      toast.error(
+        error instanceof Error ? error.message : "Terjadi kesalahan!",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -114,8 +188,24 @@ export default function BuatSusulanModal({ exam, onClose }: Props) {
           </label>
         </div>
 
+        <div className="mb-4 flex items-start justify-between gap-3 text-xs text-gray-500">
+          <p>
+            Jendela lebar = siswa bisa mulai kapan saja di rentang itu, asal
+            pengawas memberi token. Jadwal utama selalu tampil lebih dulu.
+          </p>
+          <button
+            type="button"
+            onClick={startNow}
+            className="shrink-0 rounded-lg border border-teal-200 px-2.5 py-1.5 font-semibold text-teal-700 hover:bg-teal-50"
+          >
+            Mulai sekarang
+          </button>
+        </div>
+
         <div className="mb-2 flex items-center justify-between text-xs font-semibold text-gray-600">
-          <span>Siswa belum ikut ({selected.size}/{candidates?.length ?? 0})</span>
+          <span>
+            Siswa ({selected.size}/{candidates?.length ?? 0})
+          </span>
           {candidates && candidates.length > 0 && (
             <button
               type="button"
@@ -128,7 +218,9 @@ export default function BuatSusulanModal({ exam, onClose }: Props) {
                 )
               }
             >
-              {selected.size === candidates.length ? "Kosongkan" : "Pilih semua"}
+              {selected.size === candidates.length
+                ? "Kosongkan"
+                : "Pilih semua"}
             </button>
           )}
         </div>
@@ -140,19 +232,45 @@ export default function BuatSusulanModal({ exam, onClose }: Props) {
             </div>
           ) : candidates.length === 0 ? (
             <p className="p-6 text-center text-sm text-gray-500">
-              Semua siswa sudah mengerjakan jadwal ini.
+              Tidak ada siswa di jadwal ini.
             </p>
           ) : (
             <ul className="divide-y divide-gray-100">
               {candidates.map((s) => (
                 <li key={s.id}>
-                  <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-gray-50">
+                  <label
+                    className={`flex items-center gap-3 px-3 py-2 text-sm ${
+                      s.ongoing
+                        ? "opacity-50"
+                        : "cursor-pointer hover:bg-gray-50"
+                    }`}
+                  >
                     <input
                       type="checkbox"
                       checked={selected.has(s.id)}
+                      disabled={s.ongoing}
                       onChange={() => toggle(s.id)}
                     />
-                    <span className="flex-1 font-medium text-gray-800">{s.name}</span>
+                    <span className="flex-1">
+                      <span className="font-medium text-gray-800">
+                        {s.name}
+                      </span>
+                      {s.hasAttempt && (
+                        <span className="ml-2 rounded bg-red-50 px-1.5 py-0.5 text-xs font-medium text-red-600">
+                          {s.ongoing
+                            ? "masih mengerjakan"
+                            : `sudah mengerjakan${s.score !== null ? ` (nilai ${Math.round(s.score)})` : ""}: dicentang = jawaban lama dihapus`}
+                        </span>
+                      )}
+                      {canCheckConflict &&
+                        conflicts.has(s.id) &&
+                        selected.has(s.id) && (
+                          <span className="mt-0.5 block text-xs text-amber-600">
+                            Bentrok dengan {conflicts.get(s.id)}: jadwal utama
+                            tampil dulu, susulan muncul setelah selesai.
+                          </span>
+                        )}
+                    </span>
                     <span className="text-xs text-gray-400">{s.className}</span>
                   </label>
                 </li>

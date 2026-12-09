@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { BookOpen, CalendarX, User } from "lucide-react";
 import { AttemptStatus } from "@prisma/client";
+import { openExamsWhere, pickExamForStudent } from "@/lib/student-exams";
 import { getStudentAuth } from "@/lib/getStudentAuth";
 import ApkUpdateBanner from "@/components/layout/shared/ApkUpdateBanner";
 import ClientFormToken from "@/components/layout/ujian/ClientFormToken";
@@ -32,35 +33,21 @@ export default async function StudentPortal({
 
   const now = new Date();
 
-  const activeExam = await prisma.exam.findFirst({
-    where: {
-      status: "PUBLISHED",
-      classes: { some: { id: student.classId } },
-      startTime: { lte: now },
-      endTime: { gte: now },
-
-      AND: [
-        {
-          OR: [
-            { subject: { religionId: null } },
-            { subject: { religionId: student.religionId } },
-          ],
-        },
-        // jadwal susulan hanya untuk siswa yang terdaftar di daftar pesertanya
-        {
-          OR: [
-            { participants: { none: {} } },
-            { participants: { some: { id: student.id } } },
-          ],
-        },
-      ],
-    },
+  const openExams = await prisma.exam.findMany({
+    where: openExamsWhere(student, now),
     include: {
       subject: true,
       examType: true,
     },
     orderBy: { startTime: "asc" },
   });
+  const attempts = await prisma.attempt.findMany({
+    where: { studentId: student.id, examId: { in: openExams.map((e) => e.id) } },
+    select: { examId: true, status: true },
+  });
+  // Jadwal utama didahulukan; susulan baru tampil setelah siswa selesai ujian lain.
+  // Bila semua sudah selesai, tampilkan yang terakhir diselesaikan.
+  const activeExam = pickExamForStudent(openExams, attempts) ?? openExams[0] ?? null;
 
   if (!activeExam) {
     return (
@@ -87,14 +74,7 @@ export default async function StudentPortal({
     );
   }
 
-  const attempt = await prisma.attempt.findUnique({
-    where: {
-      studentId_examId: {
-        studentId: student.id,
-        examId: activeExam.id,
-      },
-    },
-  });
+  const attempt = attempts.find((x) => x.examId === activeExam.id);
 
   if (attempt?.status === AttemptStatus.SUBMITTED) {
     return (

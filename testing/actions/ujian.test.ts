@@ -13,11 +13,13 @@ vi.mock("@/lib/prisma", () => ({
     },
     exam: {
       findFirst: vi.fn(),
+      findMany: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),
     },
     attempt: {
       findFirst: vi.fn(),
+      findMany: vi.fn(),
       create: vi.fn(),
     },
     rateLimit: {
@@ -54,6 +56,9 @@ vi.mock("next/cache", () => ({
 describe("Pengujian Server Action - Autentikasi Token & Akses Ujian", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // tanpa jadwal lain yang terbuka: tidak ada yang perlu didahulukan
+    vi.mocked(prisma.exam.findMany).mockResolvedValue([] as never);
+    vi.mocked(prisma.attempt.findMany).mockResolvedValue([] as never);
 
     // 🔥 BEKUKAN WAKTU: Kunci waktu berjalan tetap di Jam 09:00 Siang WITA (2026-05-20)
     vi.useFakeTimers();
@@ -93,7 +98,11 @@ describe("Pengujian Server Action - Autentikasi Token & Akses Ujian", () => {
       }) as unknown as MockExamFindUnique;
 
     test("Menolak jika studentId dari client berbeda dengan siswa yang login", async () => {
-      const hasil = await verifikasiTokenUjian("exam-uts", "std-lain", "TOK123");
+      const hasil = await verifikasiTokenUjian(
+        "exam-uts",
+        "std-lain",
+        "TOK123",
+      );
       expect(hasil.success).toBe(false);
       expect(hasil.message).toContain("Sesi login tidak valid");
       expect(prisma.attempt.create).not.toHaveBeenCalled();
@@ -103,7 +112,11 @@ describe("Pengujian Server Action - Autentikasi Token & Akses Ujian", () => {
       vi.mocked(prisma.exam.findUnique).mockResolvedValue(
         examOk({ classes: [{ id: "kelas-lain" }] }),
       );
-      const hasil = await verifikasiTokenUjian("exam-uts", "std-pian", "TOK123");
+      const hasil = await verifikasiTokenUjian(
+        "exam-uts",
+        "std-pian",
+        "TOK123",
+      );
       expect(hasil).toEqual({
         success: false,
         message: "Ujian ini bukan untuk kelas Anda!",
@@ -113,7 +126,11 @@ describe("Pengujian Server Action - Autentikasi Token & Akses Ujian", () => {
     test("Menolak token salah dan tidak membuat sesi", async () => {
       vi.mocked(prisma.exam.findUnique).mockResolvedValue(examOk());
       vi.mocked(prisma.attempt.findFirst).mockResolvedValue(null);
-      const hasil = await verifikasiTokenUjian("exam-uts", "std-pian", "SALAH1");
+      const hasil = await verifikasiTokenUjian(
+        "exam-uts",
+        "std-pian",
+        "SALAH1",
+      );
       expect(hasil).toEqual({ success: false, message: "Token salah!" });
       expect(prisma.attempt.create).not.toHaveBeenCalled();
     });
@@ -123,7 +140,11 @@ describe("Pengujian Server Action - Autentikasi Token & Akses Ujian", () => {
         examOk({ startTime: getMockTime(2), endTime: getMockTime(4) }),
       );
       vi.mocked(prisma.attempt.findFirst).mockResolvedValue(null);
-      const hasil = await verifikasiTokenUjian("exam-uts", "std-pian", "TOK123");
+      const hasil = await verifikasiTokenUjian(
+        "exam-uts",
+        "std-pian",
+        "TOK123",
+      );
       expect(hasil).toEqual({
         success: false,
         message: "Waktu ujian belum dimulai!",
@@ -138,13 +159,48 @@ describe("Pengujian Server Action - Autentikasi Token & Akses Ujian", () => {
         status: AttemptStatus.ONGOING,
       } as unknown as Awaited<ReturnType<typeof prisma.attempt.create>>);
 
-      const hasil = await verifikasiTokenUjian("exam-uts", "std-pian", "tok123");
+      const hasil = await verifikasiTokenUjian(
+        "exam-uts",
+        "std-pian",
+        "tok123",
+      );
 
       expect(hasil.success).toBe(true);
       expect(hasil.attemptId).toBe("att-baru");
       expect(prisma.attempt.create).toHaveBeenCalledWith({
         data: { studentId: "std-pian", examId: "exam-uts", status: "ONGOING" },
       });
+    });
+
+    test("Susulan ditolak selama jadwal utama siswa belum selesai", async () => {
+      const utama = {
+        id: "exam-utama",
+        parentExamId: null,
+        startTime: new Date("2026-05-20T08:00:00+08:00"),
+      };
+      const susulan = {
+        id: "exam-uts",
+        parentExamId: "induk",
+        startTime: new Date("2026-05-20T07:00:00+08:00"),
+      };
+      vi.mocked(prisma.exam.findUnique).mockResolvedValue(
+        examOk({ parentExamId: "induk" }),
+      );
+      vi.mocked(prisma.attempt.findFirst).mockResolvedValue(null);
+      vi.mocked(prisma.exam.findMany).mockResolvedValue([
+        utama,
+        susulan,
+      ] as never);
+
+      const hasil = await verifikasiTokenUjian(
+        "exam-uts",
+        "std-pian",
+        "tok123",
+      );
+
+      expect(hasil.success).toBe(false);
+      expect(hasil.message).toMatch(/lebih dulu/);
+      expect(prisma.attempt.create).not.toHaveBeenCalled();
     });
 
     test("Siswa yang sesinya MASIH BERJALAN bisa masuk lagi tanpa token (token sudah diganti guru)", async () => {
@@ -156,7 +212,11 @@ describe("Pengujian Server Action - Autentikasi Token & Akses Ujian", () => {
         status: AttemptStatus.ONGOING,
       } as unknown as MockAttemptFindFirst);
 
-      const hasil = await verifikasiTokenUjian("exam-uts", "std-pian", "TOKENLAMA");
+      const hasil = await verifikasiTokenUjian(
+        "exam-uts",
+        "std-pian",
+        "TOKENLAMA",
+      );
 
       expect(hasil.success).toBe(true);
       expect(hasil.attemptId).toBe("att-lama");
@@ -169,7 +229,11 @@ describe("Pengujian Server Action - Autentikasi Token & Akses Ujian", () => {
         id: "att-selesai",
         status: AttemptStatus.SUBMITTED,
       } as unknown as MockAttemptFindFirst);
-      const hasil = await verifikasiTokenUjian("exam-uts", "std-pian", "TOK123");
+      const hasil = await verifikasiTokenUjian(
+        "exam-uts",
+        "std-pian",
+        "TOK123",
+      );
       expect(hasil).toEqual({
         success: false,
         message: "Anda sudah menyelesaikan ujian ini!",
