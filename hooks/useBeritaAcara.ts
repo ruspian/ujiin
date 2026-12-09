@@ -106,7 +106,8 @@ export const useBeritaAcara = (examId: string) => {
       toast.success(format === "pdf" ? "PDF tersimpan." : "File Word tersimpan.");
     } catch (error) {
       console.error(error);
-      toast.error("Gagal membuat dokumen. Coba lagi.");
+      const detail = error instanceof Error && error.message ? ` (${error.message})` : "";
+      toast.error(`Gagal membuat dokumen${detail}. Coba lagi.`);
     } finally {
       setBusy(null);
     }
