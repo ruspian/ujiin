@@ -64,6 +64,15 @@ export default function ActivateAcademicModal({
             <span className="font-bold text-gray-900">{itemData.semester}</span>
             .
           </p>
+          <div className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-left text-amber-800">
+            <AlertCircle size={16} className="mt-0.5 shrink-0" />
+            <p className="text-xs leading-relaxed">
+              <strong>Tanda tangan semester sebelumnya akan dihapus</strong> (siswa di daftar
+              hadir dan pengawas di berita acara) untuk menghemat penyimpanan. Unduh dulu PDF
+              berita acara dan daftar hadir yang masih dibutuhkan. Tindakan ini tidak bisa
+              dibatalkan.
+            </p>
+          </div>
           <div className="flex items-start gap-2 rounded-xl bg-blue-50 p-3 text-left text-blue-700">
             <AlertCircle size={16} className="mt-0.5 shrink-0" />
             <p className="text-xs leading-relaxed">
