@@ -2,7 +2,10 @@ import { monitoringWindow } from "@/lib/monitoring-window";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import FinishedExamList from "@/components/layout/monitoring/FinishedExamList";
 import MonitoringList from "@/components/layout/monitoring/MonitoringList";
+
+const FINISHED_LOOKBACK_DAYS = 30;
 
 export default async function DaftarMonitoringPage() {
   const session = await auth();
@@ -32,6 +35,28 @@ export default async function DaftarMonitoringPage() {
     orderBy: { startTime: "asc" },
   });
 
+  // Jadwal yang sudah lewat tetap perlu diakses untuk melengkapi/mengunduh berita acara.
+  const finishedExams = await prisma.exam.findMany({
+    where: {
+      supervisorId: session.user.id,
+      status: { in: ["PUBLISHED", "COMPLETED"] },
+      endTime: {
+        lt: now,
+        gte: new Date(now.getTime() - FINISHED_LOOKBACK_DAYS * 24 * 60 * 60 * 1000),
+      },
+      id: { notIn: supervisedExams.map((e) => e.id) },
+    },
+    select: {
+      id: true,
+      title: true,
+      endTime: true,
+      subject: { select: { name: true } },
+      classes: { select: { name: true } },
+    },
+    orderBy: { endTime: "desc" },
+    take: 30,
+  });
+
   return (
     <div className="space-y-6">
       <div>
@@ -39,6 +64,7 @@ export default async function DaftarMonitoringPage() {
       </div>
 
       <MonitoringList exams={supervisedExams} />
+      <FinishedExamList exams={finishedExams} />
     </div>
   );
 }
