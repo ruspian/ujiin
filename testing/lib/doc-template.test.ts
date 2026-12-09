@@ -175,3 +175,30 @@ describe("pengawas pengganti", () => {
     expect(customFieldsOf(tags).map((t) => t.name)).toEqual(["CATATAN"]);
   });
 });
+
+describe("signatureSize", () => {
+  const png = (w: number, h: number) => {
+    const b = Buffer.alloc(33);
+    b.write("\x89PNG\r\n\x1a\n", 0, "latin1");
+    b.writeUInt32BE(w, 16);
+    b.writeUInt32BE(h, 20);
+    return b;
+  };
+
+  test("tanda tangan pengawas lebih besar dari siswa", async () => {
+    const { signatureSize } = await import("@/lib/doc-template");
+    const sup = signatureSize(png(480, 180), "TTD_PENGAWAS");
+    const stu = signatureSize(png(480, 180), "TTD_GANJIL");
+    expect(sup[0]).toBeGreaterThan(stu[0]);
+    expect(stu[0]).toBeGreaterThan(80);
+  });
+  test("rasio asli dipertahankan", async () => {
+    const { signatureSize } = await import("@/lib/doc-template");
+    const [w, h] = signatureSize(png(480, 180), "TTD");
+    expect(w / h).toBeCloseTo(480 / 180, 1);
+  });
+  test("gambar kosong 1x1 memakai kotak penuh", async () => {
+    const { signatureSize } = await import("@/lib/doc-template");
+    expect(signatureSize(png(1, 1), "TTD")).toEqual([118, 44]);
+  });
+});
