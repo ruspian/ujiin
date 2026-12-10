@@ -10,6 +10,8 @@ export interface StudentData {
   classId: string;
   religionId?: string | null;
   religionName?: string | null;
+  /** ACTIVE | GRADUATED | DROPOUT | MUTATED */
+  status?: string;
 }
 
 interface ClassData {
@@ -25,6 +27,10 @@ export interface SiswaClientProps {
   totalPages: number;
   currentPage: number;
   religions: ReligionData[];
+  /** Tab yang sedang dibuka. */
+  view?: "aktif" | "alumni";
+  activeCount?: number;
+  alumniCount?: number;
 }
 
 export interface AddStudentModalProps {
