@@ -73,8 +73,7 @@ export default function MinutesFormSection({
       ) : (
         <div className="mt-4 space-y-4">
           <p className="text-sm text-gray-500">
-            Kolom bertanda &quot;otomatis&quot; terisi dari data sistem dan boleh diedit bila kenyataan
-            di lapangan berbeda. Kolom lain diisi manual.
+            Kolom &quot;otomatis&quot; terisi dari sistem dan boleh diedit. Kolom lain diisi manual.
           </p>
           {form.autoFields.length > 0 && (
             <div className="grid gap-4 md:grid-cols-2">

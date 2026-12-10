@@ -94,7 +94,9 @@ export default async function DaftarSoalPage({
     },
     _count: { _all: true },
   });
-  const sourceTypeIds = sourceGroups.flatMap((g) => (g.examTypeId ? [g.examTypeId] : []));
+  const sourceTypeIds = sourceGroups.flatMap((g) =>
+    g.examTypeId ? [g.examTypeId] : [],
+  );
   const sourceTypes = sourceTypeIds.length
     ? await prisma.examType.findMany({
         where: { id: { in: sourceTypeIds } },
@@ -157,48 +159,48 @@ export default async function DaftarSoalPage({
             </div>
           </div>
         </div>
-
-        <div className="flex items-center gap-3">
-          <ExamSimulationModal
-            questions={questions}
-            subjectName={subject.name}
-            examName={examType.name}
-          />
-
-          <AmbilSoalLamaModal
-            subjectId={subjectId}
-            typeId={typeId}
-            classId={classIdParam}
-            sources={sources}
-          />
-
-          <ImportExcelWrapper
-            subjectId={subjectId}
-            classId={classIdParam}
-            typeId={typeId}
-            aiEnabled={getAiConfig() !== null}
-          />
-
-          <ExportWordButton
-            questions={questions}
-            subjectName={subject.name}
-            className={classNamesString}
-            examName={examType.name}
-          />
-
-          <Link
-            href={`/guru/soal/${subjectId}/buat?classId=${classIdParam}&type=${typeId}`}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors"
-          >
-            <PlusCircle size={18} /> Buat Soal
-          </Link>
-        </div>
       </div>
 
       <TotalBobotIndicator
         totalBobot={paket._sum.score ?? 0}
         jumlahSoal={paket._count._all}
       />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <ExamSimulationModal
+          questions={questions}
+          subjectName={subject.name}
+          examName={examType.name}
+        />
+
+        <AmbilSoalLamaModal
+          subjectId={subjectId}
+          typeId={typeId}
+          classId={classIdParam}
+          sources={sources}
+        />
+
+        <ImportExcelWrapper
+          subjectId={subjectId}
+          classId={classIdParam}
+          typeId={typeId}
+          aiEnabled={getAiConfig() !== null}
+        />
+
+        <ExportWordButton
+          questions={questions}
+          subjectName={subject.name}
+          className={classNamesString}
+          examName={examType.name}
+        />
+
+        <Link
+          href={`/guru/soal/${subjectId}/buat?classId=${classIdParam}&type=${typeId}`}
+          className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors"
+        >
+          <PlusCircle size={18} /> Buat Soal
+        </Link>
+      </div>
 
       <QuestionSearchFilter />
 

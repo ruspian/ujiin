@@ -50,7 +50,7 @@ describe("Pengujian Komponen UI - ActivateAcademicModal (Synchronous Fire Mode)"
     expect(getByText("GENAP")).toBeInTheDocument();
     expect(
       getByText(
-        /Mengaktifkan tahun ajaran ini akan secara otomatis menonaktifkan tahun ajaran lainnya/i,
+        /Tahun ajaran lain otomatis dinonaktifkan/i,
       ),
     ).toBeInTheDocument();
   });

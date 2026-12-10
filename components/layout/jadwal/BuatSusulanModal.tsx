@@ -196,8 +196,7 @@ export default function BuatSusulanModal({ exam, onClose }: Props) {
 
         <div className="mb-4 flex items-start justify-between gap-3 text-xs text-gray-500">
           <p>
-            Jendela lebar = siswa bisa mulai kapan saja di rentang itu, asal
-            pengawas memberi token. Jadwal utama selalu tampil lebih dulu.
+            Jendela lebar: siswa bisa mulai kapan saja di rentang itu.
           </p>
           <button
             type="button"

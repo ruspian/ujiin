@@ -50,9 +50,7 @@ export default function KartuCetakView({
         <div>
           <h1 className="text-xl font-bold">{judul}</h1>
           <p className="text-sm text-gray-500">
-            Ukuran kertas Folio/F4 (21,5 x 33 cm), 10 kartu per lembar. Saat
-            mencetak pilih kertas F4 / Folio, skala 100% (Default), dan margin
-            Default atau None.
+            Kertas F4/Folio, 10 kartu per lembar, skala 100%.
           </p>
         </div>
         <button

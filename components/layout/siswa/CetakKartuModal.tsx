@@ -49,9 +49,8 @@ export default function CetakKartuModal({
         <div className="space-y-4">
           <div className="rounded-xl border border-teal-100 bg-teal-50 p-4 mb-2">
             <p className="text-xs text-teal-800 leading-relaxed">
-              Hanya siswa yang belum pernah dicetak kartunya yang mendapat
-              password baru. Kartu yang sudah dibagikan tetap berlaku. Untuk satu
-              siswa saja, pakai ikon printer di Data Siswa.
+              Hanya siswa yang belum pernah dicetak yang mendapat password baru.
+              Kartu lama tetap berlaku.
             </p>
           </div>
 

@@ -113,8 +113,7 @@ export default function DocFieldManager({ fields, usedKeys }: Props) {
         <div>
           <h2 className="text-lg font-bold text-gray-900">Kolom isian pengawas</h2>
           <p className="mt-1 text-sm text-gray-500">
-            Tambah kolom yang diisi pengawas untuk berita acara dan daftar hadir. Tempel
-            penandanya di file Word, dan kolom langsung muncul di form pengawas.
+            Tambah kolom isian pengawas, lalu tempel penandanya di file Word.
           </p>
         </div>
         <button type="button" onClick={startNew} disabled={busy} className="btn btn-primary">

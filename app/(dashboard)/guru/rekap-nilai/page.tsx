@@ -318,9 +318,7 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
               Akses Ditolak / Dibatasi!
             </h3>
             <p className="text-sm font-medium text-red-700 mt-1 max-w-md">
-              Anda bukan merupakan Guru Pengampu resmi untuk mata pelajaran dan
-              kelas yang dipilih. Rekapitulasi nilai hanya boleh diakses oleh
-              guru yang bersangkutan.
+              Anda bukan guru pengampu mapel dan kelas yang dipilih.
             </p>
           </div>
         )
