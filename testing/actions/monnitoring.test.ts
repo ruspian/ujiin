@@ -91,6 +91,21 @@ describe("Pengujian Server Action - Reset Sesi Siswa", () => {
     expect(prisma.attempt.update).toHaveBeenCalled();
   });
 
+  test("ditolak bila jadwal sudah berakhir (termasuk tambahan waktu siswa)", async () => {
+    (vi.mocked(auth) as Mock).mockResolvedValue({
+      user: { id: "guru-pian", role: "GURU" },
+    });
+    vi.mocked(prisma.attempt.findUnique).mockResolvedValue({
+      startTime: new Date("2026-10-27T08:00:00Z"),
+      endTime: new Date("2026-10-27T08:20:00Z"),
+      extraSeconds: 0,
+      exam: { endTime: new Date("2026-10-27T08:55:00Z") },
+    } as never);
+    const res = await resetSesiSiswa(form("exam-framer", "student-budi"));
+    expect(res).toMatchObject({ success: false });
+    expect(prisma.attempt.update).not.toHaveBeenCalled();
+  });
+
   test("berhenti diam-diam jika parameter tidak lengkap", async () => {
     (vi.mocked(auth) as Mock).mockResolvedValue({
       user: { id: "guru-pian", role: "GURU" },

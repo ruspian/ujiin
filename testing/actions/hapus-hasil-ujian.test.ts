@@ -6,7 +6,7 @@ import { hapusHasilUjian } from "@/actions/exam";
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     exam: { findUnique: vi.fn() },
-    attempt: { deleteMany: vi.fn() },
+    attempt: { deleteMany: vi.fn(), count: vi.fn() },
   },
 }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
@@ -35,7 +35,9 @@ describe("hapusHasilUjian", () => {
     vi.mocked(prisma.exam.findUnique).mockResolvedValue({
       id: "e1",
       title: "PKn",
+      endTime: new Date(Date.now() - 60_000),
     } as never);
+    vi.mocked(prisma.attempt.count).mockResolvedValue(0);
     vi.mocked(prisma.attempt.deleteMany).mockResolvedValue({ count: 3 } as never);
     const res = await hapusHasilUjian("e1");
     expect(res.success).toBe(true);
@@ -43,5 +45,19 @@ describe("hapusHasilUjian", () => {
     expect(prisma.attempt.deleteMany).toHaveBeenCalledWith({
       where: { examId: "e1" },
     });
+  });
+
+  test("ditolak saat masih ada siswa mengerjakan dan jadwal belum berakhir", async () => {
+    vi.mocked(auth).mockResolvedValue({ user: { role: "ADMIN" } } as never);
+    vi.mocked(prisma.exam.findUnique).mockResolvedValue({
+      id: "e1",
+      title: "PKn",
+      endTime: new Date(Date.now() + 60 * 60_000),
+    } as never);
+    vi.mocked(prisma.attempt.count).mockResolvedValue(4);
+    const res = await hapusHasilUjian("e1");
+    expect(res.success).toBe(false);
+    expect(res.message).toContain("4 siswa");
+    expect(prisma.attempt.deleteMany).not.toHaveBeenCalled();
   });
 });
