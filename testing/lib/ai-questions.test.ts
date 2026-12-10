@@ -114,6 +114,25 @@ describe("callAi", () => {
     expect(err).toBeInstanceOf(AiRequestError);
     expect(err.retryable).toBe(false);
   });
+  it("503 sesaat -> diulang otomatis lalu berhasil", async () => {
+    vi.useFakeTimers();
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 503, json: async () => ({}) })
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: "{}" } }] }) }) as unknown as typeof fetch;
+    const p = callAi(cfg, prompt, f);
+    await vi.advanceTimersByTimeAsync(2500);
+    await expect(p).resolves.toBe("{}");
+    expect(f).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+  it("503 terus -> pesan server sibuk", async () => {
+    vi.useFakeTimers();
+    const p = callAi(cfg, prompt, reply(503, {})).catch((e) => e);
+    await vi.advanceTimersByTimeAsync(20000);
+    expect((await p).message).toMatch(/sibuk/);
+    vi.useRealTimers();
+  });
   it("gagal jaringan -> pesan ramah, tanpa detail", async () => {
     const f = vi.fn().mockRejectedValue(new Error("ECONNREFUSED secret")) as unknown as typeof fetch;
     const err = await callAi(cfg, prompt, f).catch((e) => e);
