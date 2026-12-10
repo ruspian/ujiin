@@ -1,5 +1,6 @@
 "use server";
 
+import { getAttemptDeadline } from "@/lib/exam-config";
 import { generateRandomPassword } from "@/lib/generateRandomPassword";
 import { canTakeExam } from "@/lib/exam-participants";
 import { openExamsWhere, startBlockedReason } from "@/lib/student-exams";
@@ -60,11 +61,21 @@ export async function verifikasiTokenUjian(
     // Cari Ujia yang statusnya PUBLISHED
     const exam = await prisma.exam.findUnique({
       where: { id: examId },
-      include: { classes: true, participants: { select: { id: true } } },
+      include: {
+        classes: true,
+        participants: { select: { id: true } },
+        subject: { select: { religionId: true } },
+      },
     });
 
     if (exam && !exam.classes.some((c) => c.id === loggedIn.classId)) {
       return { success: false, message: "Ujian ini bukan untuk kelas Anda!" };
+    }
+    if (
+      exam?.subject?.religionId &&
+      exam.subject.religionId !== loggedIn.religionId
+    ) {
+      return { success: false, message: "Ujian ini bukan untuk agama Anda." };
     }
     if (exam && !canTakeExam(exam, loggedIn)) {
       return { success: false, message: "Anda tidak terdaftar sebagai peserta ujian ini." };
@@ -83,7 +94,7 @@ export async function verifikasiTokenUjian(
     // terputus malah tidak bisa kembali mengerjakan.
     const existingAttempt = await prisma.attempt.findFirst({
       where: { studentId: loggedIn.id, examId },
-      select: { status: true },
+      select: { status: true, startTime: true, extraSeconds: true },
     });
     const isResuming = existingAttempt?.status === AttemptStatus.ONGOING;
 
@@ -113,10 +124,23 @@ export async function verifikasiTokenUjian(
       return { success: false, message: "Waktu ujian belum dimulai!" };
     }
     if (now > exam.endTime) {
-      return {
-        success: false,
-        message: "Waktu pengerjaan ujian sudah berakhir!",
-      };
+      // Siswa yang masih punya tambahan waktu dari pengawas boleh kembali
+      // sampai batas waktunya sendiri, walau jadwal sudah berakhir.
+      const ownDeadline =
+        isResuming && existingAttempt
+          ? getAttemptDeadline(
+              existingAttempt.startTime,
+              exam.endTime,
+              exam.duration,
+              existingAttempt.extraSeconds,
+            )
+          : null;
+      if (!ownDeadline || now > ownDeadline) {
+        return {
+          success: false,
+          message: "Waktu pengerjaan ujian sudah berakhir!",
+        };
+      }
     }
 
     // Jadwal utama didahulukan dari susulan, dan ujian yang sedang berjalan tidak ditinggal.

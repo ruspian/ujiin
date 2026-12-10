@@ -31,9 +31,14 @@ export function SubmittingOverlay({ isUnstable, isNative }: SubmittingOverlayPro
   );
 }
 
-type ConfirmSubmitModalProps = { onCancel: () => void; onConfirm: () => void };
+type ConfirmSubmitModalProps = {
+  /** Jumlah soal yang belum dijawab. */
+  unanswered: number;
+  onCancel: () => void;
+  onConfirm: () => void;
+};
 
-export function ConfirmSubmitModal({ onCancel, onConfirm }: ConfirmSubmitModalProps) {
+export function ConfirmSubmitModal({ unanswered, onCancel, onConfirm }: ConfirmSubmitModalProps) {
   return (
     <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
       <div className="w-full max-w-md animate-in fade-in zoom-in-95 rounded-2xl bg-white p-6 shadow-2xl text-center">
@@ -41,6 +46,11 @@ export function ConfirmSubmitModal({ onCancel, onConfirm }: ConfirmSubmitModalPr
           <HelpCircle size={32} />
         </div>
         <h2 className="text-xl font-bold text-gray-900 mb-2">Kumpulkan Jawaban?</h2>
+        {unanswered > 0 && (
+          <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm font-bold text-amber-800">
+            {unanswered} soal belum dijawab.
+          </p>
+        )}
         <p className="text-sm text-gray-500 mb-6">
           Apakah Anda yakin ingin menyelesaikan ujian ini? Anda <b>tidak bisa</b> mengubah jawaban
           lagi setelah ini.

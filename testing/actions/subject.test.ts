@@ -15,6 +15,9 @@ vi.mock("@/lib/prisma", () => ({
       update: vi.fn(),
       delete: vi.fn(),
     },
+    exam: { count: vi.fn() },
+    question: { count: vi.fn() },
+    subjectAssignment: { findMany: vi.fn() },
     $transaction: vi.fn(),
   },
 }));
@@ -49,6 +52,9 @@ vi.mock("next/navigation", () => ({
 describe("Pengujian Server Action - Manajemen Mata Pelajaran (Subject)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(prisma.exam.count).mockResolvedValue(0);
+    vi.mocked(prisma.question.count).mockResolvedValue(0);
+    vi.mocked(prisma.subjectAssignment.findMany).mockResolvedValue([] as never);
     vi.mocked(prisma.$transaction).mockImplementation((async (
       fn: (t: typeof tx) => Promise<unknown>,
     ) => fn(tx)) as never);
@@ -286,6 +292,31 @@ describe("Pengujian Server Action - Manajemen Mata Pelajaran (Subject)", () => {
       expect(prisma.subject.delete).toHaveBeenCalledWith({
         where: { id: "sub-aman" },
       });
+    });
+  });
+
+  describe("pengaman tambahan", () => {
+    test("hapus mapel ditolak bila masih dipakai jadwal/soal", async () => {
+      (vi.mocked(auth) as Mock).mockResolvedValue({ user: { role: "ADMIN" } });
+      vi.mocked(prisma.exam.count).mockResolvedValue(2);
+      const res = await deleteSubject("m1");
+      expect(res.success).toBe(false);
+      expect(res.message).toContain("2 jadwal");
+      expect(prisma.subject.delete).not.toHaveBeenCalled();
+    });
+
+    test("menambah mapel yang sudah ada tidak menimpa guru kelas lain", async () => {
+      (vi.mocked(auth) as Mock).mockResolvedValue({ user: { role: "ADMIN" } });
+      vi.mocked(prisma.subject.findFirst).mockResolvedValue({ id: "m1", name: "Matematika" } as never);
+      vi.mocked(prisma.subjectAssignment.findMany).mockResolvedValue([
+        { classId: "k1", teacherId: "guru-lama" },
+      ] as never);
+      const fd = new FormData();
+      fd.set("name", "matematika");
+      fd.set("assignments", JSON.stringify([{ classId: "k1", teacherId: "guru-baru" }]));
+      const res = await createSubject(fd);
+      expect(res?.success).toBe(false);
+      expect(tx.subjectAssignment.upsert).not.toHaveBeenCalled();
     });
   });
 });

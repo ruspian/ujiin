@@ -37,6 +37,25 @@ export async function createSubject(formData: FormData) {
       where: { name: { equals: name.trim(), mode: "insensitive" } },
     });
 
+    // Mapel sudah ada: boleh menambah kelas baru, tetapi tidak diam-diam
+    // menimpa guru yang sudah mengampu kelas itu (ubah lewat Edit).
+    if (existingSubject) {
+      const current = await prisma.subjectAssignment.findMany({
+        where: { subjectId: existingSubject.id },
+        select: { classId: true, teacherId: true },
+      });
+      const takenBy = new Map(current.map((a) => [a.classId, a.teacherId]));
+      const clash = assignments.filter(
+        (a) => takenBy.has(a.classId) && takenBy.get(a.classId) !== a.teacherId,
+      );
+      if (clash.length > 0) {
+        return {
+          success: false,
+          message: `Mapel "${existingSubject.name}" sudah ada dan ${clash.length} kelas sudah diampu guru lain. Ubah lewat tombol Edit pada mapel tersebut.`,
+        };
+      }
+    }
+
     let subjectId = existingSubject?.id;
 
     await prisma.$transaction(async (tx) => {
@@ -157,6 +176,17 @@ export async function deleteSubject(id: string) {
   }
 
   try {
+    const [exams, questions] = await Promise.all([
+      prisma.exam.count({ where: { subjectId: id } }),
+      prisma.question.count({ where: { subjectId: id } }),
+    ]);
+    if (exams > 0 || questions > 0) {
+      return {
+        success: false,
+        message: `Mapel masih dipakai: ${exams} jadwal ujian dan ${questions} soal. Hapus atau pindahkan dulu.`,
+      };
+    }
+
     await prisma.subject.delete({
       where: { id },
     });

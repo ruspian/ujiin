@@ -46,3 +46,25 @@ describe("startBlockedReason", () => {
     expect(startBlockedReason(utama, [susulan, utama], [])).toBeNull();
   });
 });
+
+describe("ujian CHEATED tidak menutupi ujian lain", () => {
+  const base = new Date("2026-12-10T01:00:00Z");
+  const exam = (id: string, mins: number) => ({
+    id,
+    parentExamId: null,
+    startTime: new Date(base.getTime() + mins * 60_000),
+  });
+
+  it("ujian berikutnya ditampilkan bila yang pertama terblokir", () => {
+    const picked = pickExamForStudent(
+      [exam("a", 0), exam("b", 30)],
+      [{ examId: "a", status: "CHEATED" }],
+    );
+    expect(picked?.id).toBe("b");
+  });
+
+  it("bila hanya itu, tetap ditampilkan", () => {
+    const picked = pickExamForStudent([exam("a", 0)], [{ examId: "a", status: "CHEATED" }]);
+    expect(picked?.id).toBe("a");
+  });
+});

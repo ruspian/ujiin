@@ -63,11 +63,13 @@ export const useExamStore = create<ExamState>()(
               syncedSeq: serverSeq,
             };
           }
-          // Ujian sama (halaman dibuka ulang): jawaban lokal yang belum
-          // tersinkron tetap menang atas data server.
+          // Ujian sama (halaman dibuka ulang): jawaban lokal menang HANYA bila
+          // masih ada perubahan yang belum tersinkron. Kalau semuanya sudah
+          // terkirim, data server lebih baru (mis. siswa sempat memakai HP lain).
           const seq = Math.max(state.seq, serverSeq);
+          const hasUnsynced = state.seq > state.syncedSeq;
           return {
-            answers: { ...serverAnswers, ...state.answers },
+            answers: hasUnsynced ? { ...serverAnswers, ...state.answers } : serverAnswers,
             seq,
             syncedSeq: Math.max(state.syncedSeq, serverSeq),
           };

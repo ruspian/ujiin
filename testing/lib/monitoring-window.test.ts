@@ -1,13 +1,15 @@
 import { describe, test, expect } from "vitest";
-import { monitoringWindow } from "@/lib/monitoring-window";
+import { MONITORING_LEAD_MINUTES, monitoringWindow } from "@/lib/monitoring-window";
 import { MAX_EXTRA_MINUTES_TOTAL } from "@/lib/exam-config";
 
 describe("monitoringWindow", () => {
   const now = new Date("2026-12-07T10:00:00Z");
   const where = monitoringWindow(now);
 
-  test("hanya jadwal yang sudah mulai", () => {
-    expect(where.startTime).toEqual({ lte: now });
+  test("jadwal tampil sedikit sebelum mulai (untuk token)", () => {
+    expect(where.startTime).toEqual({
+      lte: new Date(now.getTime() + MONITORING_LEAD_MINUTES * 60_000),
+    });
   });
 
   test("jadwal berjalan (belum lewat jam selesai) tetap tampil", () => {
