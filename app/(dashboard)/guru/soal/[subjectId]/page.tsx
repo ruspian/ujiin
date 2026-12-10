@@ -13,6 +13,7 @@ import ExamSimulationModal from "@/components/layout/soal/ExamSimulationModal";
 import ExportWordButton from "@/components/layout/soal/ExportWordButton";
 import TotalBobotIndicator from "@/components/layout/soal/TotalBobotIndicator";
 import { getAiConfig } from "@/lib/ai-questions";
+import AmbilSoalLamaModal from "@/components/layout/soal/AmbilSoalLamaModal";
 
 // Pembuatan soal AI bisa memakan waktu beberapa detik
 export const maxDuration = 60;
@@ -83,6 +84,30 @@ export default async function DaftarSoalPage({
 
   const classNamesString = classesTarget.map((c) => c.name).join(", ");
 
+  // Jenis ujian lain (mis. ASAS 2025) yang berisi soal milik guru ini di mapel ini.
+  const sourceGroups = await prisma.question.groupBy({
+    by: ["examTypeId"],
+    where: {
+      subjectId,
+      authorId: session.user.id,
+      examTypeId: { not: typeId },
+    },
+    _count: { _all: true },
+  });
+  const sourceTypeIds = sourceGroups.flatMap((g) => (g.examTypeId ? [g.examTypeId] : []));
+  const sourceTypes = sourceTypeIds.length
+    ? await prisma.examType.findMany({
+        where: { id: { in: sourceTypeIds } },
+        select: { id: true, name: true },
+        orderBy: { name: "desc" },
+      })
+    : [];
+  const sources = sourceTypes.map((t) => ({
+    id: t.id,
+    name: t.name,
+    count: sourceGroups.find((g) => g.examTypeId === t.id)?._count._all ?? 0,
+  }));
+
   // Total bobot dihitung dari SEMUA soal paket ini (tanpa filter pencarian/tipe).
   const paketWhere: Prisma.QuestionWhereInput = {
     subjectId,
@@ -138,6 +163,13 @@ export default async function DaftarSoalPage({
             questions={questions}
             subjectName={subject.name}
             examName={examType.name}
+          />
+
+          <AmbilSoalLamaModal
+            subjectId={subjectId}
+            typeId={typeId}
+            classId={classIdParam}
+            sources={sources}
           />
 
           <ImportExcelWrapper
