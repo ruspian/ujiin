@@ -198,7 +198,20 @@ export const callAi = async (
     if (res.status === 503) {
       throw new AiRequestError("Server AI sedang sibuk (overloaded). Tunggu semenit lalu coba lagi.", true);
     }
-    if (!res.ok) throw new AiRequestError(`Layanan AI gagal (kode ${res.status}). Coba lagi.`, true);
+    if (!res.ok) {
+      // Alasan dari penyedia (mis. "model not found") membantu admin membetulkan env.
+      const host = new URL(config.baseUrl).host;
+      let reason = "";
+      try {
+        const err = (await res.json()) as { error?: { message?: string } | string };
+        reason = typeof err.error === "string" ? err.error : (err.error?.message ?? "");
+      } catch {
+        // abaikan: body bukan JSON
+      }
+      console.error("AI error", res.status, host, config.model, reason);
+      const detail = res.status === 404 || res.status === 400 ? ` [${host}, model ${config.model}${reason ? `: ${reason.slice(0, 120)}` : ""}]` : "";
+      throw new AiRequestError(`Layanan AI gagal (kode ${res.status})${detail}. Coba lagi.`, true);
+    }
 
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     const content = data.choices?.[0]?.message?.content;
