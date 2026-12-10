@@ -133,6 +133,13 @@ describe("callAi", () => {
     expect((await p).message).toMatch(/sibuk/);
     vi.useRealTimers();
   });
+  it("404 -> pesan memuat host, model, dan alasan penyedia", async () => {
+    const err = await callAi(cfg, prompt, reply(404, { error: { message: "model not found" } })).catch((e) => e);
+    expect(err.message).toContain("x.test");
+    expect(err.message).toContain("model m");
+    expect(err.message).toContain("model not found");
+    expect(err.message).not.toContain("Bearer");
+  });
   it("gagal jaringan -> pesan ramah, tanpa detail", async () => {
     const f = vi.fn().mockRejectedValue(new Error("ECONNREFUSED secret")) as unknown as typeof fetch;
     const err = await callAi(cfg, prompt, f).catch((e) => e);
