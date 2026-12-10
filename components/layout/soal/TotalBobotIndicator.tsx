@@ -31,9 +31,7 @@ export default function TotalBobotIndicator({
         <div className="flex items-center gap-2 font-bold">
           <Ikon size={18} />
           Total bobot: {totalBobot} / {TARGET}
-          <span className="font-medium opacity-80">
-            ({jumlahSoal} soal)
-          </span>
+          <span className="font-medium opacity-80">({jumlahSoal} soal)</span>
         </div>
         <span className="text-sm font-bold">
           {pas
@@ -48,9 +46,7 @@ export default function TotalBobotIndicator({
       </div>
       <p className="flex items-start gap-2 text-xs opacity-90">
         <Info size={14} className="mt-0.5 shrink-0" />
-        Total bobot semua soal maksimal 100 (semua jenis soal dihitung). Contoh:
-        25 soal pilihan ganda bobot 4 = 100. Nilai siswa tetap otomatis
-        berskala 0–100.
+        Total bobot semua soal maksimal 100
       </p>
     </div>
   );

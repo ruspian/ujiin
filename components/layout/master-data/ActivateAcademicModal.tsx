@@ -76,9 +76,7 @@ export default function ActivateAcademicModal({
           <div className="flex items-start gap-2 rounded-xl bg-blue-50 p-3 text-left text-blue-700">
             <AlertCircle size={16} className="mt-0.5 shrink-0" />
             <p className="text-xs leading-relaxed">
-              <strong>Catatan:</strong> Mengaktifkan tahun ajaran ini akan
-              secara otomatis menonaktifkan tahun ajaran lainnya. Ujian yang
-              berjalan akan mengikuti tahun ajaran yang aktif.
+              <strong>Catatan:</strong> Tahun ajaran lain otomatis dinonaktifkan.
             </p>
           </div>
         </div>

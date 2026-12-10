@@ -105,8 +105,7 @@ export default function AmbilSoalLamaModal({
                   Ambil soal dari ujian lain
                 </h2>
                 <p className="mt-1 text-sm text-gray-500">
-                  Soal disalin ke paket ini. Soal asli dan ujian lama tidak
-                  berubah, salinannya bebas diedit atau dihapus.
+                  Soal disalin ke paket ini, soal asli tidak berubah.
                 </p>
               </div>
               <button

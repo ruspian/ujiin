@@ -131,7 +131,7 @@ export default function AiGeneratorModal({
                 />
               </label>
               <label className="block text-sm font-semibold text-gray-700">
-                Materi (opsional, supaya soal sesuai bahan ajar Anda)
+                Materi (opsional)
                 <textarea
                   className={`${field} mt-1 min-h-28 font-normal`}
                   value={material}

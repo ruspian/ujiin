@@ -32,7 +32,7 @@ const STEPS: Record<Exclude<Role, "template">, { title: string; body: React.Reac
     },
     {
       title: "Pastikan data siap",
-      body: <>Jadwal ujian sudah memiliki pengawas, dan kelas serta siswanya sudah terdaftar. Nama siswa di daftar hadir diambil dari data itu.</>,
+      body: <>Pastikan jadwal sudah punya pengawas, kelas, dan siswa. Daftar hadir diambil dari data itu.</>,
     },
   ],
   pengawas: [
@@ -50,11 +50,11 @@ const STEPS: Record<Exclude<Role, "template">, { title: string; body: React.Reac
     },
     {
       title: "Pengawas pengganti",
-      body: <>Bila pengawas utama berhalangan, centang pengganti lalu isi namanya. Nama itu dipakai di berita acara dan daftar hadir. Isi juga NIP pengganti.</>,
+      body: <>Bila pengawas utama berhalangan, centang pengganti lalu isi nama dan NIP-nya.</>,
     },
     {
       title: "Isi berita acara",
-      body: <>Kolom bertanda &quot;otomatis&quot; (mapel, waktu, jumlah hadir, dll.) terisi dari data sistem dan boleh diubah bila kenyataan di lapangan berbeda; yang diubah diberi tanda &quot;diubah manual&quot;. Kolom lain, seperti catatan kejadian dan NIP, diisi manual. Lalu tanda tangan pengawas di kotak yang tersedia dan klik Simpan.</>,
+      body: <>Kolom &quot;otomatis&quot; terisi dari sistem dan boleh diubah. Kolom lain diisi manual. Lalu tanda tangan dan klik Simpan.</>,
     },
     {
       title: "Simpan dokumen",

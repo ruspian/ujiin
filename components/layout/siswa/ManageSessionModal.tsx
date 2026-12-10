@@ -86,9 +86,7 @@ export default function ManageSessionModal({
         >
           <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 mb-4">
             <p className="text-xs text-blue-800 leading-relaxed">
-              Pilih kelas untuk mengacak siswa ke dalam beberapa sesi ujian
-              secara merata. Jika ujian menggunakan HP tanpa sesi, gunakan
-              tombol Reset.
+              Pilih kelas untuk mengacak siswa ke beberapa sesi ujian. Tanpa sesi, pakai Reset.
             </p>
           </div>
 

@@ -114,8 +114,7 @@ export default function PromotionConfigPanel({
       {isFinalLevel && (
         <p className="flex items-start gap-1.5 rounded-lg border border-rose-200 bg-rose-50 p-2 text-xs font-medium text-rose-800">
           <GraduationCap size={14} className="mt-0.5 shrink-0" />
-          Ini kelas tingkat akhir. Siswa yang diluluskan tidak dihapus: data dan riwayat nilainya
-          tetap tersimpan, hanya tidak bisa login dan tidak tampil di kelas aktif.
+          Kelas tingkat akhir. Siswa lulus tidak dihapus, hanya tidak bisa login.
         </p>
       )}
 
