@@ -1,4 +1,4 @@
-import { CheckCircle2, RefreshCw } from "lucide-react";
+import { CheckCircle2, RefreshCw, X } from "lucide-react";
 import QrImage from "@/components/layout/shared/QrImage";
 import type { AttendanceState, BeritaAcaraFormState } from "@/types/berita-acara";
 
@@ -13,6 +13,8 @@ type AttendanceSectionProps = {
   attendance: AttendanceState | null;
   form: BeritaAcaraFormState | null;
   onRotateCode: () => void;
+  onMarkPresent: (studentId: string, name: string) => void;
+  onRemove: (studentId: string, name: string) => void;
 };
 
 /** QR/kode absen dan daftar siswa yang sudah absen. */
@@ -20,6 +22,8 @@ export default function AttendanceSection({
   attendance,
   form,
   onRotateCode,
+  onMarkPresent,
+  onRemove,
 }: AttendanceSectionProps) {
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -71,11 +75,28 @@ export default function AttendanceSection({
                       <td className="px-4 py-2 text-gray-600">{r.className}</td>
                       <td className="px-4 py-2 text-right">
                         {r.signedAt ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600">
-                            <CheckCircle2 size={14} /> {timeOf(r.signedAt)}
+                          <span className="inline-flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600">
+                              <CheckCircle2 size={14} /> {timeOf(r.signedAt)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => onRemove(r.studentId, r.name)}
+                              aria-label={`Hapus absen ${r.name}`}
+                              title="Hapus absen"
+                              className="rounded p-1 text-gray-300 hover:bg-red-50 hover:text-red-600"
+                            >
+                              <X size={14} />
+                            </button>
                           </span>
                         ) : (
-                          <span className="text-xs font-bold text-gray-300">Belum</span>
+                          <button
+                            type="button"
+                            onClick={() => onMarkPresent(r.studentId, r.name)}
+                            className="rounded-lg border border-gray-200 px-2 py-1 text-xs font-bold text-gray-500 hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"
+                          >
+                            Tandai hadir
+                          </button>
                         )}
                       </td>
                     </tr>

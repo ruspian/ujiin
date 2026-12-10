@@ -7,7 +7,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     exam: { findUnique: vi.fn(), update: vi.fn() },
     question: { findMany: vi.fn() },
-    attempt: { findMany: vi.fn() },
+    attempt: { findMany: vi.fn(), count: vi.fn() },
     subjectAssignment: { findFirst: vi.fn() },
   },
 }));
@@ -26,7 +26,9 @@ describe("setNilaiDibagikan", () => {
       id: "e1",
       title: "PAS",
       subjectId: "s1",
+      endTime: new Date(Date.now() - 60_000),
     } as never);
+    vi.mocked(prisma.attempt.count).mockResolvedValue(0);
     vi.mocked(prisma.subjectAssignment.findFirst).mockResolvedValue({ id: "a1" } as never);
     vi.mocked(prisma.question.findMany).mockResolvedValue([] as never);
     vi.mocked(prisma.attempt.findMany).mockResolvedValue([] as never);
@@ -71,5 +73,26 @@ describe("setNilaiDibagikan", () => {
     const forced = await setNilaiDibagikan("e1", true, true);
     expect(forced.success).toBe(true);
     expect(prisma.exam.update).toHaveBeenCalledTimes(1);
+  });
+
+  test("ditolak saat ujian belum berakhir atau masih ada yang mengerjakan", async () => {
+    vi.mocked(prisma.exam.findUnique).mockResolvedValue({
+      id: "e1",
+      title: "PAS",
+      subjectId: "s1",
+      endTime: new Date(Date.now() + 3_600_000),
+    } as never);
+    expect((await setNilaiDibagikan("e1", true, true)).success).toBe(false);
+
+    vi.mocked(prisma.exam.findUnique).mockResolvedValue({
+      id: "e1",
+      title: "PAS",
+      subjectId: "s1",
+      endTime: new Date(Date.now() - 60_000),
+    } as never);
+    vi.mocked(prisma.attempt.count).mockResolvedValue(2);
+    const res = await setNilaiDibagikan("e1", true, true);
+    expect(res.success).toBe(false);
+    expect(prisma.exam.update).not.toHaveBeenCalled();
   });
 });

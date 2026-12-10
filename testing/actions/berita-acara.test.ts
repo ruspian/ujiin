@@ -9,13 +9,15 @@ import {
   getAttendanceState,
   kirimAbsen,
   saveBeritaAcaraData,
+  hapusAbsenSiswa,
+  tandaiHadirManual,
   uploadDocTemplate,
 } from "@/actions/berita-acara";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     exam: { findUnique: vi.fn(), update: vi.fn() },
-    attendance: { create: vi.fn() },
+    attendance: { create: vi.fn(), upsert: vi.fn(), deleteMany: vi.fn() },
     docTemplate: {
       delete: vi.fn(),
       count: vi.fn(),
@@ -24,7 +26,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: vi.fn(),
     },
     docField: { findMany: vi.fn() },
-    beritaAcara: { upsert: vi.fn() },
+    beritaAcara: { upsert: vi.fn(), findUnique: vi.fn() },
   },
 }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
@@ -103,6 +105,31 @@ describe("tanda tangan pengawas", () => {
   });
 });
 
+describe("tanda tangan tidak hilang tanpa sengaja", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(auth).mockResolvedValue({ user: { id: "a1", role: "ADMIN" } } as never);
+    vi.mocked(prisma.docTemplate.findFirst).mockResolvedValue({ tags: [] } as never);
+    vi.mocked(prisma.docTemplate.findMany).mockResolvedValue([] as never);
+    vi.mocked(prisma.docField.findMany).mockResolvedValue([] as never);
+    vi.mocked(prisma.beritaAcara.findUnique).mockResolvedValue({
+      data: { TTD_PENGAWAS: signature },
+    } as never);
+  });
+
+  test("form tanpa kunci tanda tangan mempertahankan yang lama", async () => {
+    await saveBeritaAcaraData("e1", {});
+    expect(vi.mocked(prisma.beritaAcara.upsert).mock.calls[0][0].update.data).toEqual({
+      TTD_PENGAWAS: signature,
+    });
+  });
+
+  test("kunci kosong eksplisit menghapus tanda tangan", async () => {
+    await saveBeritaAcaraData("e1", { TTD_PENGAWAS: "" });
+    expect(vi.mocked(prisma.beritaAcara.upsert).mock.calls[0][0].update.data).toEqual({});
+  });
+});
+
 describe("absen siswa", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -165,5 +192,32 @@ describe("absen siswa", () => {
   test("rate limit aktif -> ditolak", async () => {
     vi.mocked(isRateLimited).mockResolvedValue(true);
     expect((await cekKodeAbsen("ABCD23")).success).toBe(false);
+  });
+});
+
+describe("absen manual oleh pengawas", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  test("guru asing ditolak", async () => {
+    vi.mocked(auth).mockResolvedValue({ user: { id: "g9", role: "GURU" } } as never);
+    vi.mocked(prisma.exam.findUnique).mockResolvedValue({ supervisorId: "g1", authorId: "a1" } as never);
+    expect((await tandaiHadirManual("e1", "s1")).success).toBe(false);
+    expect((await hapusAbsenSiswa("e1", "s1")).success).toBe(false);
+    expect(prisma.attendance.upsert).not.toHaveBeenCalled();
+    expect(prisma.attendance.deleteMany).not.toHaveBeenCalled();
+  });
+
+  test("admin menghapus absen siswa", async () => {
+    vi.mocked(auth).mockResolvedValue({ user: { id: "a1", role: "ADMIN" } } as never);
+    vi.mocked(prisma.attendance.deleteMany).mockResolvedValue({ count: 1 } as never);
+    const res = await hapusAbsenSiswa("e1", "s1");
+    expect(res.success).toBe(true);
+    expect(prisma.attendance.deleteMany).toHaveBeenCalledWith({ where: { examId: "e1", studentId: "s1" } });
+  });
+
+  test("hapus absen siswa yang belum hadir dilaporkan", async () => {
+    vi.mocked(auth).mockResolvedValue({ user: { id: "a1", role: "ADMIN" } } as never);
+    vi.mocked(prisma.attendance.deleteMany).mockResolvedValue({ count: 0 } as never);
+    expect((await hapusAbsenSiswa("e1", "s1")).success).toBe(false);
   });
 });

@@ -6,8 +6,8 @@ import { prosesKenaikanKelas } from "@/actions/kenaikan-kelas";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    class: { findUnique: vi.fn() },
-    student: { updateMany: vi.fn() },
+    class: { findUnique: vi.fn(), findFirst: vi.fn() },
+    student: { updateMany: vi.fn(), count: vi.fn() },
   },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -19,6 +19,8 @@ describe("Server Action - Kenaikan Kelas & Kelulusan", () => {
     vi.mocked(auth).mockResolvedValue({
       user: { id: "admin-1", role: "ADMIN" },
     } as never);
+    vi.mocked(prisma.class.findFirst).mockResolvedValue({ level: 12 } as never);
+    vi.mocked(prisma.student.count).mockResolvedValue(0);
   });
 
   test("Hanya admin yang boleh memproses", async () => {
@@ -66,7 +68,7 @@ describe("Server Action - Kenaikan Kelas & Kelulusan", () => {
   });
 
   test("Naik kelas memindahkan hanya siswa ACTIVE", async () => {
-    vi.mocked(prisma.class.findUnique).mockResolvedValue({ id: "c2" } as never);
+    vi.mocked(prisma.class.findUnique).mockResolvedValue({ id: "c2", level: 11 } as never);
     vi.mocked(prisma.student.updateMany).mockResolvedValue({ count: 1 });
 
     const res = await prosesKenaikanKelas(["s1"], "NAIK_KELAS", "c2");
@@ -77,5 +79,30 @@ describe("Server Action - Kenaikan Kelas & Kelulusan", () => {
     });
     expect(res.success).toBe(true);
     expect(res.message).toContain("dinaikkan kelasnya");
+  });
+
+  test("LULUS ditolak bila ada siswa yang bukan tingkat tertinggi", async () => {
+    vi.mocked(prisma.student.count).mockResolvedValue(2);
+    const res = await prosesKenaikanKelas(["s1", "s2"], "LULUS");
+    expect(res.success).toBe(false);
+    expect(res.message).toContain("tingkat tertinggi");
+    expect(prisma.student.updateMany).not.toHaveBeenCalled();
+  });
+
+  test("NAIK_KELAS ditolak bila tujuan tidak lebih tinggi dari kelas siswa", async () => {
+    vi.mocked(prisma.class.findUnique).mockResolvedValue({ id: "c2", level: 11 } as never);
+    vi.mocked(prisma.student.count).mockResolvedValue(1);
+    const res = await prosesKenaikanKelas(["s1"], "NAIK_KELAS", "c2");
+    expect(res.success).toBe(false);
+    expect(prisma.student.updateMany).not.toHaveBeenCalled();
+  });
+
+  test("kelas asal ikut memfilter siswa yang diproses", async () => {
+    vi.mocked(prisma.student.updateMany).mockResolvedValue({ count: 1 });
+    await prosesKenaikanKelas(["s1"], "LULUS", undefined, "kelas-12");
+    expect(prisma.student.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["s1"] }, status: "ACTIVE", classId: "kelas-12" },
+      data: { status: "GRADUATED" },
+    });
   });
 });

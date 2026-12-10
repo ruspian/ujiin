@@ -223,6 +223,45 @@ export async function getAttendanceState(examId: string) {
   }
 }
 
+/**
+ * Pengawas mencatat kehadiran siswa secara manual (HP mati, salah tanda tangan,
+ * terlambat absen). Tanpa gambar tanda tangan: di dokumen kolomnya kosong dan
+ * bisa ditandatangani manual setelah dicetak.
+ */
+export async function tandaiHadirManual(examId: string, studentId: string) {
+  if (!(await authorizeExamManager(examId))) return { success: false, message: ACCESS_DENIED };
+  try {
+    const roster = await loadAttendanceRows(examId);
+    if (!roster.some((r) => r.studentId === studentId)) {
+      return { success: false, message: "Siswa bukan peserta ujian ini." };
+    }
+    await prisma.attendance.upsert({
+      where: { examId_studentId: { examId, studentId } },
+      create: { examId, studentId, signature: "" },
+      update: {},
+    });
+    revalidatePath(`/guru/monitoring/${examId}`);
+    return { success: true, message: "Siswa dicatat hadir." };
+  } catch (error) {
+    console.error("TANDAI_HADIR_MANUAL_ERROR:", error);
+    return { success: false, message: "Terjadi kesalahan server!" };
+  }
+}
+
+/** Pengawas menghapus catatan absen siswa (salah orang / salah tanda tangan) agar bisa absen ulang. */
+export async function hapusAbsenSiswa(examId: string, studentId: string) {
+  if (!(await authorizeExamManager(examId))) return { success: false, message: ACCESS_DENIED };
+  try {
+    const { count } = await prisma.attendance.deleteMany({ where: { examId, studentId } });
+    if (count === 0) return { success: false, message: "Siswa belum tercatat hadir." };
+    revalidatePath(`/guru/monitoring/${examId}`);
+    return { success: true, message: "Catatan absen dihapus. Siswa bisa absen ulang." };
+  } catch (error) {
+    console.error("HAPUS_ABSEN_ERROR:", error);
+    return { success: false, message: "Terjadi kesalahan server!" };
+  }
+}
+
 export async function rotateAttendanceCode(examId: string) {
   if (!(await authorizeExamManager(examId))) {
     return { success: false, message: ACCESS_DENIED };
@@ -331,7 +370,7 @@ export async function saveBeritaAcaraData(
       if (!allowed.has(name)) continue; // hanya kolom yang ada di template
       const text = String(raw ?? "");
       if (name === SIGNATURE_KEY) {
-        // tanda tangan pengawas: hanya PNG valid; kosong = dihapus
+        // tanda tangan pengawas: hanya PNG valid; string kosong eksplisit = dihapus
         if (isValidSignature(text)) clean[name] = text;
         continue;
       }
@@ -341,6 +380,21 @@ export async function saveBeritaAcaraData(
       // nilai otomatis yang tidak diubah tidak disimpan, supaya tetap mengikuti data sistem
       if (autoNames.includes(name) && value === String(autoData?.[name] ?? "")) continue;
       clean[name] = value;
+    }
+
+    // Tanda tangan yang sudah tersimpan tidak boleh hilang hanya karena form
+    // dikirim tanpa kuncinya (mis. halaman belum selesai dimuat). Menghapus
+    // harus eksplisit: kunci ada dengan nilai kosong.
+    const submittedKeys = new Set(Object.keys(values ?? {}).map((k) => k.toUpperCase()));
+    if (!(SIGNATURE_KEY in clean) && !submittedKeys.has(SIGNATURE_KEY)) {
+      const previous = await prisma.beritaAcara.findUnique({
+        where: { examId },
+        select: { data: true },
+      });
+      const old = (previous?.data ?? {}) as Record<string, unknown>;
+      if (typeof old[SIGNATURE_KEY] === "string" && isValidSignature(old[SIGNATURE_KEY] as string)) {
+        clean[SIGNATURE_KEY] = old[SIGNATURE_KEY] as string;
+      }
     }
 
     await prisma.beritaAcara.upsert({

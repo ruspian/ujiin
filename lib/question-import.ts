@@ -83,3 +83,31 @@ export const parseExcelQuestion = (
 
   return { type, text, score: baseScore, options: parseChoiceOptions(row), correctAnswer: key };
 };
+
+/**
+ * Pesan kesalahan untuk satu baris Excel yang tidak bisa dijawab/dinilai benar
+ * (kunci kosong, kunci di luar pilihan, skor tidak valid, dst). Null = aman.
+ */
+export const validateExcelQuestion = (row: ExcelRow, parsed: ParsedExcelQuestion): string | null => {
+  if (!String(row.Teks_Soal ?? "").trim()) return "Teks soal kosong";
+  if (Number.isNaN(Number(row.Skor ?? 0)) || Number(row.Skor ?? 0) < 0) return "Skor tidak valid";
+  if (parsed.score <= 0) return "Skor harus lebih dari 0";
+
+  if (parsed.type === "MATCHING") {
+    const { left, right } = parsed.options as MatchingOption;
+    if (left.length < 2) return "Menjodohkan butuh minimal 2 pasangan";
+    if (new Set(left).size !== left.length) return "Premis menjodohkan ada yang sama";
+    if (new Set(right).size !== right.length) return "Jawaban menjodohkan ada yang sama";
+    return null;
+  }
+  if (parsed.type === "ESSAY" || parsed.type === "TRUE_FALSE") return null;
+
+  const options = parsed.options as MultipleChoiceOption[];
+  if (options.length < 2) return "Pilihan jawaban minimal 2";
+  const ids = new Set(options.map((o) => o.id));
+  const keys = parsed.correctAnswer.split(/[\s,;]+/).filter(Boolean);
+  if (keys.length === 0) return "Kunci jawaban kosong";
+  if (parsed.type === "MULTIPLE_CHOICE" && keys.length !== 1) return "Pilihan ganda hanya punya satu kunci";
+  if (keys.some((k) => !ids.has(k))) return `Kunci "${parsed.correctAnswer}" tidak ada di pilihan yang terisi`;
+  return null;
+};

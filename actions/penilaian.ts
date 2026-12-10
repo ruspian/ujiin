@@ -135,12 +135,27 @@ export async function setNilaiDibagikan(examId: string, release: boolean, force 
 
     const exam = await prisma.exam.findUnique({
       where: { id: examId },
-      select: { id: true, title: true, subjectId: true },
+      select: { id: true, title: true, subjectId: true, endTime: true },
     });
     if (!exam) return { success: false, message: "Jadwal tidak ditemukan!" };
 
     if (user.role === "GURU" && !(await canTeacherAccessAttempt(user.id, exam))) {
       return { success: false, message: "Akses ditolak!" };
+    }
+
+    // Nilai tidak boleh tampil saat ujian masih berjalan (jawaban/nilai bocor
+    // ke siswa yang belum selesai).
+    if (release) {
+      const ongoing = await prisma.attempt.count({ where: { examId, status: "ONGOING" } });
+      if (exam.endTime.getTime() > Date.now() || ongoing > 0) {
+        return {
+          success: false,
+          message:
+            ongoing > 0
+              ? `Masih ada ${ongoing} siswa yang sedang mengerjakan. Bagikan nilai setelah semuanya selesai.`
+              : "Ujian belum berakhir. Bagikan nilai setelah jadwal selesai.",
+        };
+      }
     }
 
     if (release && !force) {

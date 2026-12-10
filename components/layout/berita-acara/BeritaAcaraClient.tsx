@@ -28,7 +28,13 @@ export default function BeritaAcaraClient({ examId }: { examId: string }) {
           onSave={ba.save}
         />
       )}
-      <AttendanceSection attendance={ba.attendance} form={ba.form} onRotateCode={ba.rotateCode} />
+      <AttendanceSection
+        attendance={ba.attendance}
+        form={ba.form}
+        onRotateCode={ba.rotateCode}
+        onMarkPresent={ba.markPresent}
+        onRemove={ba.removeAttendance}
+      />
       <MinutesFormSection
         form={ba.form}
         values={ba.values}
