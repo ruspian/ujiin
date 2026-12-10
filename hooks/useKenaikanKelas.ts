@@ -4,7 +4,7 @@ import { useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { flushSync } from "react-dom";
 import { toast } from "sonner";
-import { prosesKenaikanKelas } from "@/actions/kenaikan-kelas";
+import { batalkanKenaikanKelas, prosesKenaikanKelas } from "@/actions/kenaikan-kelas";
 import {
   defaultActionFor,
   filterStudentsBySearch,
@@ -79,10 +79,26 @@ export const useKenaikanKelas = ({ classes, allStudents }: KenaikanKelasClientPr
         selectedIds,
         actionType,
         actionType === "NAIK_KELAS" ? classTujuan : undefined,
+        classAsal,
       );
       if (!result.success) throw new Error(result.message);
 
-      toast.success(result.message);
+      const processedIds = selectedIds;
+      const asalId = classAsal;
+      const tujuanId = actionType === "NAIK_KELAS" ? classTujuan : undefined;
+      const action = actionType;
+      toast.success(result.message, {
+        duration: 30_000,
+        action: {
+          label: "Batalkan",
+          onClick: async () => {
+            const undo = await batalkanKenaikanKelas(processedIds, action, asalId, tujuanId);
+            if (undo.success) toast.success(undo.message);
+            else toast.error(undo.message);
+            router.refresh();
+          },
+        },
+      });
       setSelectedIds([]);
       setClassAsal("");
       setClassTujuan("");

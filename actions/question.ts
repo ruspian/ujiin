@@ -1,5 +1,6 @@
 "use server";
 
+import { validateExcelQuestion } from "@/lib/question-import";
 import { findLockingExam, lockedMessage, changesScoring } from "@/lib/question-lock";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -106,6 +107,20 @@ export async function importQuestions(payload: {
       return {
         success: false,
         message: "Akses ilegal pada salah satu kelas terpilih!",
+      };
+    }
+
+    // Periksa semua baris dulu: satu soal yang tidak bisa dijawab benar
+    // membatalkan seluruh impor (dengan nomor baris), bukan baru ketahuan saat ujian.
+    const problems: string[] = [];
+    payload.questions.forEach((row, index) => {
+      const problem = validateExcelQuestion(row, parseExcelQuestion(row));
+      if (problem) problems.push(`Baris ${index + 2}: ${problem}`);
+    });
+    if (problems.length > 0) {
+      return {
+        success: false,
+        message: `Impor dibatalkan. ${problems.slice(0, 5).join("; ")}${problems.length > 5 ? `; dan ${problems.length - 5} baris lain` : ""}.`,
       };
     }
 

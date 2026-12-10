@@ -86,7 +86,9 @@ function TemplateSection({
       action === "delete" &&
       !(await confirm({
         title: "Hapus template ini?",
-        message: "File template akan dihapus permanen dan tidak bisa dikembalikan.",
+        message: items.find((t) => t.id === id)?.active
+          ? "Template ini sedang AKTIF. Jika dihapus, pengawas tidak bisa membuat dokumen sampai ada template aktif lain."
+          : "File template akan dihapus permanen dan tidak bisa dikembalikan.",
         confirmLabel: "Ya, hapus",
         tone: "danger",
       }))

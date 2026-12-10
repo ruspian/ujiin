@@ -6,7 +6,9 @@ import {
   buildExamDocument,
   getAttendanceState,
   getBeritaAcaraForm,
+  hapusAbsenSiswa,
   rotateAttendanceCode,
+  tandaiHadirManual,
   saveBeritaAcaraData,
 } from "@/actions/berita-acara";
 import { downloadDocx, downloadPdfFromDocx } from "@/lib/docx-pdf-client";
@@ -45,7 +47,10 @@ export const useBeritaAcara = (examId: string) => {
 
   useEffect(() => {
     getBeritaAcaraForm(examId).then((res) => {
-      if (!res.success) return;
+      if (!res.success) {
+        toast.error("Gagal memuat berita acara. Muat ulang halaman.");
+        return;
+      }
       setForm(res);
       setValues(res.values);
       setReplaced(!!res.values[REPLACEMENT_KEY]);
@@ -89,7 +94,36 @@ export const useBeritaAcara = (examId: string) => {
     refreshAttendance();
   };
 
+  const markPresent = async (studentId: string, name: string) => {
+    const ok = await confirm({
+      title: `Catat ${name} hadir?`,
+      message: "Dicatat sebagai hadir tanpa tanda tangan. Tanda tangan bisa dibubuhkan manual di dokumen cetak.",
+      confirmLabel: "Ya, catat hadir",
+    });
+    if (!ok) return;
+    const res = await tandaiHadirManual(examId, studentId);
+    if (res.success) toast.success(res.message);
+    else toast.error(res.message);
+    refreshAttendance();
+  };
+
+  const removeAttendance = async (studentId: string, name: string) => {
+    const ok = await confirm({
+      title: `Hapus absen ${name}?`,
+      message: "Tanda tangan siswa dihapus dan ia dianggap belum hadir. Siswa bisa absen ulang.",
+      confirmLabel: "Ya, hapus absen",
+      tone: "danger",
+    });
+    if (!ok) return;
+    const res = await hapusAbsenSiswa(examId, studentId);
+    if (res.success) toast.success(res.message);
+    else toast.error(res.message);
+    refreshAttendance();
+  };
+
   const save = async () => {
+    // jangan simpan sebelum isian lama selesai dimuat (bisa menimpa data yang ada)
+    if (!form) return toast.error("Halaman masih memuat, tunggu sebentar lalu coba lagi.");
     setBusy("save");
     try {
       const res = await saveBeritaAcaraData(examId, values);
@@ -102,6 +136,7 @@ export const useBeritaAcara = (examId: string) => {
 
   /** Berita acara + daftar hadir dalam satu dokumen, diunduh sebagai PDF atau Word. */
   const downloadDocument = async (format: DocumentFormat) => {
+    if (!form) return toast.error("Halaman masih memuat, tunggu sebentar lalu coba lagi.");
     setBusy(`doc-${format}`);
     try {
       // simpan isian terbaru dulu supaya dokumen memuat yang sedang diketik
@@ -134,6 +169,8 @@ export const useBeritaAcara = (examId: string) => {
     setSigning,
     applySignature,
     rotateCode,
+    markPresent,
+    removeAttendance,
     dialog,
     save,
     downloadDocument,
