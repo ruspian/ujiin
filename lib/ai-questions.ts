@@ -155,6 +155,9 @@ export class AiRequestError extends Error {
 const AI_TIMEOUT_MS = 50_000;
 
 /** Panggil penyedia AI (OpenAI-compatible: Gemini, Groq, OpenRouter, dst). */
+const RETRYABLE_STATUS = new Set([500, 502, 503, 504]);
+const AI_RETRY_DELAYS_MS = [2000, 5000, 10000];
+
 export const callAi = async (
   config: AiConfig,
   prompt: { system: string; user: string },
@@ -163,26 +166,37 @@ export const callAi = async (
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
   try {
-    const res = await fetchImpl(`${config.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
-      body: JSON.stringify({
-        model: config.model,
-        temperature: 0.4,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: prompt.system },
-          { role: "user", content: prompt.user },
-        ],
-      }),
-      signal: controller.signal,
-    });
+    const request = () =>
+      fetchImpl(`${config.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
+        body: JSON.stringify({
+          model: config.model,
+          temperature: 0.4,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: prompt.system },
+            { role: "user", content: prompt.user },
+          ],
+        }),
+        signal: controller.signal,
+      });
+
+    // API gratis sering "overloaded" (503) sesaat: coba ulang otomatis.
+    let res = await request();
+    for (let i = 0; i < AI_RETRY_DELAYS_MS.length && RETRYABLE_STATUS.has(res.status); i++) {
+      await new Promise((r) => setTimeout(r, AI_RETRY_DELAYS_MS[i]));
+      res = await request();
+    }
 
     if (res.status === 429) {
       throw new AiRequestError("Batas pemakaian AI gratis sedang penuh. Coba lagi beberapa menit lagi.", true);
     }
     if (res.status === 401 || res.status === 403) {
       throw new AiRequestError("API key AI tidak valid. Hubungi admin.");
+    }
+    if (res.status === 503) {
+      throw new AiRequestError("Server AI sedang sibuk (overloaded). Tunggu semenit lalu coba lagi.", true);
     }
     if (!res.ok) throw new AiRequestError(`Layanan AI gagal (kode ${res.status}). Coba lagi.`, true);
 
