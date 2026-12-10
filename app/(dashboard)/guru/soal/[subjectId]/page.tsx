@@ -12,6 +12,10 @@ import QuestionListTable from "@/components/layout/soal/QuestionListTable";
 import ExamSimulationModal from "@/components/layout/soal/ExamSimulationModal";
 import ExportWordButton from "@/components/layout/soal/ExportWordButton";
 import TotalBobotIndicator from "@/components/layout/soal/TotalBobotIndicator";
+import { getAiConfig } from "@/lib/ai-questions";
+
+// Pembuatan soal AI bisa memakan waktu beberapa detik
+export const maxDuration = 60;
 
 export default async function DaftarSoalPage({
   params,
@@ -140,6 +144,7 @@ export default async function DaftarSoalPage({
             subjectId={subjectId}
             classId={classIdParam}
             typeId={typeId}
+            aiEnabled={getAiConfig() !== null}
           />
 
           <ExportWordButton
