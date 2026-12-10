@@ -1,5 +1,6 @@
 "use server";
 
+import { findLockingExam, lockedMessage, changesScoring } from "@/lib/question-lock";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { QuestionFormValues, questionSchema } from "@/schemas/questionSchema";
@@ -188,6 +189,25 @@ export async function updateQuestion(
         message: "Akses ditolak. Anda tidak berhak mengedit soal ini!",
       };
 
+    // Soal yang sedang dipakai ujian berjalan/sudah dikerjakan: teks boleh
+    // diperbaiki (salah ketik), tetapi hal yang memengaruhi nilai dikunci.
+    const locking = await findLockingExam([questionId]);
+    if (locking) {
+      const existingOptions = Array.isArray(existing.options) ? existing.options.length : 0;
+      const nextOptions = Array.isArray(data.options) ? data.options.length : 0;
+      if (
+        changesScoring(
+          { type: existing.type, score: existing.score, correctAnswer: existing.correctAnswer, optionCount: existingOptions },
+          { type: data.type, score: data.score, correctAnswer: data.correctAnswer, optionCount: nextOptions },
+        )
+      ) {
+        return {
+          success: false,
+          message: `${lockedMessage(locking, "ubah")} Yang masih bisa diperbaiki hanya teks soal dan teks pilihan.`,
+        };
+      }
+    }
+
     // Sama seperti saat membuat soal: guru hanya boleh menempatkan soal di
     // mapel & kelas yang memang ditugaskan kepadanya (sebelumnya tidak dicek).
     const classIds = [...new Set(data.classIds)];
@@ -274,6 +294,9 @@ export async function deleteQuestion(questionId: string) {
       };
     }
 
+    const locking = await findLockingExam([questionId]);
+    if (locking) return { success: false, message: lockedMessage(locking, "hapus") };
+
     await prisma.question.delete({
       where: { id: questionId },
     });
@@ -283,9 +306,6 @@ export async function deleteQuestion(questionId: string) {
     return { success: true, message: "Soal berhasil dihapus!" };
   } catch (error: unknown) {
     console.error("DELETE_QUESTION_ERROR:", error);
-    if (error instanceof Error) {
-      return { success: false, message: error.message };
-    }
     return {
       success: false,
       message: "Terjadi kesalahan pada server saat menghapus soal.",
@@ -303,6 +323,13 @@ export async function deleteManyQuestions(ids: string[]) {
   }
 
   try {
+    const mine = await prisma.question.findMany({
+      where: { id: { in: ids }, authorId: session.user.id },
+      select: { id: true },
+    });
+    const locking = await findLockingExam(mine.map((q) => q.id));
+    if (locking) return { success: false, message: lockedMessage(locking, "hapus") };
+
     // Hanya soal milik guru ini (sebelumnya soal guru lain ikut terhapus).
     const result = await prisma.question.deleteMany({
       where: {

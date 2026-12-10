@@ -23,8 +23,10 @@ vi.mock("@/lib/prisma", () => ({
     subjectAssignment: {
       findMany: vi.fn(),
     },
+    exam: { findFirst: vi.fn() },
     question: {
       findUnique: vi.fn(),
+      findMany: vi.fn(),
       delete: vi.fn(),
       deleteMany: vi.fn(),
     },
@@ -206,6 +208,8 @@ describe("Pengujian Server Action - Bank Soal & Parser Excel", () => {
       vi.mocked(auth).mockResolvedValue({
         user: { id: "guru-1", role: "GURU" },
       } as never);
+      vi.mocked(prisma.question.findMany).mockResolvedValue([{ id: "id-1" }] as never);
+      vi.mocked(prisma.exam.findFirst).mockResolvedValue(null);
       vi.mocked(prisma.question.deleteMany).mockResolvedValue({ count: 3 });
 
       const hasil = await deleteManyQuestions(["id-1", "id-2", "id-3"]);
@@ -223,6 +227,37 @@ describe("Pengujian Server Action - Bank Soal & Parser Excel", () => {
         const hasil = await deleteManyQuestions(["id-1"]);
         expect(hasil.success).toBe(false);
       }
+      expect(prisma.question.deleteMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("kunci soal saat ujian berjalan / sudah dikerjakan", () => {
+    const guru = { user: { id: "guru-1", role: "GURU" } } as never;
+
+    test("hapus soal ditolak bila dipakai jadwal yang sudah dikerjakan", async () => {
+      vi.mocked(auth).mockResolvedValue(guru);
+      vi.mocked(prisma.question.findUnique).mockResolvedValue({
+        authorId: "guru-1",
+        subjectId: "s1",
+        examTypeId: "t1",
+      } as never);
+      vi.mocked(prisma.exam.findFirst).mockResolvedValue({ id: "e1", title: "PTS" } as never);
+
+      const hasil = await deleteQuestion("q1");
+
+      expect(hasil.success).toBe(false);
+      expect(hasil.message).toContain("PTS");
+      expect(prisma.question.delete).not.toHaveBeenCalled();
+    });
+
+    test("hapus massal ditolak bila ada soal terkunci", async () => {
+      vi.mocked(auth).mockResolvedValue(guru);
+      vi.mocked(prisma.question.findMany).mockResolvedValue([{ id: "q1" }] as never);
+      vi.mocked(prisma.exam.findFirst).mockResolvedValue({ id: "e1", title: "PTS" } as never);
+
+      const hasil = await deleteManyQuestions(["q1"]);
+
+      expect(hasil.success).toBe(false);
       expect(prisma.question.deleteMany).not.toHaveBeenCalled();
     });
   });

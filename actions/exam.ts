@@ -191,6 +191,10 @@ export async function updateExam(data: ExamSchema & { id: string }) {
         subjectId: true,
         examTypeId: true,
         parentExamId: true,
+        startTime: true,
+        endTime: true,
+        status: true,
+        classes: { select: { id: true } },
         _count: { select: { attempts: true } },
       },
     });
@@ -211,6 +215,23 @@ export async function updateExam(data: ExamSchema & { id: string }) {
         };
       }
     } else if (existing._count.attempts > 0) {
+      // Sudah dikerjakan: jam mulai, kelas, dan status dikunci; jam selesai
+      // hanya boleh dimajukan (memberi waktu), tidak dimundurkan.
+      const sameClasses =
+        existing.classes.length === classes.length &&
+        existing.classes.every((c) => classes.includes(c.id));
+      if (
+        !sameClasses ||
+        existing.status !== status ||
+        existing.startTime.getTime() !== new Date(startTime).getTime() ||
+        new Date(endTime).getTime() < existing.endTime.getTime()
+      ) {
+        return {
+          success: false,
+          message:
+            "Ujian ini sudah dikerjakan siswa: kelas, jam mulai, dan status tidak bisa diubah, dan jam selesai hanya boleh diundur. Jika jadwal salah, hapus dulu hasil kerja siswa lewat tombol penghapus hasil.",
+        };
+      }
       if (
         existing.subjectId !== subjectId ||
         existing.examTypeId !== examTypeId
@@ -314,9 +335,18 @@ export async function hapusHasilUjian(examId: string) {
   try {
     const exam = await prisma.exam.findUnique({
       where: { id: examId },
-      select: { id: true, title: true },
+      select: { id: true, title: true, endTime: true },
     });
     if (!exam) return { success: false, message: "Jadwal tidak ditemukan!" };
+
+    // Jangan hapus saat siswa masih mengerjakan atau jadwal belum selesai.
+    const ongoing = await prisma.attempt.count({ where: { examId, status: "ONGOING" } });
+    if (ongoing > 0 && exam.endTime.getTime() > Date.now()) {
+      return {
+        success: false,
+        message: `Masih ada ${ongoing} siswa yang sedang mengerjakan. Tunggu ujian selesai dulu.`,
+      };
+    }
 
     const { count } = await prisma.attempt.deleteMany({ where: { examId } });
 

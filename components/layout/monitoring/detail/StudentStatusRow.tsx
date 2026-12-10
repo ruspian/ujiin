@@ -1,5 +1,5 @@
 import { WifiOff } from "lucide-react";
-import ConfirmSubmitButton from "@/components/ui/ConfirmSubmitButton";
+import ConfirmActionButton from "@/components/ui/ConfirmActionButton";
 import { bebaskanLoginSiswa, resetSesiSiswa } from "@/actions/monitoring";
 import { TambahWaktu } from "@/components/layout/monitoring/MonitoringTools";
 import { summarizeViolationLogs, type MonitoringRow } from "@/lib/monitoring-rows";
@@ -130,10 +130,10 @@ export default function StudentStatusRow({ examId, row, number }: StudentStatusR
           </div>
         )}
         {hasMultiLogin && (
-          <form action={bebaskanLoginSiswa} className="mb-2">
-            <input type="hidden" name="examId" value={examId} />
-            <input type="hidden" name="studentId" value={row.student.id} />
-            <ConfirmSubmitButton
+          <div className="mb-2">
+            <ConfirmActionButton
+              action={bebaskanLoginSiswa}
+              fields={{ examId, studentId: row.student.id }}
               confirm={{
                 title: `Bebaskan login ${row.student.name}?`,
                 message: "Sesi login lama dilepas supaya siswa bisa login di perangkat lain.",
@@ -144,27 +144,28 @@ export default function StudentStatusRow({ examId, row, number }: StudentStatusR
               className="text-xs font-bold text-purple-700 hover:bg-purple-50 px-3 py-2 rounded-xl border border-purple-100 transition-all active:scale-95 tracking-tighter"
             >
               Bebaskan Login
-            </ConfirmSubmitButton>
-          </form>
+            </ConfirmActionButton>
+          </div>
         )}
         {row.attempt ? (
-          <form action={resetSesiSiswa}>
-            <input type="hidden" name="examId" value={examId} />
-            <input type="hidden" name="studentId" value={row.student.id} />
-            <ConfirmSubmitButton
-              confirm={{
-                title: `Reset sesi ${row.student.name}?`,
-                message: "Sesi dibuka kembali dan catatan pelanggaran siswa dihapus. Jawaban dan sisa waktu tetap.",
-                confirmLabel: "Ya, reset sesi",
-                tone: "danger",
-              }}
-              title="Gunakan ini jika siswa error/keluar sendiri"
-              pendingText="Mereset..."
-              className="text-xs font-bold text-red-600 hover:bg-red-50 px-3 py-2 rounded-xl border border-red-100 transition-all active:scale-95 tracking-tighter"
-            >
-              Reset Sesi
-            </ConfirmSubmitButton>
-          </form>
+          <ConfirmActionButton
+            action={resetSesiSiswa}
+            fields={{ examId, studentId: row.student.id }}
+            confirm={{
+              title: `Reset sesi ${row.student.name}?`,
+              message:
+                row.attempt.status === "SUBMITTED"
+                  ? "Siswa ini SUDAH mengumpulkan jawaban. Sesinya akan dibuka lagi dan ia bisa mengerjakan ulang selama jadwal masih berjalan."
+                  : "Sesi dibuka kembali dan catatan pelanggaran siswa dihapus. Jawaban dan sisa waktu tetap.",
+              confirmLabel: "Ya, reset sesi",
+              tone: "danger",
+            }}
+            title="Gunakan ini jika siswa error/keluar sendiri"
+            pendingText="Mereset..."
+            className="text-xs font-bold text-red-600 hover:bg-red-50 px-3 py-2 rounded-xl border border-red-100 transition-all active:scale-95 tracking-tighter"
+          >
+            Reset Sesi
+          </ConfirmActionButton>
         ) : (
           <span className="text-xs font-bold text-gray-300 italic">Belum Ada Sesi</span>
         )}
