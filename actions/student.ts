@@ -92,6 +92,29 @@ export async function updateStudent(formData: FormData) {
   }
 }
 
+/** Mengembalikan siswa alumni/keluar ke status aktif (mis. salah diluluskan). */
+export async function aktifkanKembaliSiswa(id: string) {
+  if (!(await requireRole("ADMIN"))) {
+    return { success: false, message: ACCESS_DENIED };
+  }
+  if (!id) return { success: false, message: "ID siswa tidak valid!" };
+
+  try {
+    const { count } = await prisma.student.updateMany({
+      where: { id, status: { not: "ACTIVE" } },
+      data: { status: "ACTIVE" },
+    });
+    if (count === 0) return { success: false, message: "Siswa sudah aktif atau tidak ditemukan." };
+
+    revalidatePath("/admin/master/siswa");
+    revalidatePath("/admin/master/kelas");
+    return { success: true, message: "Siswa diaktifkan kembali." };
+  } catch (error) {
+    console.error("AKTIFKAN_SISWA_ERROR:", error);
+    return { success: false, message: "Terjadi kesalahan server!" };
+  }
+}
+
 export async function deleteStudent(id: string) {
   if (!(await requireRole("ADMIN"))) {
     return { success: false, message: ACCESS_DENIED };

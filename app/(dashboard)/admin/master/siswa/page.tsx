@@ -13,16 +13,22 @@ export default async function DataSiswaPage({
   const limit = 10;
   const page = Math.max(1, Number(params?.page) || 1);
 
+  // Tab "aktif" (default) hanya siswa ACTIVE; "alumni" = lulus/keluar/mutasi.
+  const view = params.status === "alumni" ? "alumni" : "aktif";
+  const statusWhere: Prisma.StudentWhereInput =
+    view === "alumni" ? { status: { not: "ACTIVE" } } : { status: "ACTIVE" };
+
   const whereCondition: Prisma.StudentWhereInput = search
     ? {
+        ...statusWhere,
         OR: [
           { name: { contains: search, mode: "insensitive" } },
           { nisn: { contains: search, mode: "insensitive" } },
         ],
       }
-    : {};
+    : statusWhere;
 
-  const [students, totalCount, classes, religions] = await Promise.all([
+  const [students, totalCount, classes, religions, activeCount, alumniCount] = await Promise.all([
     prisma.student.findMany({
       where: whereCondition,
       skip: (page - 1) * limit,
@@ -42,6 +48,8 @@ export default async function DataSiswaPage({
       orderBy: { name: "asc" },
       select: { id: true, name: true },
     }),
+    prisma.student.count({ where: { status: "ACTIVE" } }),
+    prisma.student.count({ where: { status: { not: "ACTIVE" } } }),
   ]);
 
   const totalPages = Math.ceil(totalCount / limit);
@@ -54,6 +62,7 @@ export default async function DataSiswaPage({
     classId: s.class.id,
     religionId: s.religionId,
     religionName: s.religion?.name,
+    status: s.status,
   }));
 
   return (
@@ -64,6 +73,9 @@ export default async function DataSiswaPage({
       totalCount={totalCount}
       totalPages={totalPages}
       currentPage={page}
+      view={view}
+      activeCount={activeCount}
+      alumniCount={alumniCount}
     />
   );
 }

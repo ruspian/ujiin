@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import bcryptjs from "bcryptjs";
 import {
   createStudent,
+  aktifkanKembaliSiswa,
   deleteStudent,
   importStudents,
   randomizeSessions,
@@ -291,5 +292,33 @@ describe("Kontrol akses (hanya ADMIN)", () => {
       expect(hasil.success).toBe(false);
     }
     expect(prisma.student.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("aktifkanKembaliSiswa", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(auth).mockResolvedValue({ user: { id: "a1", role: "ADMIN" } } as never);
+  });
+
+  test("mengaktifkan siswa alumni", async () => {
+    vi.mocked(prisma.student.updateMany).mockResolvedValue({ count: 1 });
+    const res = await aktifkanKembaliSiswa("s1");
+    expect(res.success).toBe(true);
+    expect(prisma.student.updateMany).toHaveBeenCalledWith({
+      where: { id: "s1", status: { not: "ACTIVE" } },
+      data: { status: "ACTIVE" },
+    });
+  });
+
+  test("siswa yang sudah aktif dilaporkan", async () => {
+    vi.mocked(prisma.student.updateMany).mockResolvedValue({ count: 0 });
+    expect((await aktifkanKembaliSiswa("s1")).success).toBe(false);
+  });
+
+  test("bukan admin ditolak", async () => {
+    vi.mocked(auth).mockResolvedValue({ user: { id: "g1", role: "GURU" } } as never);
+    expect((await aktifkanKembaliSiswa("s1")).success).toBe(false);
+    expect(prisma.student.updateMany).not.toHaveBeenCalled();
   });
 });
