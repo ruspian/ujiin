@@ -46,6 +46,7 @@ describe("Pengujian Utilitas - Export Soal ke Microsoft Word (.docx)", () => {
       authorId: "auth-1",
       subjectId: "sub-1",
       examTypeId: "ext-1",
+      archivedAt: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };

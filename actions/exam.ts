@@ -30,6 +30,7 @@ export async function getQuestionsForExam(
       where: {
         subjectId: subjectId,
         examTypeId: examTypeId,
+        archivedAt: null,
       },
       include: {
         author: {
@@ -63,6 +64,7 @@ async function findQuestionsForExam(
     where: {
       subjectId,
       examTypeId,
+      archivedAt: null,
       classes: { some: { classId: { in: classes } } },
     },
     select: { id: true },

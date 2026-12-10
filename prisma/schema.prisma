@@ -229,6 +229,9 @@ model Question {
 
   exams         Exam[]   
 
+  // Diisi saat soal diarsipkan (mis. akhir semester). Soal arsip tidak ikut ujian baru.
+  archivedAt    DateTime?
+
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

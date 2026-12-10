@@ -56,6 +56,7 @@ export async function soalList({ user, segs, q }: Ctx) {
   const classId = q.get("classId");
   const where: Prisma.QuestionWhereInput = {
     subjectId,
+    archivedAt: null,
     ...(search ? { text: { contains: search, mode: "insensitive" } } : {}),
     ...(range ? { createdAt: range } : {}),
     ...(qType ? { type: qType as Prisma.QuestionWhereInput["type"] } : {}),
@@ -65,6 +66,7 @@ export async function soalList({ user, segs, q }: Ctx) {
   // Total bobot paket: abaikan pencarian & filter jenis soal.
   const paketWhere: Prisma.QuestionWhereInput = {
     subjectId,
+    archivedAt: null,
     ...(range ? { createdAt: range } : {}),
     ...(examTypeId ? { examTypeId } : {}),
     ...(classId ? { classes: { some: { classId } } } : {}),
