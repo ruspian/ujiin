@@ -107,9 +107,17 @@ export async function deleteClass(id: string) {
     });
 
     if (studentsInClass > 0) {
+      // Pesan membedakan siswa aktif dan alumni, karena tabel Kelas hanya menghitung yang aktif.
+      const active = await prisma.student.count({
+        where: { classId: id, status: "ACTIVE" },
+      });
+      const alumni = studentsInClass - active;
       return {
         success: false,
-        message: `Gagal! Masih ada ${studentsInClass} siswa di kelas ini.`,
+        message:
+          alumni > 0
+            ? `Gagal! Kelas ini masih tercatat ${active} siswa aktif dan ${alumni} alumni/nonaktif (data riwayat).`
+            : `Gagal! Masih ada ${studentsInClass} siswa di kelas ini.`,
       };
     }
 

@@ -7,8 +7,14 @@ export const openExamsWhere = (student: StudentRef, now: Date): Prisma.ExamWhere
   status: "PUBLISHED",
   classes: { some: { id: student.classId } },
   startTime: { lte: now },
-  endTime: { gte: now },
   AND: [
+    {
+      // jadwal belum berakhir, ATAU siswa ini masih punya tambahan waktu dari pengawas
+      OR: [
+        { endTime: { gte: now } },
+        { attempts: { some: { studentId: student.id, status: "ONGOING", extraSeconds: { gt: 0 } } } },
+      ],
+    },
     {
       OR: [{ subject: { religionId: null } }, { subject: { religionId: student.religionId } }],
     },
@@ -37,7 +43,12 @@ export const pickExamForStudent = <T extends ExamLite>(
     attempts.filter((a) => a.status === "ONGOING").map((a) => a.examId),
   );
   const done = new Set(attempts.filter((a) => a.status === "SUBMITTED").map((a) => a.examId));
-  const pending = open.filter((e) => !done.has(e.id));
+  const cheated = new Set(attempts.filter((a) => a.status === "CHEATED").map((a) => a.examId));
+  const notDone = open.filter((e) => !done.has(e.id));
+  // Ujian yang terblokir (CHEATED) tidak boleh menutupi ujian lain yang masih bisa dikerjakan;
+  // kalau hanya itu yang ada, tetap ditampilkan agar siswa tahu statusnya.
+  const workable = notDone.filter((e) => !cheated.has(e.id));
+  const pending = workable.length > 0 ? workable : notDone;
 
   const resuming = pending.filter((e) => ongoing.has(e.id)).sort(byStart);
   if (resuming.length > 0) return resuming[0];

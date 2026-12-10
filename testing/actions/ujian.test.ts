@@ -108,6 +108,14 @@ describe("Pengujian Server Action - Autentikasi Token & Akses Ujian", () => {
       expect(prisma.attempt.create).not.toHaveBeenCalled();
     });
 
+    test("Menolak mapel agama lain, dan menerima agama yang sama", async () => {
+      vi.mocked(prisma.exam.findUnique).mockResolvedValue(
+        examOk({ subject: { religionId: "agama-lain" } }),
+      );
+      const hasil = await verifikasiTokenUjian("exam-uts", "std-pian", "TOK123");
+      expect(hasil).toEqual({ success: false, message: "Ujian ini bukan untuk agama Anda." });
+    });
+
     test("Menolak jika kelas siswa bukan target ujian", async () => {
       vi.mocked(prisma.exam.findUnique).mockResolvedValue(
         examOk({ classes: [{ id: "kelas-lain" }] }),

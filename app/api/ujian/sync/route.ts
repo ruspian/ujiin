@@ -106,6 +106,18 @@ export async function POST(request: NextRequest) {
   }
   const body = parsed.data;
 
+  // Perangkat lama yang sudah digantikan login di perangkat lain tidak boleh
+  // lagi menyimpan/mengumpulkan jawaban (sebelumnya hanya heartbeat yang dicek).
+  if (
+    (body.type === "save" || body.type === "submit") &&
+    !(await isStudentSessionCurrent())
+  ) {
+    return json(
+      { success: false, unauthorized: true, message: "Akun dipakai di perangkat lain." },
+      401,
+    );
+  }
+
   switch (body.type) {
     case "save":
       return json(

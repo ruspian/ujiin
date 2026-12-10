@@ -136,15 +136,24 @@ export async function setActiveAcademicYear(formData: FormData) {
   if (!id) return { success: false, message: "ID tidak valid!" };
 
   try {
-    await prisma.academicYear.updateMany({
-      where: { active: true },
-      data: { active: false },
-    });
-
-    await prisma.academicYear.update({
+    // ID tidak valid tidak boleh sempat menonaktifkan tahun yang sedang aktif.
+    const target = await prisma.academicYear.findUnique({
       where: { id },
-      data: { active: true },
+      select: { id: true },
     });
+    if (!target) return { success: false, message: "Tahun ajaran tidak ditemukan!" };
+
+    // Satu transaksi: tidak pernah ada kondisi "tanpa tahun aktif" atau dua yang aktif.
+    await prisma.$transaction([
+      prisma.academicYear.updateMany({
+        where: { active: true },
+        data: { active: false },
+      }),
+      prisma.academicYear.update({
+        where: { id },
+        data: { active: true },
+      }),
+    ]);
 
     // Tanda tangan hanya disimpan selama satu semester: begitu semester baru aktif,
     // gambar tanda tangan semester sebelumnya dihapus. Gagal di sini tidak

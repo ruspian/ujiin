@@ -47,6 +47,11 @@ export default async function HalamanUjian({ params }: PageProps) {
     redirect("/siswa?error=pelanggaran");
   }
 
+  // Jadwal yang ditarik (DRAFT) atau ditutup admin (COMPLETED) tidak bisa dilanjutkan lewat URL lama.
+  if (attempt.exam.status !== "PUBLISHED") {
+    redirect("/siswa");
+  }
+
   // Waktu efektif = min(jam selesai jadwal, mulai mengerjakan + durasi)
   const deadline = getAttemptDeadline(
     attempt.startTime,

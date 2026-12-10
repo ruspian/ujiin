@@ -8,8 +8,11 @@ import { MAX_EXTRA_MINUTES_TOTAL } from "@/lib/exam-config";
  * Tambahan waktu dibatasi MAX_EXTRA_MINUTES_TOTAL, jadi jadwal tidak
  * tampil selamanya; setelah siswa terakhir selesai/terkumpul jadwal hilang.
  */
+/** Jadwal tampil sebelum mulai supaya pengawas sempat membuat/membagikan token. */
+export const MONITORING_LEAD_MINUTES = 30;
+
 export const monitoringWindow = (now: Date): Prisma.ExamWhereInput => ({
-  startTime: { lte: now },
+  startTime: { lte: new Date(now.getTime() + MONITORING_LEAD_MINUTES * 60_000) },
   OR: [
     { endTime: { gte: now } },
     {

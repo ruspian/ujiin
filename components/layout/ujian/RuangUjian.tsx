@@ -21,7 +21,7 @@ import {
   useViolationReporting,
 } from "@/hooks/ruang-ujian/useViolationReporting";
 import { MAX_VIOLATIONS } from "@/lib/exam-config";
-import { sortQuestionsByType } from "@/lib/exam-room";
+import { hasAnswer, sortQuestionsByType } from "@/lib/exam-room";
 import { useExamStore } from "@/store/useExamStore";
 import AnnouncementBanner from "./room/AnnouncementBanner";
 import ExamFooterNav from "./room/ExamFooterNav";
@@ -216,7 +216,11 @@ export default function RuangUjian({
         {isSubmitting && <SubmittingOverlay isUnstable={isUnstable} isNative={isNative} />}
 
         {showConfirmModal && (
-          <ConfirmSubmitModal onCancel={() => setShowConfirmModal(false)} onConfirm={executeSubmit} />
+          <ConfirmSubmitModal
+            unanswered={sortedQuestions.filter((q) => !hasAnswer(answers[q.id])).length}
+            onCancel={() => setShowConfirmModal(false)}
+            onConfirm={executeSubmit}
+          />
         )}
 
         {violationData && (
