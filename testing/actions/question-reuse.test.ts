@@ -3,15 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { ambilDariJenisLain, getSoalSumber } from "@/actions/question-reuse";
 
-const tx = {
-  question: { create: vi.fn() },
-  questionToClass: { createMany: vi.fn() },
-};
-
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     subjectAssignment: { count: vi.fn(), findFirst: vi.fn() },
-    question: { findMany: vi.fn() },
+    question: { findMany: vi.fn(), createMany: vi.fn((a) => ({ q: a })) },
+    questionToClass: { createMany: vi.fn((a) => ({ c: a })) },
     $transaction: vi.fn(),
   },
 }));
@@ -24,8 +20,7 @@ describe("question-reuse", () => {
     vi.mocked(auth).mockResolvedValue({ user: { id: "g1", role: "GURU" } } as never);
     vi.mocked(prisma.subjectAssignment.count).mockResolvedValue(2 as never);
     vi.mocked(prisma.subjectAssignment.findFirst).mockResolvedValue({ id: "a" } as never);
-    vi.mocked(prisma.$transaction).mockImplementation((async (fn: (t: typeof tx) => unknown) => fn(tx)) as never);
-    tx.question.create.mockResolvedValue({ id: "baru" });
+    vi.mocked(prisma.$transaction).mockResolvedValue([] as never);
   });
 
   describe("getSoalSumber", () => {
@@ -77,15 +72,17 @@ describe("question-reuse", () => {
         subjectId: "m1",
         examTypeId: { not: "t1" },
       });
-      expect(tx.question.create.mock.calls[0][0].data).toMatchObject({
+      const q = vi.mocked(prisma.question.createMany).mock.calls[0][0] as { data: { id: string }[] };
+      expect(q.data[0]).toMatchObject({
         authorId: "g1",
         examTypeId: "t1",
         subjectId: "m1",
         text: "T",
       });
-      expect(tx.questionToClass.createMany.mock.calls[0][0].data).toEqual([
-        { questionId: "baru", classId: "k1" },
-        { questionId: "baru", classId: "k2" },
+      const c = vi.mocked(prisma.questionToClass.createMany).mock.calls[0][0] as { data: unknown[] };
+      expect(c.data).toEqual([
+        { questionId: q.data[0].id, classId: "k1" },
+        { questionId: q.data[0].id, classId: "k2" },
       ]);
     });
 

@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { randomUUID } from "node:crypto";
 
 type Result = { success: boolean; message: string };
 
@@ -130,26 +131,27 @@ export async function ambilDariJenisLain(
       return { success: false, message: "Soal sumber tidak ditemukan." };
     }
 
-    await prisma.$transaction(async (tx) => {
-      for (const q of source) {
-        const copy = await tx.question.create({
-          data: {
-            type: q.type,
-            text: q.text,
-            score: q.score,
-            options: q.options as Prisma.InputJsonValue,
-            correctAnswer: q.correctAnswer,
-            examTypeId: typeId,
-            subjectId,
-            authorId: session.user.id,
-          },
-          select: { id: true },
-        });
-        await tx.questionToClass.createMany({
-          data: classIds.map((classId) => ({ questionId: copy.id, classId })),
-        });
-      }
-    });
+    // Tanpa transaksi interaktif: batas waktu bawaannya 5 detik, soal yang banyak
+    // di database jarak jauh bisa melewatinya. Id dibuat di sini supaya cukup 2 query.
+    const copies = source.map((q) => ({
+      id: randomUUID(),
+      type: q.type,
+      text: q.text,
+      score: q.score,
+      options: q.options as Prisma.InputJsonValue,
+      correctAnswer: q.correctAnswer,
+      examTypeId: typeId,
+      subjectId,
+      authorId: session.user.id,
+    }));
+    await prisma.$transaction([
+      prisma.question.createMany({ data: copies }),
+      prisma.questionToClass.createMany({
+        data: copies.flatMap((c) =>
+          classIds.map((classId) => ({ questionId: c.id, classId })),
+        ),
+      }),
+    ]);
 
     revalidatePath(`/guru/soal/${subjectId}`);
     return {
@@ -158,6 +160,10 @@ export async function ambilDariJenisLain(
     };
   } catch (error) {
     console.error("AMBIL_DARI_JENIS_LAIN_ERROR:", error);
-    return { success: false, message: "Gagal menyalin soal. Coba lagi." };
+    const detail = error instanceof Error ? error.message.slice(-160) : "";
+    return {
+      success: false,
+      message: `Gagal menyalin soal. Coba lagi.${detail ? ` [${detail}]` : ""}`,
+    };
   }
 }
