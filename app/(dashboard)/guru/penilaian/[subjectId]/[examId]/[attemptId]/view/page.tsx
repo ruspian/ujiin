@@ -1,3 +1,4 @@
+import { canTeacherAccessAttempt } from "@/lib/teacher-access";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -55,21 +56,13 @@ export default async function ViewJawabanSiswaPage({
 
   // Hanya guru pengampu mapel di kelas siswa (atau pengawas ujian ini) yang boleh
   // melihat jawaban siswa. Dulu semua guru bisa membuka lewat ID.
-  const [assignment, isSupervisor] = await Promise.all([
-    prisma.subjectAssignment.findUnique({
-      where: {
-        subjectId_classId: {
-          subjectId: attempt.exam.subjectId,
-          classId: attempt.student.classId,
-        },
-      },
-      select: { teacherId: true },
-    }),
+  const [canAccess, isSupervisor] = await Promise.all([
+    canTeacherAccessAttempt(session.user.id, attempt.exam, attempt.student.classId),
     prisma.exam.count({
       where: { id: attempt.examId, supervisorId: session.user.id },
     }),
   ]);
-  if (assignment?.teacherId !== session.user.id && isSupervisor === 0) {
+  if (!canAccess && isSupervisor === 0) {
     return (
       <div className="p-8 text-center bg-red-50 rounded-2xl border border-red-100 max-w-2xl mx-auto mt-10">
         <h2 className="text-red-600 font-bold text-lg">Akses ditolak!</h2>
