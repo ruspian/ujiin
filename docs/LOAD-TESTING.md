@@ -1,7 +1,7 @@
 # Uji Beban (Load Testing)
 
 Tujuan: memastikan server kuat saat ratusan siswa ujian bersamaan. Script k6 mensimulasikan
-alur nyata: login, mulai ujian, heartbeat tiap 15 detik, simpan jawaban, lalu kumpulkan.
+alur nyata: login, mulai ujian, heartbeat tiap 60 detik, simpan jawaban, lalu kumpulkan.
 
 ## Aturan penting
 - Jalankan di **server uji** (deploy terpisah, database terpisah), **bukan produksi** dan bukan jam ujian.

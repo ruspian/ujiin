@@ -146,7 +146,7 @@ async function authorizeExamManager(examId: string) {
 /**
  * Tambah waktu untuk satu siswa (studentId) atau SEMUA siswa yang sedang
  * mengerjakan (studentId kosong), mis. saat listrik mati / HP error.
- * Waktu ikut ke perangkat siswa lewat heartbeat (maks. ±15 detik).
+ * Waktu ikut ke perangkat siswa lewat heartbeat (maks. ±60 detik).
  */
 export async function tambahWaktuUjian(
   examId: string,
@@ -226,7 +226,7 @@ export async function kirimPengumumanUjian(examId: string, text: string) {
     });
     return {
       success: true,
-      message: "Pengumuman terkirim. Muncul di layar siswa dalam ±15 detik.",
+      message: "Pengumuman terkirim. Muncul di layar siswa dalam ±1 menit.",
     };
   } catch (error) {
     console.error("ERROR_PENGUMUMAN:", error);

@@ -15,16 +15,16 @@ const attempt = (studentId: string, patch: Partial<Attempt>) =>
 const students = [student("a", "Ani"), student("b", "Budi"), student("c", "Cici"), student("d", "Dedi")];
 const attempts = [
   attempt("a", {}),
-  attempt("b", { lastSeenAt: new Date(NOW - 90_000) }),
+  attempt("b", { lastSeenAt: new Date(NOW - 200_000) }),
   attempt("c", { status: "CHEATED", violationCount: 3 }),
 ];
 
 describe("monitoring-rows", () => {
   const rows = buildMonitoringRows(students, attempts, NOW);
 
-  test("terputus bila lewat 75 detik tanpa kabar", () => {
+  test("terputus bila lewat 150 detik tanpa kabar", () => {
     expect(rows.find((r) => r.student.id === "a")).toMatchObject({ isOffline: false, silentSec: 5 });
-    expect(rows.find((r) => r.student.id === "b")).toMatchObject({ isOffline: true, silentSec: 90 });
+    expect(rows.find((r) => r.student.id === "b")).toMatchObject({ isOffline: true, silentSec: 200 });
   });
 
   test("urutan: terputus, curang, lalu belum mulai", () => {

@@ -360,7 +360,7 @@ export async function cekStatusAttempt(attemptId: string) {
 }
 
 /**
- * Dipanggil client tiap ~15 detik. Fungsinya:
+ * Dipanggil client tiap ~60 detik. Fungsinya:
  *  1. sumber waktu yang BENAR (jam HP siswa tidak dipercaya),
  *  2. mendeteksi sesi yang di-reset/dikunci guru,
  *  3. mencatat jeda "senyap" (aplikasi dibekukan/koneksi putus lama) sebagai

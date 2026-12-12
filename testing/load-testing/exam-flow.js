@@ -15,7 +15,7 @@ const EXAM_ID = __ENV.EXAM_ID;
 const EXAM_TOKEN = __ENV.EXAM_TOKEN || "";
 const VUS = parseInt(__ENV.VUS || "100", 10);
 const EXAM_SECONDS = parseInt(__ENV.EXAM_SECONDS || "300", 10); // lama "mengerjakan" per siswa
-const HEARTBEAT_EVERY = 15; // detik, samakan dengan interval aplikasi
+const HEARTBEAT_EVERY = 60; // detik, samakan dengan interval aplikasi
 const SAVE_EVERY = 20; // detik, kira-kira ganti jawaban
 
 const users = new SharedArray("users", () => JSON.parse(open(__ENV.USERS_FILE || "./users.json")));
@@ -73,13 +73,20 @@ export default function () {
   const end = Date.now() + EXAM_SECONDS * 1000;
   let seq = 0;
   let sinceSave = 0;
+  let sinceBeat = 0;
+  const TICK = 10; // detik, kelipatan dari HEARTBEAT_EVERY dan SAVE_EVERY
 
   group("mengerjakan", () => {
     while (Date.now() < end) {
-      sleep(HEARTBEAT_EVERY);
-      sinceSave += HEARTBEAT_EVERY;
-      const hb = sync({ type: "heartbeat", attemptId });
-      check(hb, { "heartbeat 200": (r) => r.status === 200 }) || failedSteps.add(1);
+      sleep(TICK);
+      sinceSave += TICK;
+      sinceBeat += TICK;
+
+      if (sinceBeat >= HEARTBEAT_EVERY) {
+        sinceBeat = 0;
+        const hb = sync({ type: "heartbeat", attemptId });
+        check(hb, { "heartbeat 200": (r) => r.status === 200 }) || failedSteps.add(1);
+      }
 
       if (sinceSave >= SAVE_EVERY) {
         sinceSave = 0;

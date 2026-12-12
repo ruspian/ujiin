@@ -12,11 +12,12 @@ export const MAX_VIOLATIONS = 3;
 export const SUBMIT_GRACE_SECONDS = 120;
 
 /**
- * Interval heartbeat client -> server (ms). 30 detik cukup untuk sinkron waktu,
- * deteksi sesi di-reset, dan pengumuman; heartbeat adalah panggilan paling sering
- * (siswa x durasi ujian), jadi interval ini menentukan beban CPU server.
+ * Interval heartbeat client -> server (ms). 60 detik cukup untuk sinkron waktu,
+ * deteksi sesi di-reset, tambahan waktu, dan pengumuman; heartbeat adalah panggilan
+ * paling sering (siswa x durasi ujian), jadi interval ini menentukan beban CPU server.
+ * Bila diubah, sesuaikan juga STALE_CONTACT_MS dan OFFLINE_AFTER_MS (> 2x interval).
  */
-export const HEARTBEAT_INTERVAL_MS = 30_000;
+export const HEARTBEAT_INTERVAL_MS = 60_000;
 
 /** Jeda minimum (ms) antar pelanggaran yang sama agar 1 kejadian tidak terhitung ganda. */
 export const VIOLATION_DEDUPE_MS = 3_000;
@@ -52,4 +53,4 @@ export const REQUEST_TIMEOUT_MS = 15_000;
 export const RETRY_DELAYS_MS = [2_000, 4_000, 8_000, 16_000, 30_000];
 
 /** Bila tidak ada kontak sukses ke server selama ini, tampilkan "jaringan tidak stabil". */
-export const STALE_CONTACT_MS = 75_000;
+export const STALE_CONTACT_MS = 150_000;
