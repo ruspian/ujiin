@@ -123,19 +123,11 @@ export async function POST(request: NextRequest) {
       return json(
         await autoSaveJawaban(body.attemptId, body.answers, body.seq),
       );
-    case "heartbeat":
-      // login di perangkat lain menggantikan sesi ini -> perangkat ini keluar
-      if (!(await isStudentSessionCurrent())) {
-        return json(
-          {
-            success: false,
-            unauthorized: true,
-            message: "Akun dipakai di perangkat lain.",
-          },
-          401,
-        );
-      }
-      return json(await heartbeatUjian(body.attemptId));
+    case "heartbeat": {
+      // sesi login dicek di dalam heartbeatUjian (satu query bersama baca & catat)
+      const result = await heartbeatUjian(body.attemptId);
+      return json(result, result.unauthorized ? 401 : 200);
+    }
     case "status":
       return json(await cekStatusAttempt(body.attemptId));
     case "submit":

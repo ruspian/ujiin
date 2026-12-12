@@ -1,6 +1,7 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { prisma } from "@/lib/prisma";
-import { getStudentIdFromSession } from "@/lib/getStudentAuth";
+import { getStudentIdFromSession, isStudentSessionCurrent } from "@/lib/getStudentAuth";
+import { readStudentSession } from "@/lib/student-session";
 import {
   autoSaveJawaban,
   submitUjianSiswa,
@@ -18,11 +19,22 @@ vi.mock("@/lib/prisma", () => ({
       update: vi.fn(),
       updateMany: vi.fn(),
     },
+    $queryRaw: vi.fn(),
   },
 }));
 
 vi.mock("@/lib/getStudentAuth", () => ({
   getStudentIdFromSession: vi.fn(),
+  isStudentSessionCurrent: vi.fn(),
+}));
+
+vi.mock("next/headers", () => ({
+  cookies: vi.fn(async () => ({ get: () => ({ value: "token" }) })),
+}));
+
+vi.mock("@/lib/student-session", () => ({
+  STUDENT_COOKIE: "student_session",
+  readStudentSession: vi.fn(),
 }));
 
 const NOW = new Date("2026-10-27T09:00:00Z");
@@ -258,11 +270,55 @@ describe("Pengujian Server Action - Sesi Ruang Ujian Siswa", () => {
       });
     });
 
-    test("heartbeat mengembalikan sisa waktu dari server (mulai + durasi)", async () => {
+    const barisCepat = (over: Record<string, unknown> = {}) => ({
+      status: AttemptStatus.ONGOING,
+      startTime: minutes(-10),
+      extraSeconds: 0,
+      violationCount: 1,
+      saveSeq: 7,
+      prevSeen: minutes(-0.2),
+      endTime: minutes(120),
+      duration: 60,
+      announcement: null,
+      announcedAt: null,
+      ...over,
+    });
+
+    test("heartbeat satu query: sisa waktu dari server, tanpa query tambahan", async () => {
+      vi.mocked(readStudentSession).mockResolvedValue({ studentId: "std-1", sid: "s1" });
+      vi.mocked(prisma.$queryRaw).mockResolvedValue([barisCepat()]);
+      const hasil = await heartbeatUjian("att-123");
+      expect(hasil).toMatchObject({ success: true, remainingSeconds: 50 * 60, violationCount: 1, saveSeq: 7 });
+      expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+      expect(prisma.attempt.findUnique).not.toHaveBeenCalled();
+      expect(prisma.attempt.update).not.toHaveBeenCalled();
+    });
+
+    test("heartbeat: jeda >2 menit dicatat sebagai log info", async () => {
+      vi.mocked(readStudentSession).mockResolvedValue({ studentId: "std-1", sid: "s1" });
+      vi.mocked(prisma.$queryRaw).mockResolvedValue([barisCepat({ prevSeen: minutes(-5) })]);
+      vi.mocked(prisma.attempt.findUnique).mockResolvedValue({ violationLogs: [] } as unknown as Found);
+      await heartbeatUjian("att-123");
+      expect(prisma.attempt.update).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: "att-123" } }),
+      );
+    });
+
+    test("heartbeat: attempt bukan milik siswa / sesi digantikan -> ditolak", async () => {
+      vi.mocked(readStudentSession).mockResolvedValue({ studentId: "std-1", sid: "s1" });
+      vi.mocked(prisma.$queryRaw).mockResolvedValue([]);
+      vi.mocked(isStudentSessionCurrent).mockResolvedValue(false);
+      expect(await heartbeatUjian("att-123")).toMatchObject({ success: false, unauthorized: true });
+    });
+
+    test("heartbeat: query cepat gagal -> jalur lama tetap menjawab", async () => {
+      vi.mocked(readStudentSession).mockResolvedValue({ studentId: "std-1", sid: "s1" });
+      vi.mocked(prisma.$queryRaw).mockRejectedValue(new Error("boom"));
+      vi.mocked(isStudentSessionCurrent).mockResolvedValue(true);
+      vi.mocked(getStudentIdFromSession).mockResolvedValue("std-1");
       vi.mocked(prisma.attempt.findUnique).mockResolvedValue(buatAttempt());
       const hasil = await heartbeatUjian("att-123");
       expect(hasil.success).toBe(true);
-      // mulai 10 menit lalu, durasi 60 => sisa 50 menit
       expect(hasil.remainingSeconds).toBe(50 * 60);
       expect(prisma.attempt.update).toHaveBeenCalledWith({
         where: { id: "att-123" },

@@ -1,7 +1,9 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { getStudentIdFromSession } from "@/lib/getStudentAuth";
+import { getStudentIdFromSession, isStudentSessionCurrent } from "@/lib/getStudentAuth";
+import { cookies } from "next/headers";
+import { STUDENT_COOKIE, readStudentSession } from "@/lib/student-session";
 import { AnswersMap } from "@/types/ruang-ujian";
 import { AttemptStatus, QuestionType } from "@prisma/client";
 import {
@@ -154,7 +156,8 @@ export async function autoSaveJawaban(
           status: AttemptStatus.ONGOING,
           saveSeq: { lt: saveSeq },
         },
-        data: { answers: clean as object, saveSeq },
+        // menyimpan jawaban juga bukti siswa masih terhubung (tanpa query tambahan)
+        data: { answers: clean as object, saveSeq, lastSeenAt: new Date() },
       });
       return { success: true, stale: res.count === 0, saveSeq };
     }
@@ -357,13 +360,13 @@ export async function cekStatusAttempt(attemptId: string) {
 }
 
 /**
- * Dipanggil client tiap ~15 detik. Fungsinya:
+ * Dipanggil client tiap ~60 detik. Fungsinya:
  *  1. sumber waktu yang BENAR (jam HP siswa tidak dipercaya),
  *  2. mendeteksi sesi yang di-reset/dikunci guru,
  *  3. mencatat jeda "senyap" (aplikasi dibekukan/koneksi putus lama) sebagai
  *     log informasi untuk pengawas.
  */
-export async function heartbeatUjian(attemptId: string) {
+async function heartbeatUjianLambat(attemptId: string) {
   try {
     const attempt = await getOwnAttempt(attemptId, "none");
     if (!attempt) return { success: false };
@@ -423,3 +426,123 @@ export async function heartbeatUjian(attemptId: string) {
     return { success: false };
   }
 }
+
+type HeartbeatResult = {
+  success: boolean;
+  unauthorized?: boolean;
+  message?: string;
+  status?: AttemptStatus;
+  remainingSeconds?: number;
+  violationCount?: number;
+  saveSeq?: number;
+  serverTime?: string;
+  announcement?: { text: string; at: string } | null;
+};
+
+// Jalur lama (3 query). Login di perangkat lain menggantikan sesi ini -> ditolak.
+async function heartbeatFallback(attemptId: string): Promise<HeartbeatResult> {
+  if (!(await isStudentSessionCurrent())) {
+    return { success: false, unauthorized: true, message: "Akun dipakai di perangkat lain." };
+  }
+  return heartbeatUjianLambat(attemptId);
+}
+
+type HeartbeatRow = {
+  status: AttemptStatus;
+  startTime: Date;
+  extraSeconds: number;
+  violationCount: number;
+  saveSeq: number;
+  prevSeen: Date | null;
+  endTime: Date;
+  duration: number;
+  announcement: string | null;
+  announcedAt: Date | null;
+};
+
+/**
+ * Heartbeat = panggilan paling sering di hari ujian (siswa x durasi), jadi dibuat
+ * SATU query: cek sesi login, baca attempt + jadwal, dan catat lastSeenAt sekaligus.
+ * Sebelumnya 3 query terpisah. Bila query ini kosong (attempt bukan milik siswa,
+ * sesi digantikan perangkat lain) atau gagal, jatuh ke jalur lama yang
+ * memberi jawaban/penolakan yang sama seperti dulu.
+ */
+export async function heartbeatUjian(attemptId: string): Promise<HeartbeatResult> {
+  try {
+    const cookieStore = await cookies();
+    const info = await readStudentSession(cookieStore.get(STUDENT_COOKIE)?.value);
+    if (!info) return { success: false };
+
+    const rows = await prisma.$queryRaw<HeartbeatRow[]>`
+      WITH mine AS (
+        SELECT a.id, a."lastSeenAt" AS "prevSeen"
+        FROM "Attempt" a
+        JOIN "Student" s ON s.id = a."studentId"
+        WHERE a.id = ${attemptId}
+          AND a."studentId" = ${info.studentId}
+          AND (s."sessionId" IS NULL OR s."sessionId" = ${info.sid})
+      ), touched AS (
+        UPDATE "Attempt" a SET "lastSeenAt" = now()
+        FROM mine
+        WHERE a.id = mine.id AND a.status = 'ONGOING'
+        RETURNING a.id
+      )
+      SELECT a.status, a."startTime", a."extraSeconds", a."violationCount", a."saveSeq",
+             mine."prevSeen", e."endTime", e.duration, e.announcement, e."announcedAt"
+      FROM "Attempt" a
+      JOIN mine ON mine.id = a.id
+      JOIN "Exam" e ON e.id = a."examId"
+    `;
+    const row = rows[0];
+    if (!row) return await heartbeatFallback(attemptId);
+
+    const now = new Date();
+    const remaining = secondsLeft(
+      { startTime: row.startTime, extraSeconds: row.extraSeconds, exam: { endTime: row.endTime, duration: row.duration } },
+      now,
+    );
+
+    // jeda panjang tanpa sinyal tetap dicatat di log (jarang terjadi)
+    if (row.status === AttemptStatus.ONGOING && row.prevSeen) {
+      const gapMs = now.getTime() - row.prevSeen.getTime();
+      if (gapMs > 120_000) {
+        const current = await prisma.attempt.findUnique({
+          where: { id: attemptId },
+          select: { violationLogs: true },
+        });
+        await prisma.attempt.update({
+          where: { id: attemptId },
+          data: {
+            violationLogs: [
+              ...readViolationLogs(current?.violationLogs),
+              {
+                waktu: now.toISOString(),
+                jenis: `INFO: tidak ada sinyal dari perangkat selama ${Math.round(gapMs / 1000)} detik`,
+                sumber: "server",
+              },
+            ] as object,
+          },
+        });
+      }
+    }
+
+    return {
+      success: true,
+      status: row.status,
+      remainingSeconds: Math.max(0, remaining),
+      violationCount: row.violationCount,
+      saveSeq: row.saveSeq,
+      serverTime: now.toISOString(),
+      announcement:
+        row.announcement &&
+        row.announcedAt &&
+        now.getTime() - row.announcedAt.getTime() < 2 * 3600_000
+          ? { text: row.announcement, at: row.announcedAt.toISOString() }
+          : null,
+    };
+  } catch (error) {
+    console.error("Heartbeat cepat gagal, pakai jalur lama:", error);
+    return heartbeatFallback(attemptId);
+  }
+}
+

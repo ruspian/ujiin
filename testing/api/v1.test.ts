@@ -258,13 +258,13 @@ describe("beranda (helper murni)", () => {
     );
     expect(r).toEqual({ total: 3, pending: 2 });
   });
-  test("liveCounts: terputus bila heartbeat > 45 dtk", async () => {
+  test("liveCounts: terputus bila heartbeat > 150 dtk", async () => {
     const { liveCounts } = await import("@/lib/api-v1-beranda");
     const now = Date.now();
     const c = liveCounts(
       [
         { status: "ONGOING", violationCount: 0, lastSeenAt: new Date(now - 5_000) },
-        { status: "ONGOING", violationCount: 2, lastSeenAt: new Date(now - 90_000) },
+        { status: "ONGOING", violationCount: 2, lastSeenAt: new Date(now - 200_000) },
         { status: "SUBMITTED", violationCount: 0, lastSeenAt: null },
       ],
       10,

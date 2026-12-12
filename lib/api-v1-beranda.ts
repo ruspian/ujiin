@@ -16,7 +16,7 @@ export type Kabar = {
 };
 
 const DAY = 86_400_000;
-const OFFLINE_AFTER_MS = 45_000;
+const OFFLINE_AFTER_MS = 150_000;
 
 // ── helper murni (dites) ──
 

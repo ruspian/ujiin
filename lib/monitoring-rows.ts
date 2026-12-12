@@ -1,7 +1,8 @@
 import type { Attempt, Student } from "@prisma/client";
 
-/** Heartbeat siswa tiap 15 detik: lewat 45 detik tanpa kabar = terputus. */
-export const OFFLINE_AFTER_MS = 45_000;
+/** Heartbeat siswa tiap 60 detik: lewat 150 detik tanpa kabar = terputus. */
+// harus lebih dari 2x interval heartbeat (60 dtk) supaya 1 heartbeat telat tidak langsung "terputus"
+export const OFFLINE_AFTER_MS = 150_000;
 
 export type MonitoringRow = {
   student: Student;
