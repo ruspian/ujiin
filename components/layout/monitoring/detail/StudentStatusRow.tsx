@@ -1,22 +1,24 @@
+"use client";
+
 import { WifiOff } from "lucide-react";
 import ConfirmActionButton from "@/components/ui/ConfirmActionButton";
 import { bebaskanLoginSiswa, resetSesiSiswa } from "@/actions/monitoring";
 import { TambahWaktu } from "@/components/layout/monitoring/MonitoringTools";
-import { summarizeViolationLogs, type MonitoringRow } from "@/lib/monitoring-rows";
+import type { MonitoringRowView } from "@/lib/monitoring-rows";
 
 const Dash = () => <span className="text-xs text-gray-300 font-bold">-</span>;
 
 const formatSilence = (sec: number) =>
   sec >= 60 ? `${Math.floor(sec / 60)} mnt` : `${sec} dtk`;
 
-const rowTone = (row: MonitoringRow) =>
+const rowTone = (row: MonitoringRowView) =>
   row.isOffline
     ? "bg-amber-50/70"
-    : row.attempt?.status === "CHEATED"
+    : row.status === "CHEATED"
       ? "bg-red-50/60"
       : "hover:bg-gray-50/50";
 
-const ConnectionCell = ({ row }: { row: MonitoringRow }) => {
+const ConnectionCell = ({ row }: { row: MonitoringRowView }) => {
   if (!row.isOngoing) return <Dash />;
   if (!row.isOffline) {
     return (
@@ -35,9 +37,9 @@ const ConnectionCell = ({ row }: { row: MonitoringRow }) => {
   );
 };
 
-const ViolationCell = ({ row, lastLog }: { row: MonitoringRow; lastLog: string }) => {
-  if (!row.attempt) return <Dash />;
-  const count = row.attempt.violationCount;
+const ViolationCell = ({ row }: { row: MonitoringRowView }) => {
+  if (row.status === null) return <Dash />;
+  const { violationCount: count, lastLog } = row;
   return (
     <div className="flex items-center gap-2">
       <div
@@ -60,15 +62,15 @@ const ViolationCell = ({ row, lastLog }: { row: MonitoringRow; lastLog: string }
   );
 };
 
-const ExamStatusBadge = ({ row }: { row: MonitoringRow }) => {
-  if (!row.attempt) {
+const ExamStatusBadge = ({ row }: { row: MonitoringRowView }) => {
+  if (row.status === null) {
     return (
       <span className="px-3 py-1.5 rounded-lg text-xs font-bold border shadow-sm bg-gray-50 border-gray-200 text-gray-500">
         BELUM MULAI
       </span>
     );
   }
-  const { status } = row.attempt;
+  const { status } = row;
   const tone =
     status === "SUBMITTED"
       ? "bg-emerald-50 border-emerald-200 text-emerald-700"
@@ -82,18 +84,18 @@ const ExamStatusBadge = ({ row }: { row: MonitoringRow }) => {
   );
 };
 
-type StudentStatusRowProps = { examId: string; row: MonitoringRow; number: number };
+type StudentStatusRowProps = { examId: string; row: MonitoringRowView; number: number };
 
 /** Satu baris siswa: status, koneksi, pelanggaran, dan aksi pengawas. */
 export default function StudentStatusRow({ examId, row, number }: StudentStatusRowProps) {
-  const { hasMultiLogin, lastLog } = summarizeViolationLogs(row.attempt?.violationLogs);
+  const { hasMultiLogin } = row;
 
   return (
     <tr className={`transition-colors ${rowTone(row)}`}>
       <td className="px-6 py-4 text-xs font-bold text-gray-400">{number}</td>
       <td className="px-6 py-4">
-        <p className="font-bold text-gray-900 text-sm">{row.student.name}</p>
-        <p className="text-xs text-gray-400 font-medium mt-0.5">{row.student.nisn}</p>
+        <p className="font-bold text-gray-900 text-sm">{row.name}</p>
+        <p className="text-xs text-gray-400 font-medium mt-0.5">{row.nisn}</p>
         {hasMultiLogin && (
           <span className="mt-1 inline-flex items-center gap-1 rounded bg-purple-50 px-2 py-0.5 text-[11px] font-bold text-purple-700">
             Login ganda terdeteksi
@@ -102,13 +104,7 @@ export default function StudentStatusRow({ examId, row, number }: StudentStatusR
       </td>
 
       <td className="px-6 py-4 text-xs text-gray-600 font-bold">
-        {row.attempt
-          ? row.attempt.startTime.toLocaleTimeString("id-ID", {
-              hour: "2-digit",
-              minute: "2-digit",
-              second: "2-digit",
-            })
-          : "-"}
+        {row.startTime ?? "-"}
       </td>
 
       <td className="px-6 py-4">
@@ -116,7 +112,7 @@ export default function StudentStatusRow({ examId, row, number }: StudentStatusR
       </td>
 
       <td className="px-6 py-4">
-        <ViolationCell row={row} lastLog={lastLog} />
+        <ViolationCell row={row} />
       </td>
 
       <td className="px-6 py-4 text-center">
@@ -126,16 +122,16 @@ export default function StudentStatusRow({ examId, row, number }: StudentStatusR
       <td className="px-6 py-4 text-right">
         {row.isOngoing && (
           <div className="mb-2 flex justify-end">
-            <TambahWaktu examId={examId} studentId={row.student.id} label="+ Waktu" compact />
+            <TambahWaktu examId={examId} studentId={row.studentId} label="+ Waktu" compact />
           </div>
         )}
         {hasMultiLogin && (
           <div className="mb-2">
             <ConfirmActionButton
               action={bebaskanLoginSiswa}
-              fields={{ examId, studentId: row.student.id }}
+              fields={{ examId, studentId: row.studentId }}
               confirm={{
-                title: `Bebaskan login ${row.student.name}?`,
+                title: `Bebaskan login ${row.name}?`,
                 message: "Sesi login lama dilepas supaya siswa bisa login di perangkat lain.",
                 confirmLabel: "Ya, bebaskan",
                 tone: "warning",
@@ -147,14 +143,14 @@ export default function StudentStatusRow({ examId, row, number }: StudentStatusR
             </ConfirmActionButton>
           </div>
         )}
-        {row.attempt ? (
+        {row.status !== null ? (
           <ConfirmActionButton
             action={resetSesiSiswa}
-            fields={{ examId, studentId: row.student.id }}
+            fields={{ examId, studentId: row.studentId }}
             confirm={{
-              title: `Reset sesi ${row.student.name}?`,
+              title: `Reset sesi ${row.name}?`,
               message:
-                row.attempt.status === "SUBMITTED"
+                row.status === "SUBMITTED"
                   ? "Siswa ini SUDAH mengumpulkan jawaban. Sesinya akan dibuka lagi dan ia bisa mengerjakan ulang selama jadwal masih berjalan."
                   : "Sesi dibuka kembali dan catatan pelanggaran siswa dihapus. Jawaban dan sisa waktu tetap.",
               confirmLabel: "Ya, reset sesi",

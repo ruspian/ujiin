@@ -14,6 +14,7 @@ import {
   buildMonitoringRows,
   buildMonitoringStats,
   sortByAttention,
+  toRowView,
 } from "@/lib/monitoring-rows";
 
 const currentTimeMs = () => Date.now();
@@ -35,16 +36,30 @@ export default async function DetailMonitoringPage({
       id: id,
       supervisorId: session.user.id,
     },
-    include: {
-      subject: true,
-      attempts: true,
+    select: {
+      id: true,
+      title: true,
+      subject: { select: { name: true } },
+      // hanya kolom yang ditampilkan: jawaban dan nilai esai tidak ikut ditarik tiap 5 detik
+      attempts: {
+        select: {
+          studentId: true,
+          status: true,
+          startTime: true,
+          lastSeenAt: true,
+          violationCount: true,
+          violationLogs: true,
+        },
+      },
       participants: { select: { id: true } },
       classes: {
-        include: {
+        select: {
+          name: true,
           students: {
             where: {
               OR: [{ status: "ACTIVE" }, { attempts: { some: { examId: id } } }],
             },
+            select: { id: true, name: true, nisn: true },
             orderBy: { name: "asc" },
           },
         },
@@ -75,7 +90,7 @@ export default async function DetailMonitoringPage({
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <AutoRefresh interval={5000} />
+      <AutoRefresh interval={10000} />
 
       <MonitoringHeader
         examId={exam.id}
@@ -100,7 +115,7 @@ export default async function DetailMonitoringPage({
         </div>
       </div>
 
-      <StudentStatusTable examId={id} rows={sortByAttention(rows)} />
+      <StudentStatusTable examId={id} rows={sortByAttention(rows).map(toRowView)} />
     </div>
   );
 }
