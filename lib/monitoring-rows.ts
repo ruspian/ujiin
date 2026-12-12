@@ -1,12 +1,21 @@
 import type { Attempt, Student } from "@prisma/client";
 
+/** Kolom siswa yang dibutuhkan halaman Monitoring (tanpa password, QR, dll). */
+export type MonitoringStudent = Pick<Student, "id" | "name" | "nisn">;
+
+/** Kolom percobaan yang dibutuhkan Monitoring (tanpa jawaban dan nilai esai yang besar). */
+export type MonitoringAttempt = Pick<
+  Attempt,
+  "studentId" | "status" | "startTime" | "lastSeenAt" | "violationCount" | "violationLogs"
+>;
+
 /** Heartbeat siswa tiap 60 detik: lewat 150 detik tanpa kabar = terputus. */
 // harus lebih dari 2x interval heartbeat (60 dtk) supaya 1 heartbeat telat tidak langsung "terputus"
 export const OFFLINE_AFTER_MS = 150_000;
 
 export type MonitoringRow = {
-  student: Student;
-  attempt: Attempt | null;
+  student: MonitoringStudent;
+  attempt: MonitoringAttempt | null;
   isOngoing: boolean;
   isOffline: boolean;
   /** Detik sejak kabar terakhir; hanya untuk siswa yang sedang mengerjakan. */
@@ -22,12 +31,13 @@ export type MonitoringStats = {
 };
 
 export const buildMonitoringRows = (
-  students: Student[],
-  attempts: Attempt[],
+  students: MonitoringStudent[],
+  attempts: MonitoringAttempt[],
   nowMs: number,
-): MonitoringRow[] =>
-  students.map((student) => {
-    const attempt = attempts.find((a) => a.studentId === student.id) ?? null;
+): MonitoringRow[] => {
+  const attemptByStudent = new Map(attempts.map((a) => [a.studentId, a]));
+  return students.map((student) => {
+    const attempt = attemptByStudent.get(student.id) ?? null;
     const lastSeenMs = attempt?.lastSeenAt?.getTime() ?? null;
     const isOngoing = attempt?.status === "ONGOING";
     const silentSec =
@@ -37,6 +47,7 @@ export const buildMonitoringRows = (
     const isOffline = isOngoing && (lastSeenMs === null || nowMs - lastSeenMs > OFFLINE_AFTER_MS);
     return { student, attempt, isOngoing, isOffline, silentSec };
   });
+};
 
 /** Siswa yang perlu perhatian pengawas tampil paling atas. */
 const attentionPriority = (row: MonitoringRow): number => {
@@ -58,10 +69,10 @@ export const sortByAttention = (rows: MonitoringRow[]): MonitoringRow[] =>
 
 export const buildMonitoringStats = (
   totalPeserta: number,
-  attempts: Attempt[],
+  attempts: MonitoringAttempt[],
   rows: MonitoringRow[],
 ): MonitoringStats => {
-  const count = (status: Attempt["status"]) => attempts.filter((a) => a.status === status).length;
+  const count = (status: MonitoringAttempt["status"]) => attempts.filter((a) => a.status === status).length;
   const sudahSubmit = count("SUBMITTED");
   const sedangMengerjakan = count("ONGOING");
   return {
@@ -70,6 +81,49 @@ export const buildMonitoringStats = (
     belumMulai: totalPeserta - (sudahSubmit + sedangMengerjakan + count("CHEATED")),
     bermasalah: attempts.filter((a) => a.violationCount > 0).length,
     terputus: rows.filter((r) => r.isOffline).length,
+  };
+};
+
+/**
+ * Baris siap kirim ke browser: hanya data yang ditampilkan, tanpa log mentah.
+ * Tabel Monitoring dirender di browser pengawas (bukan di server) supaya refresh
+ * tiap 5 detik tidak membebani CPU server dengan ratusan baris markup.
+ */
+export type MonitoringRowView = {
+  studentId: string;
+  name: string;
+  nisn: string;
+  /** Jam mulai yang sudah diformat, atau null bila belum mulai. */
+  startTime: string | null;
+  status: MonitoringAttempt["status"] | null;
+  violationCount: number;
+  lastLog: string;
+  hasMultiLogin: boolean;
+  isOngoing: boolean;
+  isOffline: boolean;
+  silentSec: number | null;
+};
+
+export const toRowView = (row: MonitoringRow): MonitoringRowView => {
+  const { hasMultiLogin, lastLog } = summarizeViolationLogs(row.attempt?.violationLogs);
+  return {
+    studentId: row.student.id,
+    name: row.student.name,
+    nisn: row.student.nisn,
+    startTime: row.attempt
+      ? row.attempt.startTime.toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        })
+      : null,
+    status: row.attempt?.status ?? null,
+    violationCount: row.attempt?.violationCount ?? 0,
+    lastLog,
+    hasMultiLogin,
+    isOngoing: row.isOngoing,
+    isOffline: row.isOffline,
+    silentSec: row.silentSec,
   };
 };
 

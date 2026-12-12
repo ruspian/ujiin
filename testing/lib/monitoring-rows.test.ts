@@ -5,6 +5,7 @@ import {
   buildMonitoringStats,
   sortByAttention,
   summarizeViolationLogs,
+  toRowView,
 } from "@/lib/monitoring-rows";
 
 const NOW = 1_000_000_000;
@@ -47,5 +48,38 @@ describe("monitoring-rows", () => {
       lastLog: "login ganda",
     });
     expect(summarizeViolationLogs(null)).toEqual({ hasMultiLogin: false, lastLog: "" });
+  });
+});
+
+describe("toRowView", () => {
+  const built = buildMonitoringRows(
+    students,
+    [
+      attempt("a", {
+        violationLogs: [{ jenis: "login ganda: perangkat lain" }, { jenis: "pindah tab" }] as never,
+        startTime: new Date(NOW - 60_000),
+      }),
+    ],
+    NOW,
+  );
+
+  test("hanya membawa data tampilan, tanpa jawaban atau log mentah", () => {
+    const view = toRowView(built[0]);
+    expect(view).toMatchObject({
+      studentId: "a",
+      name: "Ani",
+      status: "ONGOING",
+      lastLog: "pindah tab",
+      hasMultiLogin: true,
+      isOngoing: true,
+      isOffline: false,
+    });
+    expect(view.startTime).toMatch(/\d/);
+    expect(view).not.toHaveProperty("answers");
+    expect(view).not.toHaveProperty("violationLogs");
+  });
+
+  test("siswa yang belum mulai: status null dan jam kosong", () => {
+    expect(toRowView(built[1])).toMatchObject({ status: null, startTime: null, violationCount: 0, lastLog: "" });
   });
 });
