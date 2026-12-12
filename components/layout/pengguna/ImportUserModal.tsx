@@ -1,6 +1,6 @@
 "use client";
 
-import { X, UploadCloud, AlertCircle } from "lucide-react";
+import { X, UploadCloud, AlertCircle, Download } from "lucide-react";
 import { toast } from "sonner";
 import { importUsersBulk } from "@/actions/user";
 import { ImportUserModalProps } from "@/types/user.admin";
@@ -16,6 +16,30 @@ interface CustomWindow extends Window {
     | Array<Array<string | number | boolean | null>>
   >;
 }
+
+type TemplateCell = { type: StringConstructor; value: string; fontWeight?: "bold" };
+
+const TEMPLATE_ROWS: string[][] = [
+  ["Nama Lengkap", "Username", "Password", "Peran"],
+  ["Siti Aminah, S.Pd.", "siti.aminah", "(isi password, min. 6 karakter)", "GURU"],
+  ["Operator Sekolah", "operator1", "(isi password, min. 6 karakter)", "ADMIN"],
+];
+
+const downloadTemplate = async () => {
+  const toastId = toast.loading("Menyiapkan template Excel...");
+  try {
+    const { default: writeXlsxFile } = await import("write-excel-file");
+    const data: TemplateCell[][] = TEMPLATE_ROWS.map((row, rowIndex) =>
+      row.map((value) =>
+        rowIndex === 0 ? { type: String, value, fontWeight: "bold" } : { type: String, value },
+      ),
+    );
+    await writeXlsxFile(data, { fileName: "Template_Import_Pengguna.xlsx" });
+    toast.success("Template berhasil diunduh!", { id: toastId });
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : "Terjadi kesalahan!", { id: toastId });
+  }
+};
 
 export default function ImportUserModal({
   setIsModalOpen,
@@ -126,8 +150,16 @@ export default function ImportUserModal({
             <li>Nama Lengkap (Kolom A)</li>
             <li>Username (Kolom B)</li>
             <li>Password (Kolom C)</li>
-            <li>Peran (Kolom D)</li>
+            <li>Peran (Kolom D, isi ADMIN atau GURU)</li>
           </ol>
+          <button
+            type="button"
+            onClick={downloadTemplate}
+            disabled={isSubmitting}
+            className="mt-3 flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-50"
+          >
+            <Download size={14} /> Download Template Excel
+          </button>
         </div>
 
         <div className="flex items-center justify-center w-full">
