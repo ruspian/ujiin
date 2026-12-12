@@ -59,6 +59,22 @@ export default async function DaftarPesertaKoreksiPage({
     },
   });
 
+  // Siswa yang sudah pindah ke kelas lain tetapi pernah mengerjakan ujian ini
+  // (mis. pindah jurusan setelah ujian). Tanpa ini esainya tidak bisa dikoreksi.
+  const movedStudents = exam
+    ? await prisma.student.findMany({
+        where: {
+          classId: { notIn: exam.classes.map((c) => c.id) },
+          attempts: { some: { examId } },
+        },
+        orderBy: { name: "asc" },
+        include: {
+          attempts: { where: { examId } },
+          class: { select: { name: true } },
+        },
+      })
+    : [];
+
   if (!exam) {
     return (
       <div className="p-8 text-center bg-red-50 rounded-2xl border border-red-100 max-w-2xl mx-auto mt-10">
@@ -89,6 +105,18 @@ export default async function DaftarPesertaKoreksiPage({
     // jadwal susulan: hanya peserta terdaftar yang ditampilkan
     students: onlyParticipants(c.students, exam.participants),
   }));
+
+  const movedGroup = onlyParticipants(
+    movedStudents.map((s) => ({ ...s, name: `${s.name} (kini ${s.class.name})` })),
+    exam.participants,
+  );
+  const hasAccess = visibleClasses.length > 0;
+  const groups: Array<{ id: string; name: string; isMoved: boolean; students: typeof visibleClasses[number]["students"] }> = [
+    ...visibleClasses.map((c) => ({ id: c.id, name: `Kelas ${c.name}`, isMoved: false, students: c.students })),
+    ...(hasAccess && movedGroup.length > 0
+      ? [{ id: "pindah-kelas", name: "Siswa Pindah Kelas", isMoved: true, students: movedGroup as typeof visibleClasses[number]["students"] }]
+      : []),
+  ];
 
   if (visibleClasses.length === 0) {
     return (
@@ -133,24 +161,26 @@ export default async function DaftarPesertaKoreksiPage({
       </div>
 
       <div className="space-y-8">
-        {visibleClasses.map((cls) => (
+        {groups.map((cls) => (
           <div
             key={cls.id}
             className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden"
           >
             <div className="px-6 py-4 border-b border-gray-100 bg-gray-50 flex flex-wrap justify-between items-center gap-3">
               <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-                Kelas {cls.name}
+                {cls.name}
                 <span className="text-xs font-bold bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">
                   {cls.students.length} Siswa
                 </span>
               </h2>
+              {!cls.isMoved && (
               <DocActionButtons
                 compact
                 title={`Hasil ${exam.title} - ${cls.name}`}
                 fileName={`Hasil_${exam.title}_${cls.name}`}
                 loadDoc={getHasilKelasDokumen.bind(null, examId, cls.id)}
               />
+              )}
             </div>
 
             <div className="overflow-x-auto">
