@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { rekapStudentsWhere } from "@/lib/rekap-students-where";
 import { finalizeExpiredAttempts } from "@/lib/finalize-attempts";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -82,28 +83,17 @@ export default async function RekapNilaiPage({ searchParams }: PageProps) {
 
       [students, exams] = await Promise.all([
         prisma.student.findMany({
-          // siswa aktif + siswa yang pernah mengerjakan ujian ini (mis. alumni
-          // pada tahun ajaran lama), agar lulusan tahun lalu tidak ikut tercampur
-          where: {
-            classId,
-            OR: [
-              { status: "ACTIVE" },
-              {
-                attempts: {
-                  some: {
-                    exam: {
-                      academicYearId: yearId,
-                      subjectId,
-                      classes: { some: { id: classId } },
-                    },
-                  },
-                },
-              },
-            ],
-          },
+          where: rekapStudentsWhere({ classId, yearId, subjectId }),
           orderBy: { name: "asc" },
-          select: { id: true, name: true, nisn: true },
-        }),
+          select: { id: true, name: true, nisn: true, classId: true, class: { select: { name: true } } },
+        }).then((rows) =>
+          // siswa yang sudah pindah kelas diberi penanda agar jelas kenapa ia ada di rekap ini
+          rows.map((r) => ({
+            id: r.id,
+            nisn: r.nisn,
+            name: r.classId === classId ? r.name : `${r.name} (kini ${r.class.name})`,
+          })),
+        ),
         prisma.exam.findMany({
           where: {
             academicYearId: yearId,
