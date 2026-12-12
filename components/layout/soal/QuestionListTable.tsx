@@ -187,7 +187,7 @@ export default function QuestionListTable({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <Link
+              <Link prefetch={false}
                 href={`/guru/soal/${subjectId}/edit/${q.id}?classId=${classId}&type=${typeId}`}
                 className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
               >

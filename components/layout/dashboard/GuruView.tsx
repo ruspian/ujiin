@@ -84,7 +84,7 @@ export default async function GuruView({ namaGuru }: { namaGuru: string }) {
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
             <PenTool size={20} className="text-blue-600" /> Ujian Terbaru
           </h2>
-          <Link
+          <Link prefetch={false}
             href="/guru/soal"
             className="text-sm font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
           >
@@ -100,7 +100,7 @@ export default async function GuruView({ namaGuru }: { namaGuru: string }) {
               Anda belum membuat soal. Silakan buka menu Soal untuk mulai
               menyusun pertanyaan.
             </p>
-            <Link
+            <Link prefetch={false}
               href="/guru/soal"
               className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition-colors"
             >
@@ -141,7 +141,7 @@ export default async function GuruView({ namaGuru }: { namaGuru: string }) {
                 </div>
 
                 <div className="shrink-0 w-full sm:w-auto">
-                  <Link
+                  <Link prefetch={false}
                     href={`/guru/monitoring/${exam.id}`}
                     className="inline-flex w-full justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"
                   >

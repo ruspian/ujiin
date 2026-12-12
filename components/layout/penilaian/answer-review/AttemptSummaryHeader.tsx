@@ -31,7 +31,7 @@ export default function AttemptSummaryHeader({
 }: AttemptSummaryHeaderProps) {
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 shadow-sm">
-      <Link
+      <Link prefetch={false}
         href={backHref}
         className="inline-flex items-center gap-1 text-sm font-bold text-gray-500 hover:text-blue-600 transition-colors mb-6"
       >

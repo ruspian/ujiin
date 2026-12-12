@@ -41,7 +41,7 @@ export default async function PilihMapelPenilaianPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {subjects.map((subject) => (
-          <Link
+          <Link prefetch={false}
             key={subject.id}
             href={`/guru/penilaian/${subject.id}`}
             className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-blue-300 transition-all group block cursor-pointer"

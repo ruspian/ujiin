@@ -51,7 +51,7 @@ function MobileSection({
     <div className="flex flex-col space-y-4">
       <p className="text-xs font-bold text-teal-600">{title}</p>
       {links.map((l) => (
-        <Link
+        <Link prefetch={false}
           key={l.href}
           href={l.href}
           onClick={onNavigate}
@@ -114,7 +114,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-white shadow-sm">
             <BookOpen size={20} />
           </div>
-          <Link
+          <Link prefetch={false}
             href="/"
             className="text-xl font-bold tracking-tighter text-gray-900"
           >
@@ -125,7 +125,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
         {isPublic ? (
           !session?.user ? (
             <div className="flex items-center gap-4">
-              <Link
+              <Link prefetch={false}
                 href="/login"
                 className="flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-teal-700 shadow-md active:scale-95"
               >
@@ -135,7 +135,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
             </div>
           ) : (
             <div className="flex items-center gap-4">
-              <Link
+              <Link prefetch={false}
                 href="/dashboard"
                 className="flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-teal-700 shadow-md active:scale-95"
               >
@@ -147,7 +147,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
         ) : (
           <>
             <div className="hidden lg:flex lg:items-center lg:gap-8">
-              <Link
+              <Link prefetch={false}
                 href="/dashboard"
                 className={`text-sm font-bold transition-colors hover:text-teal-600 ${pathname === "/dashboard" ? "text-teal-600" : "text-gray-600"}`}
               >
@@ -175,35 +175,35 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
 
                     {isDataMenuOpen && (
                       <div className="absolute left-0 mt-3 w-52 rounded-2xl border border-gray-100 bg-white p-2 shadow-2xl ring-1 ring-black/5 animate-in fade-in slide-in-from-top-2">
-                        <Link
+                        <Link prefetch={false}
                           href="/admin/pengguna"
                           onClick={() => setIsDataMenuOpen(false)}
                           className="block rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 transition-colors"
                         >
                           Data Pengguna
                         </Link>
-                        <Link
+                        <Link prefetch={false}
                           href="/admin/master/kelas"
                           onClick={() => setIsDataMenuOpen(false)}
                           className="block rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 transition-colors"
                         >
                           Data Master
                         </Link>
-                        <Link
+                        <Link prefetch={false}
                           href="/admin/jadwal"
                           onClick={() => setIsDataMenuOpen(false)}
                           className="block rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 transition-colors"
                         >
                           Jadwal Ujian
                         </Link>
-                        <Link
+                        <Link prefetch={false}
                           href="/admin/kenaikan-kelas"
                           onClick={() => setIsDataMenuOpen(false)}
                           className="block rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 transition-colors"
                         >
                           Kenaikan Kelas
                         </Link>
-                        <Link
+                        <Link prefetch={false}
                           href="/admin/berita-acara"
                           onClick={() => setIsDataMenuOpen(false)}
                           className="block rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 transition-colors"
@@ -214,7 +214,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
                       </div>
                     )}
                   </div>
-                  <Link
+                  <Link prefetch={false}
                     href="/admin/pengaturan"
                     className={`text-sm font-bold transition-colors hover:text-teal-600 ${pathname.startsWith("/admin/pengaturan") ? "text-teal-600" : "text-gray-600"}`}
                   >
@@ -242,21 +242,21 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
 
                   {isGuruMenuOpen && (
                     <div className="absolute left-0 mt-3 w-52 rounded-2xl border border-gray-100 bg-white p-2 shadow-2xl ring-1 ring-black/5 animate-in fade-in slide-in-from-top-2">
-                      <Link
+                      <Link prefetch={false}
                         href="/guru/soal"
                         onClick={() => setIsGuruMenuOpen(false)}
                         className="block rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 transition-colors"
                       >
                         Soal
                       </Link>
-                      <Link
+                      <Link prefetch={false}
                         href="/guru/penilaian"
                         onClick={() => setIsGuruMenuOpen(false)}
                         className="block rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 transition-colors"
                       >
                         Penilaian
                       </Link>
-                      <Link
+                      <Link prefetch={false}
                         href="/guru/rekap-nilai"
                         onClick={() => setIsGuruMenuOpen(false)}
                         className="block rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 transition-colors"
@@ -264,7 +264,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
                         Rekap Nilai
                       </Link>
                       <div className="my-1 border-t border-gray-100" />
-                      <Link
+                      <Link prefetch={false}
                         href="/guru/monitoring"
                         onClick={() => setIsGuruMenuOpen(false)}
                         className="block rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 transition-colors"
@@ -308,7 +308,7 @@ export default function Navbar({ isPublic = false }: NavbarProps) {
       {!isPublic && isMobileMenuOpen && (
         <div className="border-t border-gray-200 bg-white px-6 py-6 lg:hidden shadow-2xl animate-in slide-in-from-top-5 duration-300">
           <div className="flex flex-col space-y-5">
-            <Link
+            <Link prefetch={false}
               href="/dashboard"
               onClick={() => setIsMobileMenuOpen(false)}
               className="text-base font-bold text-gray-700"
