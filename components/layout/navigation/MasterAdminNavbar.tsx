@@ -38,7 +38,7 @@ const MasterAdminNavbar = ({ active }: { active: string }) => {
     <div className="w-full max-w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <nav className="-mb-px flex w-max min-w-full gap-5 sm:gap-6" aria-label="Tabs">
         {TABS.map(({ key, href, label, Icon }) => (
-          <Link
+          <Link prefetch={false}
             key={key}
             href={href}
             ref={active === key ? activeRef : undefined}

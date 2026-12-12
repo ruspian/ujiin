@@ -55,7 +55,7 @@ export default async function PilihUjianMapelPage({
         <h2 className="text-red-600 font-bold text-lg">
           Mata Pelajaran tidak ditemukan!
         </h2>
-        <Link
+        <Link prefetch={false}
           href="/guru/penilaian"
           className="text-blue-600 hover:underline mt-2 inline-block font-medium"
         >
@@ -68,7 +68,7 @@ export default async function PilihUjianMapelPage({
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
-        <Link
+        <Link prefetch={false}
           href="/guru/penilaian"
           className="inline-flex items-center gap-1 text-sm font-bold text-gray-500 hover:text-blue-600 transition-colors mb-3"
         >
@@ -155,7 +155,7 @@ export default async function PilihUjianMapelPage({
               </div>
             </div>
 
-            <Link
+            <Link prefetch={false}
               href={`/guru/penilaian/${subjectId}/${exam.id}`}
               className="flex items-center justify-center gap-2 w-full py-3 bg-gray-900 text-white rounded-xl text-sm font-bold hover:bg-emerald-600 transition-colors shadow-sm"
             >

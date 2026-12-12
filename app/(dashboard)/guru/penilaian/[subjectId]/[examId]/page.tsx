@@ -3,17 +3,10 @@ import { finalizeExpiredAttempts } from "@/lib/finalize-attempts";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import {
-  ChevronLeft,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  XCircle,
-  FileEdit,
-  Eye,
-} from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import BagikanNilaiButton from "@/components/layout/penilaian/BagikanNilaiButton";
 import { onlyParticipants } from "@/lib/exam-participants";
+import GradingRows, { type GradingRowView } from "@/components/layout/penilaian/GradingRows";
 import DocActionButtons from "@/components/layout/penilaian/DocActionButtons";
 import { getHasilKelasDokumen } from "@/actions/cetak";
 
@@ -33,12 +26,18 @@ export default async function DaftarPesertaKoreksiPage({
 
   const exam = await prisma.exam.findUnique({
     where: { id: examId },
-    include: {
-      subject: true,
-      examType: true,
+    select: {
+      title: true,
+      subjectId: true,
+      supervisorId: true,
+      resultsReleasedAt: true,
+      subject: { select: { name: true } },
+      examType: { select: { name: true } },
       participants: { select: { id: true } },
       classes: {
-        include: {
+        select: {
+          id: true,
+          name: true,
           students: {
             where: {
               OR: [
@@ -47,7 +46,10 @@ export default async function DaftarPesertaKoreksiPage({
               ],
             },
             orderBy: { name: "asc" },
-            include: {
+            select: {
+              id: true,
+              name: true,
+              nisn: true,
               // daftar hanya butuh status & nilai; jawaban/log pelanggaran (JSON besar) tidak ikut
               attempts: {
                 where: { examId: examId },
@@ -70,7 +72,10 @@ export default async function DaftarPesertaKoreksiPage({
           attempts: { some: { examId } },
         },
         orderBy: { name: "asc" },
-        include: {
+        select: {
+          id: true,
+          name: true,
+          nisn: true,
           attempts: { where: { examId }, select: { id: true, status: true, score: true } },
           class: { select: { name: true } },
         },
@@ -113,10 +118,22 @@ export default async function DaftarPesertaKoreksiPage({
     exam.participants,
   );
   const hasAccess = visibleClasses.length > 0;
-  const groups: Array<{ id: string; name: string; isMoved: boolean; students: typeof visibleClasses[number]["students"] }> = [
-    ...visibleClasses.map((c) => ({ id: c.id, name: `Kelas ${c.name}`, isMoved: false, students: c.students })),
+  const toRows = (students: typeof visibleClasses[number]["students"]): GradingRowView[] =>
+    students.map((student) => {
+      const attempt = student.attempts[0];
+      return {
+        id: student.id,
+        name: student.name,
+        nisn: student.nisn,
+        attemptId: attempt?.id ?? null,
+        status: attempt?.status ?? null,
+        score: attempt?.score ?? null,
+      };
+    });
+  const groups: Array<{ id: string; name: string; isMoved: boolean; rows: GradingRowView[] }> = [
+    ...visibleClasses.map((c) => ({ id: c.id, name: `Kelas ${c.name}`, isMoved: false, rows: toRows(c.students) })),
     ...(hasAccess && movedGroup.length > 0
-      ? [{ id: "pindah-kelas", name: "Siswa Pindah Kelas", isMoved: true, students: movedGroup as typeof visibleClasses[number]["students"] }]
+      ? [{ id: "pindah-kelas", name: "Siswa Pindah Kelas", isMoved: true, rows: toRows(movedGroup as typeof visibleClasses[number]["students"]) }]
       : []),
   ];
 
@@ -172,7 +189,7 @@ export default async function DaftarPesertaKoreksiPage({
               <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
                 {cls.name}
                 <span className="text-xs font-bold bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">
-                  {cls.students.length} Siswa
+                  {cls.rows.length} Siswa
                 </span>
               </h2>
               {!cls.isMoved && (
@@ -198,107 +215,9 @@ export default async function DaftarPesertaKoreksiPage({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {cls.students.map((student, index) => {
-                    const attempt = student.attempts[0];
+                  <GradingRows subjectId={subjectId} examId={examId} rows={cls.rows} />
 
-                    let statusBadge = (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-bold border border-gray-200">
-                        <XCircle size={12} /> BELUM MULAI
-                      </span>
-                    );
-
-                    if (attempt?.status === "ONGOING") {
-                      statusBadge = (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-50 text-yellow-700 text-xs font-bold border border-yellow-200 animate-pulse">
-                          <Clock size={12} /> MENGERJAKAN
-                        </span>
-                      );
-                    } else if (attempt?.status === "CHEATED") {
-                      statusBadge = (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold border border-red-200">
-                          <AlertTriangle size={12} /> DISKUALIFIKASI
-                        </span>
-                      );
-                    } else if (attempt?.status === "SUBMITTED") {
-                      statusBadge = (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                          <CheckCircle2 size={12} /> SELESAI
-                        </span>
-                      );
-                    }
-
-                    return (
-                      <tr
-                        key={student.id}
-                        className="hover:bg-gray-50/50 transition-colors"
-                      >
-                        <td className="px-6 py-4 text-sm font-medium text-gray-500">
-                          {index + 1}
-                        </td>
-                        <td className="px-6 py-4">
-                          <p className="text-sm font-bold text-gray-900">
-                            {student.name}
-                          </p>
-                        </td>
-                        <td className="px-6 py-4 text-sm font-medium text-gray-500">
-                          {student.nisn}
-                        </td>
-                        <td className="px-6 py-4 text-center">{statusBadge}</td>
-                        <td className="px-6 py-4 text-center">
-                          <span
-                            className={`text-sm font-bold ${attempt?.score !== null && attempt?.score !== undefined ? "text-blue-600" : "text-gray-400"}`}
-                          >
-                            {attempt?.score !== null &&
-                            attempt?.score !== undefined
-                              ? Math.round(attempt.score)
-                              : "-"}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-center">
-                          <div className="flex items-center justify-center gap-2">
-                            {attempt &&
-                            (attempt.status === "SUBMITTED" ||
-                              attempt.status === "CHEATED") ? (
-                              <>
-                                <Link
-                                  href={`/guru/penilaian/${subjectId}/${examId}/${attempt.id}/view`}
-                                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 rounded-xl text-xs font-bold transition-all shadow-sm"
-                                  title="Lihat lembar jawaban siswa"
-                                >
-                                  <Eye size={14} /> Lihat
-                                </Link>
-
-                                <Link
-                                  href={`/guru/penilaian/${subjectId}/${examId}/${attempt.id}`}
-                                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-900 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
-                                >
-                                  <FileEdit size={14} /> Koreksi
-                                </Link>
-                              </>
-                            ) : (
-                              <>
-                                <button
-                                  disabled
-                                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-100 text-gray-400 rounded-xl text-xs font-bold cursor-not-allowed"
-                                >
-                                  <Eye size={14} /> Lihat
-                                </button>
-
-                                <button
-                                  disabled
-                                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-100 text-gray-400 rounded-xl text-xs font-bold cursor-not-allowed"
-                                >
-                                  <FileEdit size={14} /> Koreksi
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-
-                  {cls.students.length === 0 && (
+                  {cls.rows.length === 0 && (
                     <tr>
                       <td
                         colSpan={6}

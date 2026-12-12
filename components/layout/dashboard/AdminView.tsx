@@ -117,7 +117,7 @@ export default async function AdminView() {
       <div>
         <h1 className="text-2xl font-semibold text-gray-900">Dashboard</h1>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link
+          <Link prefetch={false}
             href="/admin/jadwal"
             className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
           >
@@ -158,7 +158,7 @@ export default async function AdminView() {
               <CalendarClock size={20} className="text-teal-600" /> Jadwal Ujian
               Terdekat
             </h2>
-            <Link
+            <Link prefetch={false}
               href="/admin/jadwal"
               className="text-sm font-semibold text-teal-600 hover:text-teal-700 flex items-center"
             >
@@ -240,7 +240,7 @@ export default async function AdminView() {
               <FileText size={20} className="text-teal-500" /> Jalan Pintas
             </h2>
             <div className="grid grid-cols-2 gap-3">
-              <Link
+              <Link prefetch={false}
                 href="/admin/master/siswa"
                 className="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300 transition-colors group"
               >
@@ -251,7 +251,7 @@ export default async function AdminView() {
                   Data Siswa
                 </span>
               </Link>
-              <Link
+              <Link prefetch={false}
                 href="/admin/pengguna"
                 className="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300 transition-colors group"
               >
