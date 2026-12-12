@@ -1,5 +1,7 @@
+"use client";
+
 import { Clock } from "lucide-react";
-import type { MonitoringRow } from "@/lib/monitoring-rows";
+import type { MonitoringRowView } from "@/lib/monitoring-rows";
 import StudentStatusRow from "./StudentStatusRow";
 
 const COLUMNS = [
@@ -12,7 +14,7 @@ const COLUMNS = [
   { label: "Opsi", className: "text-right" },
 ];
 
-type StudentStatusTableProps = { examId: string; rows: MonitoringRow[] };
+type StudentStatusTableProps = { examId: string; rows: MonitoringRowView[] };
 
 /** Tabel absensi dan status ujian seluruh siswa, yang perlu perhatian di atas. */
 export default function StudentStatusTable({ examId, rows }: StudentStatusTableProps) {
@@ -39,7 +41,7 @@ export default function StudentStatusTable({ examId, rows }: StudentStatusTableP
           </thead>
           <tbody className="divide-y divide-gray-50">
             {rows.map((row, index) => (
-              <StudentStatusRow key={row.student.id} examId={examId} row={row} number={index + 1} />
+              <StudentStatusRow key={row.studentId} examId={examId} row={row} number={index + 1} />
             ))}
           </tbody>
         </table>
