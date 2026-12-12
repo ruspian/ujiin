@@ -39,8 +39,6 @@ export async function finalizeExpiredAttempts(opts?: {
       examId: true,
       startTime: true,
       extraSeconds: true,
-      answers: true,
-      essayScores: true,
       exam: { select: { endTime: true, duration: true } },
     },
     take: 1000,
@@ -56,6 +54,15 @@ export async function finalizeExpiredAttempts(opts?: {
     return now > deadline.getTime() + SUBMIT_GRACE_SECONDS * 1000;
   });
   if (expired.length === 0) return 0;
+
+  // Jawaban (JSON besar) baru dimuat untuk yang benar-benar kedaluwarsa. Fungsi ini
+  // dipanggil di setiap muat halaman monitoring/penilaian, jadi pemeriksaan rutin
+  // tidak boleh menarik jawaban ratusan siswa yang masih mengerjakan.
+  const payloads = await prisma.attempt.findMany({
+    where: { id: { in: expired.map((a) => a.id) } },
+    select: { id: true, answers: true, essayScores: true },
+  });
+  const payloadById = new Map(payloads.map((p) => [p.id, p]));
 
   const examIds = [...new Set(expired.map((a) => a.examId))];
   const questionRows = await prisma.question.findMany({
@@ -76,8 +83,8 @@ export async function finalizeExpiredAttempts(opts?: {
 
     const result = gradeAttempt(
       questions,
-      (a.answers as AnswersMap | null) ?? {},
-      (a.essayScores as EssayScores | null) ?? null,
+      (payloadById.get(a.id)?.answers as AnswersMap | null) ?? {},
+      (payloadById.get(a.id)?.essayScores as EssayScores | null) ?? null,
     );
     const deadline = getAttemptDeadline(
       a.startTime,

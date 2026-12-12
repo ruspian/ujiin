@@ -48,8 +48,10 @@ export default async function DaftarPesertaKoreksiPage({
             },
             orderBy: { name: "asc" },
             include: {
+              // daftar hanya butuh status & nilai; jawaban/log pelanggaran (JSON besar) tidak ikut
               attempts: {
                 where: { examId: examId },
+                select: { id: true, status: true, score: true },
               },
             },
           },
@@ -69,7 +71,7 @@ export default async function DaftarPesertaKoreksiPage({
         },
         orderBy: { name: "asc" },
         include: {
-          attempts: { where: { examId } },
+          attempts: { where: { examId }, select: { id: true, status: true, score: true } },
           class: { select: { name: true } },
         },
       })

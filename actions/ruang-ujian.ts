@@ -154,7 +154,8 @@ export async function autoSaveJawaban(
           status: AttemptStatus.ONGOING,
           saveSeq: { lt: saveSeq },
         },
-        data: { answers: clean as object, saveSeq },
+        // menyimpan jawaban juga bukti siswa masih terhubung (tanpa query tambahan)
+        data: { answers: clean as object, saveSeq, lastSeenAt: new Date() },
       });
       return { success: true, stale: res.count === 0, saveSeq };
     }
