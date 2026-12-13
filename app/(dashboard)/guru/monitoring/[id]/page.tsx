@@ -13,6 +13,7 @@ import StudentStatusTable from "@/components/layout/monitoring/detail/StudentSta
 import {
   buildMonitoringRows,
   buildMonitoringStats,
+  isMonitoringFinished,
   sortByAttention,
   toRowView,
 } from "@/lib/monitoring-rows";
@@ -39,6 +40,7 @@ export default async function DetailMonitoringPage({
     select: {
       id: true,
       title: true,
+      endTime: true,
       subject: { select: { name: true } },
       // hanya kolom yang ditampilkan: jawaban dan nilai esai tidak ikut ditarik tiap 5 detik
       attempts: {
@@ -87,10 +89,11 @@ export default async function DetailMonitoringPage({
   const nowMs = currentTimeMs(); // server component: dihitung per permintaan
   const rows = buildMonitoringRows(allStudents, exam.attempts, nowMs);
   const stats = buildMonitoringStats(allStudents.length, exam.attempts, rows);
+  const examFinished = isMonitoringFinished(rows, exam.endTime.getTime(), nowMs);
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <AutoRefresh interval={10000} />
+      <AutoRefresh interval={10000} active={!examFinished} />
 
       <MonitoringHeader
         examId={exam.id}
