@@ -6,6 +6,7 @@ import {
   sortByAttention,
   summarizeViolationLogs,
   toRowView,
+  isMonitoringFinished,
 } from "@/lib/monitoring-rows";
 
 const NOW = 1_000_000_000;
@@ -81,5 +82,35 @@ describe("toRowView", () => {
 
   test("siswa yang belum mulai: status null dan jam kosong", () => {
     expect(toRowView(built[1])).toMatchObject({ status: null, startTime: null, violationCount: 0, lastLog: "" });
+  });
+});
+
+describe("isMonitoringFinished", () => {
+  const rowsOf = (attempts: ReturnType<typeof attempt>[]) => buildMonitoringRows(students, attempts, NOW);
+  const FUTURE = NOW + 3_600_000;
+  const PAST = NOW - 1000;
+
+  test("masih ada yang mengerjakan: terus dipantau, walau waktu ujian lewat", () => {
+    const rows = rowsOf([attempt("a", { status: "ONGOING" }), attempt("b", { status: "SUBMITTED" })]);
+    expect(isMonitoringFinished(rows, PAST, NOW)).toBe(false);
+  });
+
+  test("tak ada yang mengerjakan dan waktu ujian lewat: selesai", () => {
+    const rows = rowsOf([attempt("a", { status: "SUBMITTED" })]);
+    expect(isMonitoringFinished(rows, PAST, NOW)).toBe(true);
+  });
+
+  test("jendela ujian masih terbuka dan ada siswa belum mulai: belum selesai", () => {
+    const rows = rowsOf([attempt("a", { status: "SUBMITTED" })]);
+    expect(isMonitoringFinished(rows, FUTURE, NOW)).toBe(false);
+  });
+
+  test("semua siswa sudah menyelesaikan walau jendela ujian masih terbuka: selesai", () => {
+    const rows = rowsOf(students.map((s) => attempt(s.id, { status: "SUBMITTED" })));
+    expect(isMonitoringFinished(rows, FUTURE, NOW)).toBe(true);
+  });
+
+  test("tanpa siswa sama sekali dan jendela terbuka: belum selesai", () => {
+    expect(isMonitoringFinished([], FUTURE, NOW)).toBe(false);
   });
 });

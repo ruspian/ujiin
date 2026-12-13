@@ -1,15 +1,16 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, fireEvent } from "@testing-library/react";
+import { render, fireEvent, act } from "@testing-library/react";
 import AutoRefresh from "@/components/layout/shared/AutoRefresh"; // Sesuaikan path komponen lu, bos
 
 // 1. MOCKING DEPENDENSI NEXT.JS ROUTER
 
 const mockRefresh = vi.fn();
 
+// router yang sama tiap render, seperti useRouter asli (referensinya stabil)
+const mockRouter = { refresh: mockRefresh };
+
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({
-    refresh: mockRefresh,
-  }),
+  useRouter: () => mockRouter,
 }));
 
 describe("Pengujian Komponen Logika - AutoRefresh (Fake Timers Mode)", () => {
@@ -98,6 +99,62 @@ describe("AutoRefresh - HP pengawas bangun kembali", () => {
 
   test("Tombol Segarkan memanggil refresh", () => {
     const { getByRole } = render(<AutoRefresh />);
+    fireEvent.click(getByRole("button", { name: /Segarkan/ }));
+    expect(mockRefresh).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("AutoRefresh - hemat CPU server", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  test("berhenti menyegarkan setelah tidak ada aktivitas melewati batas idle", () => {
+    const { getByText } = render(<AutoRefresh interval={1000} idleAfter={5000} />);
+
+    act(() => vi.advanceTimersByTime(5000));
+    const sebelumIdle = mockRefresh.mock.calls.length;
+    expect(sebelumIdle).toBeGreaterThan(0);
+
+    act(() => vi.advanceTimersByTime(3000)); // lewat batas idle: dijeda
+    const setelahJeda = mockRefresh.mock.calls.length;
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(mockRefresh.mock.calls.length).toBe(setelahJeda);
+    expect(getByText("Pembaruan dijeda karena tidak ada aktivitas")).toBeTruthy();
+  });
+
+  test("aktivitas pengawas melanjutkan pembaruan dan langsung menyegarkan", () => {
+    const { queryByText } = render(<AutoRefresh interval={1000} idleAfter={5000} />);
+    act(() => vi.advanceTimersByTime(8000));
+    expect(queryByText("Pembaruan dijeda karena tidak ada aktivitas")).toBeTruthy();
+
+    const jedaCount = mockRefresh.mock.calls.length;
+    act(() => { fireEvent.pointerDown(window); });
+    expect(mockRefresh.mock.calls.length).toBe(jedaCount + 1);
+    expect(queryByText("Pembaruan dijeda karena tidak ada aktivitas")).toBeNull();
+
+    act(() => vi.advanceTimersByTime(1000));
+    expect(mockRefresh.mock.calls.length).toBe(jedaCount + 2);
+  });
+
+  test("aktivitas yang terus ada mencegah jeda", () => {
+    render(<AutoRefresh interval={1000} idleAfter={5000} />);
+    for (let i = 0; i < 10; i++) {
+      act(() => vi.advanceTimersByTime(1000));
+      act(() => { fireEvent.pointerDown(window); });
+    }
+    expect(mockRefresh).toHaveBeenCalledTimes(10);
+  });
+
+  test("active=false: tidak ada penyegaran otomatis, tombol Segarkan tetap bisa", () => {
+    const { getByText, getByRole } = render(<AutoRefresh interval={1000} active={false} />);
+    act(() => vi.advanceTimersByTime(30_000));
+    window.dispatchEvent(new Event("online"));
+    expect(mockRefresh).not.toHaveBeenCalled();
+    expect(getByText("Ujian selesai, pembaruan otomatis berhenti")).toBeTruthy();
+
     fireEvent.click(getByRole("button", { name: /Segarkan/ }));
     expect(mockRefresh).toHaveBeenCalledTimes(1);
   });

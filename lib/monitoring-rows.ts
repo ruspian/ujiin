@@ -140,3 +140,19 @@ export const summarizeViolationLogs = (
     lastLog: last?.jenis ?? last?.action ?? "",
   };
 };
+
+/**
+ * Pemantauan boleh berhenti: tak ada siswa yang sedang mengerjakan, dan waktu ujian
+ * sudah lewat atau semua siswa sudah menyelesaikannya. Selama jendela ujian masih
+ * terbuka dan ada siswa yang belum mulai, pemantauan terus berjalan.
+ */
+export const isMonitoringFinished = (
+  rows: MonitoringRow[],
+  endTimeMs: number,
+  nowMs: number,
+): boolean => {
+  if (rows.some((row) => row.isOngoing)) return false;
+  const everyoneDone =
+    rows.length > 0 && rows.every((row) => row.attempt && row.attempt.status !== "ONGOING");
+  return endTimeMs <= nowMs || everyoneDone;
+};
