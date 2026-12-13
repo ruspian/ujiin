@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { StaffUser } from "@/lib/api-v1";
+import { getExamTiming } from "@/lib/exam-timing";
 
 /** Data Beranda aplikasi desktop: kabar hari ini (siswa, guru, sistem), progres, dan ujian yang diawasi. */
 
@@ -16,7 +17,7 @@ export type Kabar = {
 };
 
 const DAY = 86_400_000;
-const OFFLINE_AFTER_MS = 150_000;
+const OFFLINE_AFTER_MS = getExamTiming().offlineAfterMs;
 
 // ── helper murni (dites) ──
 

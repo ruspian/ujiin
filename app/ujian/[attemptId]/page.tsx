@@ -7,6 +7,7 @@ import { getStudentAuth } from "@/lib/getStudentAuth";
 import { finalizeExpiredAttempts } from "@/lib/finalize-attempts";
 import { SUBMIT_GRACE_SECONDS, getAttemptDeadline } from "@/lib/exam-config";
 import { seededShuffle } from "@/lib/seeded-shuffle";
+import { getExamTiming } from "@/lib/exam-timing";
 
 interface PageProps {
   params: Promise<{ attemptId: string }>;
@@ -103,6 +104,7 @@ export default async function HalamanUjian({ params }: PageProps) {
       initialSeq={attempt.saveSeq}
       letterByPosition={shuffleOptions}
       serverTime={serverTime}
+      timing={getExamTiming()}
     />
   );
 }

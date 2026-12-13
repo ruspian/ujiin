@@ -21,6 +21,7 @@ import {
   useViolationReporting,
 } from "@/hooks/ruang-ujian/useViolationReporting";
 import { MAX_VIOLATIONS } from "@/lib/exam-config";
+import { DEFAULT_EXAM_TIMING } from "@/lib/exam-timing";
 import { hasAnswer, sortQuestionsByType } from "@/lib/exam-room";
 import { useExamStore } from "@/store/useExamStore";
 import AnnouncementBanner from "./room/AnnouncementBanner";
@@ -54,6 +55,7 @@ export default function RuangUjian({
   initialSeq = 0,
   serverTime,
   letterByPosition = false,
+  timing = DEFAULT_EXAM_TIMING,
 }: RuangUjianProps) {
   const router = useRouter();
   const answers = useExamStore((s) => s.answers);
@@ -91,6 +93,7 @@ export default function RuangUjian({
       router.replace("/login-siswa");
     },
     onViolation: (r) => setViolationData(r),
+    timing,
   });
   const isSubmitting = sync.submitting;
 
@@ -120,6 +123,7 @@ export default function RuangUjian({
   const { announcement, dismissAnnouncement } = useSupervisorHeartbeat({
     attemptId,
     sync,
+    heartbeatMs: timing.heartbeatMs,
     onServerClock: syncWithServer,
     onTimeUp: submitNow,
   });

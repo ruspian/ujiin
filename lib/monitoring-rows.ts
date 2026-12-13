@@ -1,4 +1,5 @@
 import type { Attempt, Student } from "@prisma/client";
+import { getExamTiming } from "@/lib/exam-timing";
 
 /** Kolom siswa yang dibutuhkan halaman Monitoring (tanpa password, QR, dll). */
 export type MonitoringStudent = Pick<Student, "id" | "name" | "nisn">;
@@ -9,9 +10,11 @@ export type MonitoringAttempt = Pick<
   "studentId" | "status" | "startTime" | "lastSeenAt" | "violationCount" | "violationLogs"
 >;
 
-/** Heartbeat siswa tiap 60 detik: lewat 150 detik tanpa kabar = terputus. */
-// harus lebih dari 2x interval heartbeat (60 dtk) supaya 1 heartbeat telat tidak langsung "terputus"
-export const OFFLINE_AFTER_MS = 150_000;
+/**
+ * Tanpa heartbeat selama 2,5x interval = terputus (bawaan: 60 dtk -> 150 dtk). Lebih dari 2x
+ * supaya 1 heartbeat telat tidak langsung dianggap putus. Interval diatur lewat HEARTBEAT_MS.
+ */
+export const OFFLINE_AFTER_MS = getExamTiming().offlineAfterMs;
 
 export type MonitoringRow = {
   student: MonitoringStudent;
