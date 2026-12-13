@@ -59,12 +59,15 @@ const attentionPriority = (row: MonitoringRow): number => {
   return 5;
 };
 
+/** Satu Collator dipakai ulang: localeCompare per pasangan membuat Collator baru tiap panggilan dan sangat mahal untuk ribuan baris. */
+export const compareNames = new Intl.Collator().compare;
+
 export const sortByAttention = (rows: MonitoringRow[]): MonitoringRow[] =>
   [...rows].sort(
     (a, b) =>
       attentionPriority(a) - attentionPriority(b) ||
       (b.attempt?.violationCount ?? 0) - (a.attempt?.violationCount ?? 0) ||
-      a.student.name.localeCompare(b.student.name),
+      compareNames(a.student.name, b.student.name),
   );
 
 export const buildMonitoringStats = (
@@ -104,6 +107,13 @@ export type MonitoringRowView = {
   silentSec: number | null;
 };
 
+/** Satu formatter dipakai ulang; toLocaleTimeString membuat formatter baru tiap baris. */
+const startTimeFormat = new Intl.DateTimeFormat("id-ID", {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
 export const toRowView = (row: MonitoringRow): MonitoringRowView => {
   const { hasMultiLogin, lastLog } = summarizeViolationLogs(row.attempt?.violationLogs);
   return {
@@ -111,11 +121,7 @@ export const toRowView = (row: MonitoringRow): MonitoringRowView => {
     name: row.student.name,
     nisn: row.student.nisn,
     startTime: row.attempt
-      ? row.attempt.startTime.toLocaleTimeString("id-ID", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        })
+      ? startTimeFormat.format(row.attempt.startTime)
       : null,
     status: row.attempt?.status ?? null,
     violationCount: row.attempt?.violationCount ?? 0,

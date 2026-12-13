@@ -159,3 +159,66 @@ describe("AutoRefresh - hemat CPU server", () => {
     expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("AutoRefresh - mode onRefresh (ambil data ringan, tanpa render ulang server)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  test("memakai onRefresh dan tidak memanggil router.refresh", async () => {
+    const onRefresh = vi.fn().mockResolvedValue(undefined);
+    render(<AutoRefresh interval={1000} onRefresh={onRefresh} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(onRefresh).toHaveBeenCalledTimes(3);
+    expect(mockRefresh).not.toHaveBeenCalled();
+  });
+
+  test("permintaan yang masih berjalan tidak ditumpuk", async () => {
+    let finish: () => void = () => {};
+    const onRefresh = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    render(<AutoRefresh interval={1000} onRefresh={onRefresh} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      finish();
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(onRefresh).toHaveBeenCalledTimes(2);
+  });
+
+  test("gagal terus: tidak crash, polling lanjut, lalu muncul penanda data belum terbaru", async () => {
+    const onRefresh = vi.fn().mockRejectedValue(new Error("offline"));
+    const { getByText } = render(<AutoRefresh interval={5000} onRefresh={onRefresh} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+    expect(onRefresh.mock.calls.length).toBeGreaterThan(3);
+    expect(getByText("Data mungkin belum terbaru")).toBeTruthy();
+  });
+
+  test("berhasil: label menampilkan jam pembaruan, bukan peringatan", async () => {
+    const onRefresh = vi.fn().mockResolvedValue(undefined);
+    const { queryByText } = render(<AutoRefresh interval={5000} onRefresh={onRefresh} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+    expect(queryByText("Data mungkin belum terbaru")).toBeNull();
+  });
+
+  test("tombol Segarkan memakai onRefresh", async () => {
+    const onRefresh = vi.fn().mockResolvedValue(undefined);
+    const { getByRole } = render(<AutoRefresh interval={60_000} onRefresh={onRefresh} />);
+    await act(async () => {
+      fireEvent.click(getByRole("button", { name: /Segarkan/ }));
+    });
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+    expect(mockRefresh).not.toHaveBeenCalled();
+  });
+});
