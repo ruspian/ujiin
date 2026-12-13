@@ -9,7 +9,7 @@ import {
   SyncState,
   retryDelayMs,
 } from "@/lib/exam-sync";
-import { STALE_CONTACT_MS } from "@/lib/exam-config";
+import { DEFAULT_EXAM_TIMING, type ExamTiming } from "@/lib/exam-timing";
 import type { AnswersMap } from "@/types/ruang-ujian";
 
 interface ViolationResult {
@@ -30,6 +30,8 @@ interface Options {
   onUnauthorized: () => void;
   /** Satu pelanggaran sudah diterima server (untuk menampilkan peringatan). */
   onViolation: (r: ViolationResult) => void;
+  /** Irama simpan/heartbeat dari server; kosong = nilai bawaan. */
+  timing?: ExamTiming;
 }
 
 type SaveRes = { success: boolean; closed?: boolean };
@@ -41,8 +43,6 @@ type ViolationRes = {
   isKicked?: boolean;
 };
 
-// Jawaban sudah ditulis ke perangkat lebih dulu; jeda ini hanya menggabungkan ganti-jawaban beruntun jadi satu request.
-const SAVE_DEBOUNCE_MS = 2_000;
 
 /**
  * Mesin sinkronisasi ujian semi daring.
@@ -60,7 +60,11 @@ export function useExamSync({
   onSubmitted,
   onUnauthorized,
   onViolation,
+  timing = DEFAULT_EXAM_TIMING,
 }: Options) {
+  // Jawaban sudah ditulis ke perangkat lebih dulu; jeda hanya menggabungkan ganti-jawaban
+  // beruntun jadi satu request.
+  const { saveDebounceMs, staleContactMs } = timing;
   const cbRef = useRef({ onClosed, onSubmitted, onUnauthorized, onViolation });
   useEffect(() => {
     cbRef.current = { onClosed, onSubmitted, onUnauthorized, onViolation };
@@ -254,7 +258,7 @@ export function useExamSync({
   // ---- API untuk komponen -------------------------------------------------
 
   const saveAnswers = useCallback(
-    (answers: AnswersMap, delayMs: number = SAVE_DEBOUNCE_MS) => {
+    (answers: AnswersMap, delayMs: number = saveDebounceMs) => {
       useExamStore.getState().saveAnswers(answers); // tulis ke perangkat DULU
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(() => {
@@ -262,7 +266,7 @@ export function useExamSync({
         void flush();
       }, delayMs);
     },
-    [flush],
+    [flush, saveDebounceMs],
   );
 
   const reportViolation = useCallback(
@@ -319,7 +323,7 @@ export function useExamSync({
 
     const ticker = setInterval(() => {
       setConnection(
-        Date.now() - lastOkRef.current > STALE_CONTACT_MS
+        Date.now() - lastOkRef.current > staleContactMs
           ? "unstable"
           : "online",
       );
@@ -336,7 +340,7 @@ export function useExamSync({
       retryTimerRef.current = null;
       debounceRef.current = null;
     };
-  }, [flush, enabled]);
+  }, [flush, enabled, staleContactMs]);
 
   const pendingChanges = Math.max(0, seq - syncedSeq);
   let syncState: SyncState = "synced";

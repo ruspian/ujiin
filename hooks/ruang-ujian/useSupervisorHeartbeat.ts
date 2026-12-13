@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { examCall, UnauthorizedError } from "@/lib/exam-api";
-import { HEARTBEAT_INTERVAL_MS } from "@/lib/exam-config";
 import type { useExamSync } from "@/hooks/useExamSync";
 
 type Sync = ReturnType<typeof useExamSync>;
@@ -22,6 +21,8 @@ type HeartbeatRes = {
 type Options = {
   attemptId: string;
   sync: Sync;
+  /** Jarak antar heartbeat (ms), dari pengaturan server. */
+  heartbeatMs: number;
   /** Terapkan jam & sisa waktu dari server ke timer. */
   onServerClock: (serverTimeIso: string, remainingSeconds: number) => void;
   /** Server menyatakan waktu habis. */
@@ -33,7 +34,7 @@ type Options = {
  * pengumuman pengawas (satu pengumuman hanya tampil sekali). Memakai fetch dengan batas waktu
  * sendiri, jadi tidak ikut tertahan oleh request lain yang sedang macet.
  */
-export const useSupervisorHeartbeat = ({ attemptId, sync, onServerClock, onTimeUp }: Options) => {
+export const useSupervisorHeartbeat = ({ attemptId, sync, heartbeatMs, onServerClock, onTimeUp }: Options) => {
   const router = useRouter();
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
   const lastAnnouncementRef = useRef("");
@@ -96,7 +97,7 @@ export const useSupervisorHeartbeat = ({ attemptId, sync, onServerClock, onTimeU
       }
     };
 
-    const interval = setInterval(beat, HEARTBEAT_INTERVAL_MS);
+    const interval = setInterval(beat, heartbeatMs);
     window.addEventListener("online", beat);
     return () => {
       stopped = true;
@@ -104,7 +105,7 @@ export const useSupervisorHeartbeat = ({ attemptId, sync, onServerClock, onTimeU
       window.removeEventListener("online", beat);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attemptId]);
+  }, [attemptId, heartbeatMs]);
 
   return { announcement, dismissAnnouncement: () => setAnnouncement(null) };
 };

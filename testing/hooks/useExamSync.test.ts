@@ -10,10 +10,12 @@ vi.mock("@/lib/exam-api", () => ({
 
 import { useExamSync } from "@/hooks/useExamSync";
 import { useExamStore } from "@/store/useExamStore";
+import type { ExamTiming } from "@/lib/exam-timing";
 
-const setup = () =>
+const setup = (timing?: ExamTiming) =>
   renderHook(() =>
     useExamSync({
+      timing,
       attemptId: "att1",
       enabled: true,
       onClosed: vi.fn(),
@@ -82,5 +84,19 @@ describe("useExamSync: simpan jawaban", () => {
     await act(() => vi.advanceTimersByTimeAsync(10));
     expect(saveCalls()).toHaveLength(1);
     expect(saveCalls()[0][0].answers).toEqual({ q1: "G" });
+  });
+
+  it("jeda simpan mengikuti pengaturan timing dari server", async () => {
+    const { result } = setup({
+      heartbeatMs: 30_000,
+      saveDebounceMs: 1_000,
+      staleContactMs: 75_000,
+      offlineAfterMs: 75_000,
+    });
+    act(() => result.current.saveAnswers({ q1: "H" }));
+    await act(() => vi.advanceTimersByTimeAsync(900));
+    expect(saveCalls()).toHaveLength(0);
+    await act(() => vi.advanceTimersByTimeAsync(200));
+    expect(saveCalls()).toHaveLength(1);
   });
 });

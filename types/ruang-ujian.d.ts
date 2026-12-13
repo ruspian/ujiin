@@ -1,3 +1,4 @@
+import type { ExamTiming } from "@/lib/exam-timing";
 export type AnswerValue = string | string[] | Record<string, string>;
 export type AnswersMap = Record<string, AnswerValue>;
 
@@ -46,4 +47,6 @@ export interface RuangUjianProps {
   serverTime: Date | string;
   /** Pilihan diacak: huruf A, B, C... mengikuti urutan tampil, bukan id opsi. */
   letterByPosition?: boolean;
+  /** Irama heartbeat/simpan dari server; kosong = nilai bawaan. */
+  timing?: ExamTiming;
 }
