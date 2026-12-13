@@ -27,8 +27,15 @@ export default function AutoRefresh({
   interval = 5000,
   active = true,
   idleAfter = IDLE_AFTER_MS,
+  onRefresh,
 }: {
   interval?: number;
+  /**
+   * Cara memuat data terbaru. Tanpa ini halaman dirender ulang di server (router.refresh).
+   * Dengan ini (mis. mengambil JSON ringan) server tidak merender ulang halaman; bila
+   * Promise-nya gagal, label "Data mungkin belum terbaru" muncul setelah beberapa detik.
+   */
+  onRefresh?: () => Promise<void>;
   /** false bila tidak ada lagi yang perlu dipantau (mis. ujian sudah selesai semua). */
   active?: boolean;
   idleAfter?: number;
@@ -41,10 +48,40 @@ export default function AutoRefresh({
   const [idlePaused, setIdlePaused] = useState(false);
   const idlePausedRef = useRef(false);
   const lastActivityRef = useRef(0); // diisi saat efek mulai
+  const hasFetcher = Boolean(onRefresh);
+  const [fetching, setFetching] = useState(false);
+  const fetchingRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const refreshNow = useCallback(() => {
-    startTransition(() => router.refresh());
-  }, [router]);
+    if (!onRefresh) {
+      startTransition(() => router.refresh());
+      return;
+    }
+    // satu permintaan sekali jalan: polling yang lambat tidak menumpuk
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
+    setFetching(true);
+    onRefresh()
+      .then(() => {
+        if (mountedRef.current) setUpdatedAt(Date.now());
+      })
+      .catch(() => {
+        // gagal (jaringan putus, server error): data lama tetap tampil, penanda "belum terbaru" yang bicara
+      })
+      .finally(() => {
+        fetchingRef.current = false;
+        if (mountedRef.current) setFetching(false);
+      });
+  }, [onRefresh, router]);
+  const working = onRefresh ? fetching : isPending;
 
   // Waktu "terakhir diperbarui" dicatat saat data baru selesai dimuat
   useEffect(() => {
@@ -109,9 +146,15 @@ export default function AutoRefresh({
   }, [active, interval, idleAfter, refreshNow, setPaused]);
 
   useEffect(() => {
-    const tick = setInterval(() => setNow(Date.now()), 1000);
+    const tick = setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      // mode onRefresh: data awal dari server sudah segar saat dimuat, jadi itu patokan
+      // untuk menandai "belum terbaru" bila polling gagal terus sejak awal
+      if (hasFetcher) setUpdatedAt((previous) => previous ?? current);
+    }, 1000);
     return () => clearInterval(tick);
-  }, []);
+  }, [hasFetcher]);
 
   const stale =
     active &&
@@ -150,10 +193,10 @@ export default function AutoRefresh({
           setPaused(false);
           refreshNow();
         }}
-        disabled={isPending}
+        disabled={working}
         className="flex items-center gap-1 rounded-full bg-teal-600 px-2.5 py-1 text-white hover:bg-teal-700 disabled:opacity-60"
       >
-        <RefreshCw size={12} className={isPending ? "animate-spin" : ""} />
+        <RefreshCw size={12} className={working ? "animate-spin" : ""} />
         {idlePaused ? "Lanjutkan" : "Segarkan"}
       </button>
     </div>
