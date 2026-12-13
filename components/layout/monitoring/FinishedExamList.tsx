@@ -32,7 +32,7 @@ export default function FinishedExamList({ exams }: { exams: FinishedExam[] }) {
                 {formatDateTime(exam.endTime)}
               </p>
             </div>
-            <Link
+            <Link prefetch={false}
               href={`/guru/monitoring/${exam.id}/berita-acara`}
               className="inline-flex items-center gap-2 rounded-xl border-2 border-teal-600 px-4 py-2 text-sm font-bold text-teal-700 hover:bg-teal-50"
             >

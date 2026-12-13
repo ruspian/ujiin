@@ -187,13 +187,13 @@ export default function MonitoringList({ exams }: MonitoringListProps) {
             </div>
 
             <div className="w-full sm:w-auto h-full border-t sm:border-t-0 sm:border-l border-gray-200 pt-4 sm:pt-0 sm:pl-4">
-              <Link
+              <Link prefetch={false}
                 href={`/guru/monitoring/${exam.id}`}
                 className="flex items-center justify-center w-full px-6 py-4 bg-teal-600 text-white rounded-xl font-bold hover:bg-teal-700 transition-all shadow-md hover:shadow-lg active:scale-95 whitespace-nowrap"
               >
                 Mulai Monitoring
               </Link>
-              <Link
+              <Link prefetch={false}
                 href={`/guru/monitoring/${exam.id}/berita-acara`}
                 className="mt-2 flex items-center justify-center w-full px-6 py-3 border-2 border-teal-600 text-teal-700 rounded-xl font-bold hover:bg-teal-50 transition-all active:scale-95 whitespace-nowrap"
               >

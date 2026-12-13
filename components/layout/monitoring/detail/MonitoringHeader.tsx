@@ -18,7 +18,7 @@ export default function MonitoringHeader({
   return (
     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
       <div>
-        <Link
+        <Link prefetch={false}
           href="/guru/monitoring"
           className="text-xs font-bold text-gray-400 hover:text-teal-600 flex items-center gap-1 mb-3 w-fit px-2 py-1 bg-gray-50 rounded-md transition-colors"
         >
@@ -32,7 +32,7 @@ export default function MonitoringHeader({
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link
+        <Link prefetch={false}
           href={`/guru/monitoring/${examId}/berita-acara`}
           className="px-5 py-2.5 bg-white text-teal-700 rounded-xl border-2 border-teal-600 text-sm font-bold hover:bg-teal-50 transition-colors"
         >
