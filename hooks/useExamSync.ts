@@ -41,7 +41,8 @@ type ViolationRes = {
   isKicked?: boolean;
 };
 
-const SAVE_DEBOUNCE_MS = 300;
+// Jawaban sudah ditulis ke perangkat lebih dulu; jeda ini hanya menggabungkan ganti-jawaban beruntun jadi satu request.
+const SAVE_DEBOUNCE_MS = 2_000;
 
 /**
  * Mesin sinkronisasi ujian semi daring.
@@ -303,9 +304,11 @@ export function useExamSync({
     };
     const onVisible = () => {
       if (document.visibilityState === "visible") kick();
+      else void flush(); // tab disembunyikan/ditutup: kirim sisa jawaban sekarang
     };
 
     window.addEventListener("online", kick);
+    window.addEventListener("pagehide", onVisible);
     document.addEventListener("visibilitychange", onVisible);
 
     // sisa jawaban / pelanggaran / submit dari sesi sebelumnya (browser ditutup saat offline)
@@ -325,6 +328,7 @@ export function useExamSync({
     return () => {
       stoppedRef.current = true;
       window.removeEventListener("online", kick);
+      window.removeEventListener("pagehide", onVisible);
       document.removeEventListener("visibilitychange", onVisible);
       clearInterval(ticker);
       if (retryTimerRef.current) clearTimeout(retryTimerRef.current);

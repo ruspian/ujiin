@@ -128,7 +128,7 @@ describe("Pengujian Komponen Utama - Ruang Ujian", () => {
           answers: { q1: "opt-A" },
         }),
       );
-    });
+    }, { timeout: 4000 }); // simpan otomatis menunggu jeda 2 detik
   });
 
   // SKENARIO 3: NAVIGASI ANTAR SOAL
